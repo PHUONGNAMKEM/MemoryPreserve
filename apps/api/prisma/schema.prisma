@@ -1,0 +1,117 @@
+// Schema database của Memory (MySQL 8, collation utf8mb4_0900_as_ci: D-028).
+// Tên bảng/cột trong DB viết snake_case chữ thường qua @@map/@map để không vướng phân biệt hoa/thường trên Linux.
+// Sau `prisma migrate dev --create-only`: sửa COLLATE trong file migration thành utf8mb4_0900_as_ci (L-004).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  BANNED
+}
+
+enum Locale {
+  vi
+  en
+}
+
+enum Theme {
+  night
+  light
+}
+
+enum Provider {
+  GOOGLE
+  GITHUB
+}
+
+model User {
+  id                   String     @id @default(cuid())
+  displayName          String     @map("display_name") @db.VarChar(50)
+  /// Chỉ lưu email đã được nhà cung cấp xác minh
+  email                String?    @unique @db.VarChar(191)
+  role                 Role       @default(USER)
+  status               UserStatus @default(ACTIVE)
+  locale               Locale     @default(vi)
+  theme                Theme      @default(night)
+  reduceMotion         Boolean    @default(false) @map("reduce_motion")
+  /// Dung lượng ảnh đã dùng (byte)
+  storageUsed          BigInt     @default(0) @map("storage_used")
+  /// null = theo hạn mức mặc định trong Setting
+  storageQuotaMB       Int?       @map("storage_quota_mb")
+  rulesAcceptedVersion Int?       @map("rules_accepted_version")
+  phoneVerifiedAt      DateTime?  @map("phone_verified_at")
+  createdAt            DateTime   @default(now()) @map("created_at")
+  updatedAt            DateTime   @updatedAt @map("updated_at")
+
+  accounts Account[]
+  sessions Session[]
+
+  @@map("users")
+}
+
+model Account {
+  id                String   @id @default(cuid())
+  userId            String   @map("user_id")
+  provider          Provider
+  providerAccountId String   @map("provider_account_id") @db.VarChar(191)
+  email             String?  @db.VarChar(191)
+  emailVerified     Boolean  @default(false) @map("email_verified")
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@unique([userId, provider])
+  @@map("accounts")
+}
+
+model Session {
+  /// sha256(token) dạng hex. Token gốc chỉ nằm trong cookie của người dùng
+  id         String   @id @db.Char(64)
+  userId     String   @map("user_id")
+  expiresAt  DateTime @map("expires_at")
+  lastSeenAt DateTime @default(now()) @map("last_seen_at")
+  userAgent  String?  @map("user_agent") @db.VarChar(255)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model Setting {
+  key       String   @id @db.VarChar(64)
+  value     Json
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("settings")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  /// Người thực hiện; null khi là hệ thống hoặc tài khoản đã bị xoá
+  actorId    String?  @map("actor_id")
+  action     String   @db.VarChar(64)
+  targetType String   @map("target_type") @db.VarChar(32)
+  targetId   String?  @map("target_id")
+  details    Json?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([actorId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
