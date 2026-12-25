@@ -1,0 +1,34 @@
+# Dependencies & build
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Secrets: chỉ commit file mẫu .env.example
+.env
+.env.*
+!.env.example
+*adminsdk*.json
+*.pem
+secrets/
+
+# Dữ liệu và báo cáo chỉ để ở máy
+media/
+uploads/
+docs/test-reports/
+QUY_TRINH_DEPLOY.md
+*.bak
+
+# Playwright
+playwright-report/
+test-results/
+e2e/.auth/
+
+# Claude Code: cài đặt riêng từng máy
+.claude/settings.local.json
+
+# Logs & OS
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

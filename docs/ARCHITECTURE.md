@@ -1,0 +1,120 @@
+# Kiến trúc
+
+> Phần "Hiện có" mô tả code đang chạy. Phần "Thiết kế mục tiêu" là đích đến theo docs/ROADMAP.md; lý do từng lựa chọn ở docs/DECISIONS.md.
+
+## Tổng quan (thiết kế mục tiêu)
+
+```
+Trình duyệt: React SPA (vi/en, theme đêm/sáng)
+      │  https://memory.ifanit.io.vn  (chỉ một origin)
+      ▼
+nginx trên VPS (Let's Encrypt · limit_req · HSTS · CSP)
+ ├─ /          → /var/www/memory (bản build Vite; đường dẫn lạ trả về index.html)
+ ├─ /assets/*  → cache 1 năm (immutable)
+ ├─ /api/*     → Express 127.0.0.1:3003
+ ├─ /media/*   → Express kiểm quyền → ảnh riêng: stream từ Cloudinary · ảnh cộng đồng: 302 tới URL ký
+ └─ /m/:id     → Express chèn thẻ OG vào index.html (link chia sẻ có ảnh xem trước)
+
+Express 5 (systemd "memory", Node 22)
+ ├─ modules: auth · users · media · memories · frames · albums · community · moderation · admin · settings · share
+ ├─ Prisma 6 → MySQL 8 (DB "memory", tên bảng snake_case chữ thường qua @@map)
+ ├─ sharp: xoay đúng chiều, xoá EXIF/GPS, giới hạn số điểm ảnh, tạo LQIP
+ ├─ StorageDriver → Cloudinary (upload "authenticated", eager thumb/md/lg) · FakeDriver khi test
+ ├─ worker kiểm duyệt ảnh: nsfwjs + tfjs WASM trong worker_threads (Phase 5)
+ └─ job định kỳ: dọn thùng rác sau 30 ngày, ảnh mồ côi sau 24 giờ, phiên hết hạn
+```
+
+**Dev:** Vite (cổng 5173) chuyển tiếp `/api` và `/media` sang Express (cổng 3003), nên vẫn chỉ một origin như production.
+
+## Hiện có (Phase 0)
+
+| Phần              | Đã có                                                                                                                                                                               |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/api`        | `createApp()`, `/health` và `/api/health`, header bảo mật, `checkOrigin` cho request ghi, lỗi JSON `{ message, code }`, `loadEnv()` kiểm bằng zod, log pino (ẩn cookie)             |
+| `apps/web`        | React Router 7 (data router), TanStack Query, i18next vi/en, theme đêm/sáng có nhớ, trời sao, layout, trang chủ, trang tạm Donate/Quy tắc/Quyền riêng tư/Điều khoản, 404, trang lỗi |
+| `packages/shared` | Hằng số (danh mục, ngôn ngữ, theme, giới hạn), `toSearchText()` bỏ dấu tiếng Việt                                                                                                   |
+
+## Điểm vào
+
+- `apps/api/src/server.ts`: điểm vào production (esbuild → `dist/server.js`). Nạp `.env` nếu có, kiểm env, mở cổng, tắt êm khi nhận SIGTERM.
+- `apps/api/src/dev.ts`: điểm vào `npm run dev`; đặt `NODE_ENV=development` nếu `.env` không ghi (D-021).
+- `apps/web/src/main.tsx`: nạp font, CSS, i18n; tạo router; gắn providers.
+- `apps/web/public/theme-init.js`: chạy trong `<head>` trước khi vẽ trang, áp theme và ngôn ngữ đã lưu (D-020).
+
+## Module
+
+| Thư mục                           | Trách nhiệm                                                               | Phụ thuộc vào             |
+| --------------------------------- | ------------------------------------------------------------------------- | ------------------------- |
+| `packages/shared`                 | Hằng số, schema zod, FrameConfig, xử lý chữ. Không phụ thuộc DOM hay Node | (không)                   |
+| `apps/api/src/config`             | Đọc và kiểm biến môi trường                                               | zod                       |
+| `apps/api/src/middleware`         | Header bảo mật, `checkOrigin`; sau này `requireUser`, `requireAdmin`      | `lib/http.error`          |
+| `apps/api/src/modules/<feature>`  | `<f>.routes.ts` (HTTP) + `<f>.service.ts` (nghiệp vụ, Prisma)             | shared, Prisma (Phase 1+) |
+| `apps/web/src/app`                | Providers, bảng route                                                     | features, pages           |
+| `apps/web/src/features/<feature>` | State và UI theo tính năng (theme, auth, memories, frames...)             | shared                    |
+| `apps/web/src/components`         | Layout, trời sao, UI dùng chung                                           | features/theme            |
+| `apps/web/src/pages`              | Trang gắn với route                                                       | components, features      |
+
+## Luồng chính (thiết kế)
+
+1. **Đăng nhập (Arctic, Phase 1):** `/api/auth/:provider/start` tạo `state` + PKCE, lưu cookie 10 phút, chuyển sang Google/GitHub. `/callback` kiểm `state`, đổi code lấy token, lấy hồ sơ, tìm `Account(provider, providerAccountId)`; chưa có thì tạo User. Chỉ tự liên kết vào user cũ khi cả hai email đều đã xác minh và trùng nhau. Tạo phiên trong DB (lưu sha256 của token), đặt cookie `__Host-memory` (HttpOnly, Secure, SameSite=Lax, gia hạn trượt 30 ngày). Quay về trang trước, chỉ nhận đường dẫn nội bộ. Email trong `ADMIN_EMAILS` nhận ADMIN.
+2. **Tạo kỷ niệm (Phase 2):** chọn ảnh → cắt 4:5 → nén WebP ở trình duyệt → `POST /api/media` (kiểm magic bytes, sharp mã hoá lại, trừ hạn mức, upload Cloudinary) → điền tiêu đề, danh mục, ngày, tag, album, khung, nội dung Tiptap (nháp tự lưu) → `POST /api/memories`: zod → sanitize HTML → chỉ nhận ảnh `/media/<id>` của chính user → ghi `MemoryMedia` → tính `contentText`, `searchText`.
+3. **Xem ảnh `/media/:id/:variant`:** được xem khi là chủ ảnh, ảnh thuộc bài cộng đồng đã duyệt, hoặc admin đang duyệt bài chứa ảnh. Ảnh riêng: server stream từ Cloudinary, `Cache-Control: private`. Ảnh cộng đồng: 302 tới URL ký, `public, max-age=3600` (D-015).
+4. **ĐĂNG (Phase 5):** đồng ý Quy tắc (lưu phiên bản) → kiểm giới hạn ngày → PENDING → pipeline kiểm duyệt → APPROVED / PENDING (chờ admin) / REJECTED (kèm lý do). Sửa bài đã duyệt thì kiểm lại và ẩn khỏi feed tới khi đạt.
+5. **Cộng đồng (Phase 5):** tim bật/tắt idempotent, API chỉ trả `heartCount` cho tác giả. Lưu vào "Đã lưu". Chia sẻ qua Web Share API hoặc copy link.
+
+## Mô hình dữ liệu (thiết kế, Prisma, rút gọn)
+
+```
+User          id, displayName, avatarMediaId?, email? (unique), role USER|ADMIN, status ACTIVE|BANNED, locale vi|en,
+              theme night|light, reduceMotion, defaultFrame Json?, storageUsed (byte), storageQuotaMB? (null = theo Setting),
+              rulesAcceptedVersion?, phoneVerifiedAt?
+Account       userId, provider GOOGLE|GITHUB, providerAccountId, email?, emailVerified      @@unique(provider, providerAccountId)
+Session       id = sha256(token), userId, expiresAt, lastSeenAt, userAgent?
+Media         id (cuid), ownerId, kind THUMBNAIL|CONTENT|FRAME_TEXTURE|SYSTEM, storageKey (public_id Cloudinary),
+              width, height, bytes, lqip, nsfw Json?, attachedAt?
+Memory        id (cuid), userId, title?, category TECH|LESSON|SHARING|TRAVEL|MOMENT|OTHER, memoryDate?, thumbnailId,
+              frame Json (FrameConfig v1), contentHtml (đã sanitize), contentText, searchText, tags Json (≤ 10), isFavorite,
+              visibility PRIVATE|COMMUNITY, communityStatus NONE|PENDING|APPROVED|REJECTED|HIDDEN, rejectReason?,
+              publishedAt?, approvedAt?, heartCount, contentVersion, deletedAt? (thùng rác)
+MemoryMedia   memoryId, mediaId, role
+Album         id, userId, title, description?, coverMemoryId?        AlbumItem   albumId, memoryId, position
+FrameTemplate id, userId, name, config Json
+Heart, Save   userId, memoryId, createdAt (khoá chính đôi)            (Phase 5)
+ModerationLog memoryId, action, reason?, details Json, actorId?, contentVersion   (Phase 5)
+BannedTerm    term, category, severity BLOCK|REVIEW, lang vi|en|any, matchMode ACCENTED|NORMALIZED|REGEX   (Phase 5)
+Setting       key, value Json: communityEnabled, moderationMode, nsfwThresholds, publishDailyLimit, defaultQuotaMB,
+              rulesVersion, requirePhoneVerification, donate {qrMediaId, bank, accountNo, holder, message vi/en}, announcement
+AuditLog      actorId, action, targetType, targetId, details Json
+```
+
+## Hệ thống khung (Phase 3)
+
+- `FrameConfig v1` (zod, trong shared): `preset?`, `border { kind: none|solid|double|dashed|gradient|texture, color?, gradient?, textureMediaId? }`, `corner: square|rounded|soft`, `mat: none|white|cream|black|polaroid`, `animation`, `glow?`, `effects` (tối đa 2), `photoFilter`, `stickers` (tối đa 2), `caption?`. **Không có độ dày viền**: viền là padding `--frame-w` + nền, nên mọi kiểu viền dày như nhau.
+- `<MemoryFrame config size="card|detail|export">`. Lớp vẽ: mat → ảnh (CSS filter) → hiệu ứng → glow, sticker, chú thích.
+- Hiệu ứng hạt: trên tường dùng CSS; trang chi tiết dùng canvas (tổng quát hoá từ `starfield.ts`), một vòng rAF, chỉ chạy thẻ đang hiện, tối đa 8 canvas; giảm chuyển động thì vẽ tĩnh.
+- Từ 24 mẫu, 5 nhóm: Gradient, Vintage, Tối giản, Công nghệ, Lễ hội. Hoa văn, sticker tự vẽ hoặc CC0.
+
+## Kiểm duyệt (Phase 5)
+
+1. Chuẩn hoá chữ: NFC, chữ thường, tạo bản có dấu và bản bỏ dấu; gỡ ký tự chèn (`s.e.x`), đổi leetspeak, gộp chữ lặp.
+2. Đối chiếu `BannedTerm`: `ACCENTED` khớp bản có dấu, `NORMALIZED` khớp bản bỏ dấu, `REGEX`; luôn kiểm ranh giới từ.
+3. Heuristic → REVIEW: nhiều link ngoài, có số điện thoại/email/số tài khoản, viết hoa toàn bộ, bài rất ngắn kèm link.
+4. Ảnh qua mô hình NSFW; ngưỡng trong Setting; điểm lưu theo từng Media.
+5. MANUAL: mọi bài vào hàng chờ. AUTO: BLOCK → từ chối, REVIEW → hàng chờ, sạch → duyệt. Bộ phân loại lỗi → hàng chờ (fail-closed).
+
+## Bảo mật
+
+- Phiên lưu DB, thu hồi ngay. CSRF: `checkOrigin` + SameSite=Lax.
+- Mọi truy vấn lọc theo chủ sở hữu; test IDOR cho memory, media, album, frame-template. Route admin kiểm role ở server.
+- Input qua zod; sanitize-html ở server + DOMPurify ở client.
+- CSP (nginx): `default-src 'self'; script-src 'self'; img-src 'self' data: blob: https://res.cloudinary.com; object-src 'none'; frame-ancestors 'none'`.
+- Upload: magic bytes, sharp mã hoá lại, `limitInputPixels`, tối đa 10 MB, trừ hạn mức, rate limit.
+- nginx: `limit_req` cho auth, upload, đăng bài; lỗi 429 trả JSON; HSTS, nosniff, Referrer-Policy, Permissions-Policy.
+- Quyền riêng tư: xem/sửa hồ sơ, tải dữ liệu (ZIP), xoá tài khoản vĩnh viễn. Không cookie theo dõi.
+
+## Quy ước tích hợp
+
+- Web gọi API bằng đường dẫn tương đối `/api/...` (cùng origin); cookie phiên tự gửi kèm.
+- Lỗi API: `{ message, code }`; client hiện chữ theo `code` qua i18n.
+- localStorage: `memory.theme`, `memory.lang`; nháp soạn thảo `draft:<tên>` (Phase 2).
+- Env API: `NODE_ENV`, `HOST`, `PORT`, `APP_URL`, `LOG_LEVEL`; Phase 1 thêm DB và OAuth; Phase 2 thêm Cloudinary. Mẫu: `apps/api/.env.example`.

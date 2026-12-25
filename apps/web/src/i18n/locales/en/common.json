@@ -1,0 +1,92 @@
+{
+  "brand": {
+    "name": "Memory",
+    "tagline": "Keep your memories"
+  },
+  "a11y": {
+    "skipToContent": "Skip to main content"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "home": "Home",
+    "donate": "Donate",
+    "rules": "Rules",
+    "privacy": "Privacy",
+    "terms": "Terms"
+  },
+  "theme": {
+    "toLight": "Switch to light theme",
+    "toNight": "Switch to night sky"
+  },
+  "language": {
+    "switch": "Chuyển sang tiếng Việt",
+    "short": "VI"
+  },
+  "common": {
+    "comingSoon": "Coming soon",
+    "draftNotice": "This page is a work in progress. The final version will be ready before Memory launches."
+  },
+  "categories": {
+    "TECH": "Tech gear",
+    "LESSON": "Lessons",
+    "SHARING": "Sharing",
+    "TRAVEL": "Travel",
+    "MOMENT": "Moments",
+    "OTHER": "Other"
+  },
+  "home": {
+    "eyebrow": "A framed memory vault",
+    "titleLead": "Keep your memories,",
+    "titleHighlight": "frame every moment",
+    "subtitle": "Your first gadget, a lesson worth keeping, a trip with friends: every memory becomes a photo in a frame of your own. Private by default, shared only when you want.",
+    "ctaStart": "Start keeping memories",
+    "ctaDonate": "Support the project",
+    "featuresTitle": "Highlights",
+    "features": {
+      "private": {
+        "title": "Private by default",
+        "body": "Only you can see your memories. No ads, no tracking."
+      },
+      "frames": {
+        "title": "One-of-a-kind frames",
+        "body": "Dozens of gradient, vintage and minimal frames with sparkling effects. Every card still lines up neatly on your wall."
+      },
+      "community": {
+        "title": "A moderated community",
+        "body": "Hit POST to share. Posts are reviewed before they go live; there you can only heart, save and share."
+      }
+    }
+  },
+  "pages": {
+    "donate": {
+      "title": "Support Memory",
+      "lead": "Memory is free for everyone. If you find it useful, you can chip in for server costs with a bank QR code."
+    },
+    "rules": {
+      "title": "Community rules",
+      "lead": "No sexual content, politics, financial scams, violence, hate, drugs, gambling, spam, or other people's personal information."
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "lead": "Memory only collects what it needs to sign you in and keep your memories. You can download your data or delete your account at any time."
+    },
+    "terms": {
+      "title": "Terms of use",
+      "lead": "You keep the rights to your content. When you post to the community, you agree to follow the community rules."
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The link may be wrong, or this memory no longer exists.",
+    "action": "Back to home"
+  },
+  "error": {
+    "title": "Something went wrong",
+    "body": "Sorry, the page ran into an unexpected problem. Please try reloading.",
+    "reload": "Reload page"
+  },
+  "footer": {
+    "label": "Footer links",
+    "copyright": "© {{year}} Memory"
+  }
+}

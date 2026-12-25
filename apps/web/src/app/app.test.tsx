@@ -1,0 +1,120 @@
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { createMemoryRouter, RouterProvider } from "react-router";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { RouteError } from "../components/layout/route.error";
+import i18n from "../i18n";
+import { AppProviders } from "./providers";
+import { routes } from "./routes";
+
+function renderApp(path = "/") {
+    const router = createMemoryRouter(routes, { initialEntries: [path] });
+    return render(
+        <AppProviders>
+            <RouterProvider router={router} />
+        </AppProviders>,
+    );
+}
+
+beforeEach(async () => {
+    await i18n.changeLanguage("vi");
+    localStorage.clear();
+});
+
+describe("khung ứng dụng", () => {
+    it("hiện header, trang chủ và footer bằng tiếng Việt", () => {
+        renderApp();
+
+        const header = screen.getByRole("banner");
+        expect(within(header).getByRole("link", { name: "Memory" })).toHaveAttribute("href", "/");
+        const nav = within(header).getByRole("navigation", { name: "Điều hướng chính" });
+        expect(within(nav).getByRole("link", { name: "Ủng hộ" })).toHaveAttribute("href", "/donate");
+
+        expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Lưu giữ kỷ niệm, đóng khung từng khoảnh khắc");
+
+        const footer = screen.getByRole("contentinfo");
+        expect(within(footer).getByRole("link", { name: "Ủng hộ" })).toHaveAttribute("href", "/donate");
+        expect(within(footer).getByRole("link", { name: "Quy tắc" })).toHaveAttribute("href", "/rules");
+
+        expect(document.title).toBe("Lưu giữ kỷ niệm · Memory");
+    });
+
+    it("đổi vi ↔ en, cập nhật <html lang> và nhớ lựa chọn", async () => {
+        const user = userEvent.setup();
+        renderApp();
+
+        await user.click(screen.getByRole("button", { name: "Switch to English" }));
+        expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Keep your memories, frame every moment");
+        expect(document.documentElement.lang).toBe("en");
+        expect(localStorage.getItem("memory.lang")).toBe("en");
+        expect(document.title).toBe("Keep your memories · Memory");
+
+        await user.click(screen.getByRole("button", { name: "Chuyển sang tiếng Việt" }));
+        expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Lưu giữ kỷ niệm");
+        expect(document.documentElement.lang).toBe("vi");
+    });
+
+    it("đổi theme đêm ↔ sáng và giữ lựa chọn khi mở lại", async () => {
+        const user = userEvent.setup();
+        const { unmount } = renderApp();
+        expect(document.documentElement.dataset.theme).toBe("night");
+
+        await user.click(screen.getByRole("button", { name: "Chuyển sang giao diện sáng" }));
+        expect(document.documentElement.dataset.theme).toBe("light");
+        expect(localStorage.getItem("memory.theme")).toBe("light");
+
+        unmount();
+        renderApp();
+        expect(document.documentElement.dataset.theme).toBe("light");
+        expect(screen.getByRole("button", { name: "Chuyển sang bầu trời đêm" })).toBeInTheDocument();
+    });
+
+    it("chỉ vẽ trời sao ở theme đêm", async () => {
+        const user = userEvent.setup();
+        renderApp();
+        expect(document.querySelector("canvas.sky")).toBeInTheDocument();
+
+        await user.click(screen.getByRole("button", { name: "Chuyển sang giao diện sáng" }));
+        expect(document.querySelector("canvas.sky")).not.toBeInTheDocument();
+    });
+
+    it("bỏ qua giá trị theme lạ trong localStorage", () => {
+        localStorage.setItem("memory.theme", "navy");
+        renderApp();
+        expect(document.documentElement.dataset.theme).toBe("night");
+    });
+});
+
+describe("các trang", () => {
+    it.each([
+        ["/donate", "Ủng hộ Memory"],
+        ["/rules", "Quy tắc cộng đồng"],
+        ["/privacy", "Chính sách quyền riêng tư"],
+        ["/terms", "Điều khoản sử dụng"],
+    ])("%s có tiêu đề “%s”", (path, title) => {
+        renderApp(path);
+        expect(screen.getByRole("heading", { level: 1, name: title })).toBeInTheDocument();
+        expect(document.title).toBe(`${title} · Memory`);
+    });
+
+    it("đường dẫn lạ hiện trang 404 có link về trang chủ", () => {
+        renderApp("/khong-ton-tai");
+        expect(screen.getByRole("heading", { level: 1, name: "Không tìm thấy trang" })).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Về trang chủ" })).toHaveAttribute("href", "/");
+    });
+
+    it("route ném lỗi thì hiện trang báo lỗi thay vì trắng trang", () => {
+        vi.spyOn(console, "error").mockImplementation(() => {});
+        function Boom(): never {
+            throw new Error("boom");
+        }
+        const router = createMemoryRouter([{ path: "/", element: <Boom />, errorElement: <RouteError /> }]);
+        render(
+            <AppProviders>
+                <RouterProvider router={router} />
+            </AppProviders>,
+        );
+        expect(screen.getByRole("heading", { level: 1, name: "Đã có lỗi xảy ra" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Tải lại trang" })).toBeInTheDocument();
+    });
+});

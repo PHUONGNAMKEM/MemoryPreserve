@@ -1,0 +1,18 @@
+# Mọi file chữ dùng LF (khớp Prettier endOfLine: lf), kể cả trên Windows
+* text=auto eol=lf
+
+# Script chạy trên VPS bắt buộc LF
+*.sh text eol=lf
+
+# Script PowerShell chạy trên Windows
+*.ps1 text eol=crlf
+
+# File nhị phân
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary

@@ -1,0 +1,27 @@
+{
+  "name": "@memory/api",
+  "version": "0.0.0",
+  "private": true,
+  "description": "API của Memory: Express 5 chạy sau nginx, cổng 3003.",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/dev.ts",
+    "build": "node build.mjs",
+    "start": "node dist/server.js",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@memory/shared": "*",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.16"
+  }
+}

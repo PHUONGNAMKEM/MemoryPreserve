@@ -1,0 +1,168 @@
+# Nhật ký quyết định
+
+> Quyết định mới thêm lên ĐẦU. Không xoá quyết định cũ: đánh dấu "Bị thay thế bởi D-xxx".
+> D-001 đến D-014 chốt qua 3 vòng phỏng vấn ngày 2026-12-25. D-015 trở đi chốt sau khi duyệt kế hoạch.
+
+## D-025 · 2026-12-25 · Nghị định 147/2024: cộng đồng nằm sau công tắc
+
+- **Bối cảnh:** NĐ 147/2024/NĐ-CP yêu cầu tài khoản đăng bài trên mạng xã hội xác thực bằng số điện thoại Việt Nam. Mạng xã hội nhỏ chỉ cần thông báo; mạng lớn cần giấy phép.
+- **Quyết định:** làm phần cộng đồng sau (Phase 5) và đặt sau công tắc `communityEnabled`. Có sẵn Setting `requirePhoneVerification` (mặc định tắt) và trường `User.phoneVerifiedAt`.
+- **Lý do:** kho cá nhân không phải mạng xã hội. Trước khi mở cộng đồng rộng rãi (Phase 6), bạn quyết định thủ tục; đây không phải tư vấn pháp lý.
+- **Phương án đã loại:** mở cộng đồng ngay từ v1.
+- **Trạng thái:** Có hiệu lực
+
+## D-024 · 2026-12-25 · Repo public trên GitHub, nhánh main
+
+- **Quyết định:** github.com/PHUONGNAMKEM/MemoryPreserve, nhánh `main`. Làm tính năng trên nhánh `feat/p<N>-<tên>`.
+- **Hệ quả:** không commit `.env`, báo cáo kiểm thử (`docs/test-reports/`), `*.bak`, file khoá, thông tin hạ tầng của dịch vụ khác. Luôn kiểm `git status` trước khi commit.
+- **Trạng thái:** Có hiệu lực
+
+## D-023 · 2026-12-25 · Chiến lược test và cổng kiểm thử
+
+- **Quyết định:** Vitest cho cả 3 workspace (projects `shared`, `api`, `web`). Test API gọi HTTP thật vào server cổng ngẫu nhiên; từ Phase 1 dùng DB MySQL thật `memory_test` (tên DB bắt buộc chứa "test"). Playwright cho E2E, so ảnh khung, axe. Mỗi phase kết thúc bằng một Cổng (docs/ROADMAP.md), báo cáo lưu ở máy.
+- **Lý do:** bắt lỗi tích hợp thật (cookie, header, SQL); harness đã chạy tốt ở PortfolioAPI.
+- **Phương án đã loại:** supertest (thêm thư viện, không cần vì có `fetch`); mock Prisma (bỏ sót lỗi SQL thật).
+- **Trạng thái:** Có hiệu lực
+
+## D-022 · 2026-12-25 · Harness database chuyển sang Phase 1
+
+- **Bối cảnh:** MySQL80 trên máy có mật khẩu root; Claude không hỏi mật khẩu trong chat.
+- **Quyết định:** Phase 0 không cần DB. Ở Phase 1 bạn tự tạo `apps/api/.env` (DATABASE_URL, TEST_DATABASE_URL) và tự tạo DB.
+- **Trạng thái:** Có hiệu lực
+
+## D-021 · 2026-12-25 · Thiếu NODE_ENV thì API coi là production
+
+- **Quyết định:** `loadEnv()` mặc định `NODE_ENV=production`. Production bắt buộc `APP_URL` dùng https. `npm run dev` chạy `src/dev.ts`, file này đặt `NODE_ENV=development` khi `.env` không ghi gì.
+- **Lý do:** quên đặt biến trên server thì app vẫn an toàn (cookie Secure, không có route dev như `dev-login`), thay vì lặng lẽ chạy chế độ dev.
+- **Phương án đã loại:** mặc định development (nguy hiểm khi quên); dùng `cross-env` (thêm thư viện).
+- **Trạng thái:** Có hiệu lực
+
+## D-020 · 2026-12-25 · Script chọn theme là file ngoài, không inline
+
+- **Quyết định:** `apps/web/public/theme-init.js` được nạp đồng bộ trong `<head>` để áp theme và ngôn ngữ trước khi vẽ trang.
+- **Lý do:** CSP production là `script-src 'self'`; script inline cần hash và dễ vỡ mỗi lần sửa.
+- **Hệ quả:** Vite giữ nguyên thẻ `<script src="/theme-init.js">` (không bundle) và copy file từ `public/` sang `dist/`. Đã kiểm trên bản build.
+- **Trạng thái:** Có hiệu lực
+
+## D-019 · 2026-12-25 · Monorepo npm workspaces, shared xuất thẳng TypeScript
+
+- **Quyết định:** `apps/web`, `apps/api`, `packages/shared`. `@memory/shared` trỏ `exports` thẳng vào `src/index.ts`; Vite, esbuild, tsx và Vitest tự biên dịch. API bundle bằng esbuild: gộp `@memory/*`, để nguyên thư viện trong `dependencies`.
+- **Lý do:** một lần cài, kiểu dùng chung giữa web và api; tránh bước build riêng cho shared và bẫy alias `tsc-alias`.
+- **Phương án đã loại:** tsup (esbuild là đủ, ít tầng hơn); repo riêng cho web và api.
+- **Trạng thái:** Có hiệu lực
+
+## D-018 · 2026-12-25 · Toolchain và phiên bản
+
+- **Quyết định:** TypeScript 5.9, React 19, Vite 8, Vitest 5, ESLint 10 (flat config) + typescript-eslint 8, Tailwind CSS 4, React Router 7, TanStack Query 5, i18next, Express 5, zod 4, pino, Prisma 6.19 (Phase 1). Phiên bản khoá trong `package-lock.json`.
+- **Lý do:** bản ổn định mới nhất có hỗ trợ lẫn nhau. typescript-eslint 8 chỉ nhận TypeScript < 6.1. React Router 7 giữ cách dùng như v6. Prisma 7+ đổi lớn cách cấu hình (driver adapter, prisma.config.ts), còn Prisma 6 là bản đã chạy thật ở PortfolioAPI.
+- **Phương án đã loại:** TypeScript 7; React Router 8; Prisma 8; jsdom 30+ (cần Node ≥ 22.22.2, máy dev đang chạy 22.14; đang ghim jsdom 29.1.1, xem L-002).
+- **Trạng thái:** Có hiệu lực
+
+## D-017 · 2026-12-25 · Icon dùng lucide-react
+
+- **Quyết định:** chỉ dùng `lucide-react`. Khi port editor từ portfolio, đổi icon react-icons sang lucide.
+- **Lý do:** yêu cầu của bạn; bộ icon đồng nhất, tree-shake tốt.
+- **Phương án đã loại:** react-icons.
+- **Trạng thái:** Có hiệu lực
+
+## D-016 · 2026-12-25 · API key Cloudinary dùng role Master Admin
+
+- **Bối cảnh:** backend cần upload (authenticated, eager), rename, destroy và ký URL. Hộp thoại tạo key có 4 role: Master Admin, Media Library User, Reports, Viewer.
+- **Quyết định:** key riêng tên `MemoryPreserve`, role **Master Admin**.
+- **Lý do:** Master Admin là role có toàn quyền với Admin API và Upload API. Media Library User chỉ dùng được khi gắn folder role, mà gắn folder role cho API key chỉ làm được qua Permissions API; role tuỳ chỉnh và Permissions API thuộc gói Enterprise. Reports và Viewer chỉ đọc.
+- **Giảm rủi ro:** key riêng cho app này; secret chỉ ở `.env` máy và `/etc/memory/memory.env` trên VPS; lộ thì tạo key mới và tắt key cũ; bật Strict transformations.
+- **Trạng thái:** Có hiệu lực
+
+## D-015 · 2026-12-25 · Ảnh lưu trên Cloudinary
+
+- **Quyết định:**
+  - Server dùng sharp kiểm và mã hoá lại ảnh (xoá EXIF/GPS, tạo LQIP) rồi upload kiểu `authenticated` vào `memorypreserve/<env>/u_<userId>/<publicId ngẫu nhiên>`, kèm eager 3 cỡ (thumb, md, lg).
+  - Ảnh riêng tư: `/media/:id/:variant` kiểm phiên, rồi server stream ảnh từ Cloudinary về (`Cache-Control: private`).
+  - Ảnh cộng đồng: 302 tới URL ký trên CDN (`public, max-age=3600`). Gỡ bài thì đổi `public_id` để link cũ hết hiệu lực.
+  - Xoá ảnh kèm `invalidate: true`. Interface `StorageDriver`: CloudinaryDriver cho dev/prod, FakeDriver cho test.
+  - CSP thêm `https://res.cloudinary.com`. Hạn mức mặc định giảm từ 200 MB xuống 100 MB mỗi người.
+- **Lý do:** đĩa VPS nhỏ, dùng chung nhiều dịch vụ. URL ký của gói Free không hết hạn (token có hạn chỉ có từ gói Advanced), nên ảnh riêng tư phải đi qua server để kiểm quyền mỗi lần xem.
+- **Phương án đã loại:** lưu trên đĩa VPS + X-Accel-Redirect (bản kế hoạch đầu); trả thẳng URL ký cho ảnh riêng tư (link lộ là xem được mãi).
+- **Trạng thái:** Có hiệu lực
+
+## D-014 · 2026-12-25 · Admin không xem được kỷ niệm riêng tư
+
+- **Quyết định:** không có API nào cho admin đọc kỷ niệm riêng tư. Admin chỉ thấy bài đã ĐĂNG (đang chờ duyệt hoặc đã lên cộng đồng). Chỉ chủ kỷ niệm mới xuất được PNG.
+- **Trạng thái:** Có hiệu lực
+
+## D-013 · 2026-12-25 · Hạn mức và giới hạn
+
+- **Quyết định:** 100 MB mỗi người (admin chỉnh được, xem D-015). Thùng rác giữ 30 ngày. Tối đa 5 bài ĐĂNG mỗi người mỗi ngày. Ảnh tải lên tối đa 10 MB.
+- **Trạng thái:** Có hiệu lực
+
+## D-012 · 2026-12-25 · Danh mục cố định, tiêu đề bắt buộc khi ĐĂNG
+
+- **Quyết định:** 6 danh mục: Đồ công nghệ, Bài học, Chia sẻ, Du lịch, Khoảnh khắc, Khác (mặc định Khác). Tag và album để tự phân loại thêm. Tiêu đề không bắt buộc với kỷ niệm riêng (tối đa 120 ký tự), bắt buộc khi ĐĂNG (từ 3 ký tự).
+- **Trạng thái:** Có hiệu lực
+
+## D-011 · 2026-12-25 · Song ngữ vi/en từ đầu, mặc định tiếng Việt
+
+- **Quyết định:** i18next với 2 ngôn ngữ ngay từ Phase 0. Mặc định tiếng Việt; không đoán theo ngôn ngữ trình duyệt. Lựa chọn nhớ trong localStorage (`memory.lang`).
+- **Lý do:** người dùng chính là người Việt; nhiều người để trình duyệt tiếng Anh nhưng vẫn muốn giao diện tiếng Việt.
+- **Phương án đã loại:** i18next-browser-languagedetector.
+- **Trạng thái:** Có hiệu lực
+
+## D-010 · 2026-12-25 · Bầu trời đêm mặc định, có theme sáng
+
+- **Quyết định:** theme `night` (trời sao: canvas port từ portfolio + gradient của skill night-sky-background) là mặc định; theme `light` kiểu sổ lưu niệm. Lựa chọn nhớ trong localStorage (`memory.theme`). Theme sáng không chạy canvas.
+- **Trạng thái:** Có hiệu lực
+
+## D-009 · 2026-12-25 · Không làm bình luận, chat, nút báo cáo
+
+- **Quyết định:** cộng đồng chỉ có thả tim (chỉ tác giả thấy số tim), lưu vào "Đã lưu", chia sẻ.
+- **Lý do:** lựa chọn của bạn; giảm gánh kiểm duyệt.
+- **Rủi ro:** vi phạm sau khi đăng phụ thuộc admin. Giảm bằng: sửa bài thì kiểm duyệt lại, admin ẩn nhanh được. Xem lại nếu bị lạm dụng.
+- **Trạng thái:** Có hiệu lực
+
+## D-008 · 2026-12-25 · Tính năng thêm: xuất PNG, "Ngày này năm xưa", Album
+
+- **Trạng thái:** Có hiệu lực
+
+## D-007 · 2026-12-25 · Tường ảnh lưới đều, thumbnail 4:5
+
+- **Quyết định:** lưới đều, ảnh cắt 4:5 bằng react-easy-crop lúc tạo kỷ niệm.
+- **Phương án đã loại:** masonry (lệch nhịp, khó so khung).
+- **Trạng thái:** Có hiệu lực
+
+## D-006 · 2026-12-25 · Hệ thống khung
+
+- **Quyết định:** hiệu ứng động dựng sẵn (CSS/canvas) và ảnh tự tải làm hoa văn. Không nhận video. FrameConfig v1 là schema zod trong `packages/shared`, **không có trường độ dày viền**: độ dày lấy từ token `--frame-w` (6px desktop, 5px mobile). Tối đa 2 hiệu ứng, 2 sticker, 3 kiểu góc. Từ 24 mẫu trở lên, chia 5 nhóm.
+- **Lý do:** mọi thẻ trên tường đều nhau; video nặng và khó kiểm duyệt.
+- **Trạng thái:** Có hiệu lực
+
+## D-005 · 2026-12-25 · Đăng nhập Google + GitHub, phiên lưu trong DB
+
+- **Quyết định:** chỉ Google và GitHub, dùng Arctic (state + PKCE). Phiên lưu trong DB (DB chỉ giữ sha256 của token), cookie `__Host-memory` ở production. Email trong `ADMIN_EMAILS` nhận quyền ADMIN. Avatar từ nhà cung cấp được tải về lưu như ảnh hệ thống, để CSP `img-src` vẫn chặt.
+- **Lý do:** thu hồi phiên ngay khi đăng xuất, khoá hoặc xoá tài khoản (JWT không làm được).
+- **Phương án đã loại:** Facebook và TikTok (bạn bỏ hẳn ngày 2026-12-25, kể cả ở Phase 6); JWT.
+- **Trạng thái:** Có hiệu lực
+
+## D-004 · 2026-12-25 · Toàn bộ chạy trên VPS, một origin
+
+- **Quyết định:** nginx trên VPS phục vụ SPA, `/api`, `/media`, `/m/:id` (thẻ OG) dưới `memory.ifanit.io.vn`. API chạy systemd ở cổng 3003.
+- **Lý do:** một origin nên không cần CORS và cookie đơn giản; điều khoản Vercel Hobby coi việc xin tiền người xem là thương mại, xung đột với QR donate.
+- **Phương án đã loại:** frontend trên Vercel.
+- **Trạng thái:** Có hiệu lực
+
+## D-003 · 2026-12-25 · Kiểm duyệt: từ khoá + mô hình ảnh tự host + hàng chờ admin
+
+- **Quyết định:** lọc từ khoá VI/EN (có dấu và không dấu) và mô hình NSFW (nsfwjs + tfjs WASM trong worker_threads) chạy trên VPS. Bài nghi ngờ vào hàng chờ admin. Admin đổi được AUTO/MANUAL. Bộ phân loại lỗi thì bài vào hàng chờ (fail-closed).
+- **Lý do:** miễn phí, dữ liệu không rời server.
+- **Phương án đã loại:** API kiểm duyệt trả phí (để trong backlog làm lớp bổ sung).
+- **Trạng thái:** Có hiệu lực
+
+## D-002 · 2026-12-25 · "Riêng tư" thay cho "offline"
+
+- **Quyết định:** kỷ niệm lưu trên server, chỉ chủ tài khoản xem được. Giao diện gọi là "Riêng tư" vì dữ liệu không thật sự offline.
+- **Trạng thái:** Có hiệu lực
+
+## D-001 · 2026-12-25 · Kho cá nhân trước, cộng đồng sau
+
+- **Quyết định:** v1 (Phase 4) là kho kỷ niệm cá nhân. Cộng đồng làm ở Phase 5–6, có công tắc admin bật/tắt toàn bộ.
+- **Lý do:** ra mắt sớm phần giá trị cốt lõi; cộng đồng cần kiểm duyệt và thủ tục pháp lý (D-025).
+- **Trạng thái:** Có hiệu lực

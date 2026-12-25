@@ -1,0 +1,92 @@
+{
+  "brand": {
+    "name": "Memory",
+    "tagline": "Lưu giữ kỷ niệm"
+  },
+  "a11y": {
+    "skipToContent": "Bỏ qua, tới nội dung chính"
+  },
+  "nav": {
+    "label": "Điều hướng chính",
+    "home": "Trang chủ",
+    "donate": "Ủng hộ",
+    "rules": "Quy tắc",
+    "privacy": "Quyền riêng tư",
+    "terms": "Điều khoản"
+  },
+  "theme": {
+    "toLight": "Chuyển sang giao diện sáng",
+    "toNight": "Chuyển sang bầu trời đêm"
+  },
+  "language": {
+    "switch": "Switch to English",
+    "short": "EN"
+  },
+  "common": {
+    "comingSoon": "Sắp ra mắt",
+    "draftNotice": "Trang này đang được hoàn thiện. Nội dung chính thức sẽ có trước khi Memory ra mắt."
+  },
+  "categories": {
+    "TECH": "Đồ công nghệ",
+    "LESSON": "Bài học",
+    "SHARING": "Chia sẻ",
+    "TRAVEL": "Du lịch",
+    "MOMENT": "Khoảnh khắc",
+    "OTHER": "Khác"
+  },
+  "home": {
+    "eyebrow": "Kho kỷ niệm có khung",
+    "titleLead": "Lưu giữ kỷ niệm,",
+    "titleHighlight": "đóng khung từng khoảnh khắc",
+    "subtitle": "Món đồ công nghệ đầu tiên, một bài học đáng nhớ, chuyến đi cùng bạn bè: mỗi kỷ niệm là một tấm ảnh trong khung của riêng bạn. Riêng tư theo mặc định, chia sẻ khi bạn muốn.",
+    "ctaStart": "Bắt đầu lưu kỷ niệm",
+    "ctaDonate": "Ủng hộ dự án",
+    "featuresTitle": "Điểm nổi bật",
+    "features": {
+      "private": {
+        "title": "Riêng tư mặc định",
+        "body": "Kỷ niệm chỉ mình bạn xem được. Không quảng cáo, không theo dõi."
+      },
+      "frames": {
+        "title": "Khung ảnh độc đáo",
+        "body": "Hàng chục mẫu khung gradient, vintage, tối giản, kèm hiệu ứng lấp lánh. Mọi thẻ vẫn đều nhau trên tường ảnh."
+      },
+      "community": {
+        "title": "Cộng đồng có kiểm duyệt",
+        "body": "Bấm ĐĂNG để chia sẻ. Bài được duyệt trước khi lên cộng đồng; ở đó chỉ có thả tim, lưu và chia sẻ."
+      }
+    }
+  },
+  "pages": {
+    "donate": {
+      "title": "Ủng hộ Memory",
+      "lead": "Memory miễn phí cho mọi người. Nếu thấy hữu ích, bạn có thể góp chi phí máy chủ qua mã QR ngân hàng."
+    },
+    "rules": {
+      "title": "Quy tắc cộng đồng",
+      "lead": "Không đăng nội dung khiêu dâm, chính trị, lừa đảo tài chính, bạo lực, thù ghét, ma tuý, cờ bạc, spam, hay thông tin cá nhân của người khác."
+    },
+    "privacy": {
+      "title": "Chính sách quyền riêng tư",
+      "lead": "Memory chỉ thu thập những gì cần để bạn đăng nhập và lưu kỷ niệm. Bạn có thể tải dữ liệu về hoặc xoá tài khoản bất cứ lúc nào."
+    },
+    "terms": {
+      "title": "Điều khoản sử dụng",
+      "lead": "Bạn giữ quyền với nội dung của mình. Khi đăng lên cộng đồng, bạn đồng ý tuân theo quy tắc cộng đồng."
+    }
+  },
+  "notFound": {
+    "title": "Không tìm thấy trang",
+    "body": "Có thể đường dẫn đã sai, hoặc kỷ niệm này không còn nữa.",
+    "action": "Về trang chủ"
+  },
+  "error": {
+    "title": "Đã có lỗi xảy ra",
+    "body": "Xin lỗi, trang gặp sự cố ngoài ý muốn. Bạn thử tải lại nhé.",
+    "reload": "Tải lại trang"
+  },
+  "footer": {
+    "label": "Liên kết cuối trang",
+    "copyright": "© {{year}} Memory"
+  }
+}
