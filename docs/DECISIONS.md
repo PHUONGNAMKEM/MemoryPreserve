@@ -3,6 +3,29 @@
 > Quyết định mới thêm lên ĐẦU. Không xoá quyết định cũ: đánh dấu "Bị thay thế bởi D-xxx".
 > D-001 đến D-014 chốt qua 3 vòng phỏng vấn ngày 2026-12-25. D-015 trở đi chốt sau khi duyệt kế hoạch.
 
+## D-028 · 2026-12-25 · Database dùng collation phân biệt dấu `utf8mb4_0900_as_ci`
+
+- **Bối cảnh:** mặc định của MySQL 8 là `utf8mb4_0900_ai_ci` (không phân biệt dấu). Với tiếng Việt, "ma", "má", "mà", "mã" sẽ bị coi là bằng nhau trong so sánh và chỉ mục unique (ví dụ từ khoá kiểm duyệt "đụ" trùng "du").
+- **Quyết định:** tạo DB `memory`, `memory_test` (máy) và DB trên VPS với `CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_as_ci`: phân biệt dấu, không phân biệt hoa/thường (email vẫn so không phân biệt hoa/thường).
+- **Hệ quả:** tìm kiếm không dấu không dựa vào collation mà dựa vào cột `searchText` đã bỏ dấu (hàm `toSearchText` trong `packages/shared`). Harness test kiểm collation của DB test.
+- **Phương án đã loại:** `ai_ci` mặc định (sai nghĩa tiếng Việt); `utf8mb4_bin` (phân biệt cả hoa/thường, email trùng kiểu `A@x` và `a@x`).
+- **Trạng thái:** Có hiệu lực
+
+## D-027 · 2026-12-25 · Một GitHub OAuth App cho cả dev và production
+
+- **Bối cảnh:** kế hoạch ban đầu cần 2 app vì mỗi GitHub OAuth App chỉ nhận một callback. Từ 08/2026 GitHub cho mỗi OAuth App tối đa 10 redirect URI.
+- **Quyết định:** một app `Memory` với 2 redirect URI (`http://localhost:5173/...` và `https://memory.ifanit.io.vn/...`), giống cách làm với Google. Code luôn gửi `redirect_uri` tường minh (thiếu tham số thì GitHub dùng URI đầu tiên). Không bật wildcard, không bật Device Flow. Giữ "Expire user access tokens" (token chỉ dùng một lần lúc đăng nhập).
+- **Hệ quả:** VPS nên dùng client secret riêng (Generate a new client secret ở Phase 4) để thu hồi độc lập với secret trên máy.
+- **Phương án đã loại:** 2 app riêng (thêm việc quản lý, không còn cần).
+- **Trạng thái:** Có hiệu lực
+
+## D-026 · 2026-12-25 · Ngôn ngữ thiết kế: chữ là chính, không lạm dụng gradient
+
+- **Bối cảnh:** bạn nhận xét logo icon ✨ + chữ + gradient và tiêu đề chữ chuyển màu "nhìn AI lắm".
+- **Quyết định:** logo chỉ là chữ "Memory" (favicon là chữ M). Không gradient cho chữ, logo, nút; nút chính nền đặc. Không đặt icon trang trí cạnh chữ (huy hiệu, thẻ tính năng, link); icon chỉ dùng cho nút chức năng chỉ có icon. Gradient chỉ còn ở khung kỷ niệm (sản phẩm) và nền trời đêm; theme sáng là giấy phẳng. Ảnh minh hoạ tự vẽ (SVG phẳng) thay cho icon đặt trong ô.
+- **Hệ quả:** bỏ utility `text-gradient` và token `accent-2`. Ảnh minh hoạ nhỏ được Vite nhúng dạng `data:` nên CSP Phase 4 giữ `img-src 'self' data:`.
+- **Trạng thái:** Có hiệu lực
+
 ## D-025 · 2026-12-25 · Nghị định 147/2024: cộng đồng nằm sau công tắc
 
 - **Bối cảnh:** NĐ 147/2024/NĐ-CP yêu cầu tài khoản đăng bài trên mạng xã hội xác thực bằng số điện thoại Việt Nam. Mạng xã hội nhỏ chỉ cần thông báo; mạng lớn cần giấy phép.

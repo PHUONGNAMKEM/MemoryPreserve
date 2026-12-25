@@ -15,11 +15,12 @@ Yêu cầu: Node 22 (khuyên dùng bản 22 mới nhất, tối thiểu 22.13), 
    ```powershell
    & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p
    ```
-2. Tạo 2 database:
+2. Tạo 2 database (collation **phân biệt dấu**, D-028):
    ```sql
-   CREATE DATABASE memory CHARACTER SET utf8mb4;
-   CREATE DATABASE memory_test CHARACTER SET utf8mb4;
+   CREATE DATABASE memory CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_as_ci;
+   CREATE DATABASE memory_test CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_as_ci;
    ```
+   Kiểm lại: `SHOW CREATE DATABASE memory;` phải có `utf8mb4_0900_as_ci`. Gõ `exit` để thoát.
 3. Điền vào `apps/api/.env` (thay `<mat-khau>`; ký tự đặc biệt trong mật khẩu phải mã hoá URL, ví dụ `@` → `%40`):
    ```
    DATABASE_URL="mysql://root:<mat-khau>@127.0.0.1:3306/memory"

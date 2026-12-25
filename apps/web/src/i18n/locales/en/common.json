@@ -35,9 +35,7 @@
     "OTHER": "Other"
   },
   "home": {
-    "eyebrow": "A framed memory vault",
-    "titleLead": "Keep your memories,",
-    "titleHighlight": "frame every moment",
+    "title": "Keep your memories, frame every moment",
     "subtitle": "Your first gadget, a lesson worth keeping, a trip with friends: every memory becomes a photo in a frame of your own. Private by default, shared only when you want.",
     "ctaStart": "Start keeping memories",
     "ctaDonate": "Support the project",
@@ -49,7 +47,7 @@
       },
       "frames": {
         "title": "One-of-a-kind frames",
-        "body": "Dozens of gradient, vintage and minimal frames with sparkling effects. Every card still lines up neatly on your wall."
+        "body": "Dozens of frames: minimal, vintage, and animated ones with effects. Every frame has the same border width, so your wall stays tidy."
       },
       "community": {
         "title": "A moderated community",

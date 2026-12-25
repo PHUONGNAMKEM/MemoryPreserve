@@ -1,4 +1,4 @@
-import { Languages, Moon, Sparkles, Sun } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink } from "react-router";
 import { useTheme } from "../../features/theme/theme.context";
@@ -19,8 +19,8 @@ export function SiteHeader() {
     return (
         <header className="sticky top-0 z-30 border-b border-line/60 bg-canvas/55 backdrop-blur-md">
             <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:gap-6 sm:px-6">
-                <Link to="/" className="flex items-center gap-2 rounded-full text-lg font-semibold tracking-tight">
-                    <Sparkles aria-hidden="true" className="size-5 text-accent" />
+                {/* Logo chỉ là chữ, không icon, không gradient (D-026) */}
+                <Link to="/" className="rounded-md text-xl font-semibold tracking-tight">
                     {t("brand.name")}
                 </Link>
 
@@ -50,8 +50,7 @@ export function SiteHeader() {
                         aria-label={t("language.switch")}
                         title={t("language.switch")}
                     >
-                        <Languages aria-hidden="true" className="size-4" />
-                        <span>{t("language.short")}</span>
+                        {t("language.short")}
                     </button>
                 </div>
             </div>

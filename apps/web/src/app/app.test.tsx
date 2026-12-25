@@ -26,7 +26,10 @@ describe("khung ứng dụng", () => {
         renderApp();
 
         const header = screen.getByRole("banner");
-        expect(within(header).getByRole("link", { name: "Memory" })).toHaveAttribute("href", "/");
+        const brand = within(header).getByRole("link", { name: "Memory" });
+        expect(brand).toHaveAttribute("href", "/");
+        // Logo chỉ là chữ, không kèm icon (D-026)
+        expect(brand.querySelector("svg, img")).toBeNull();
         const nav = within(header).getByRole("navigation", { name: "Điều hướng chính" });
         expect(within(nav).getByRole("link", { name: "Ủng hộ" })).toHaveAttribute("href", "/donate");
 

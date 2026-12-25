@@ -3,7 +3,8 @@ const base =
     "inline-flex items-center justify-center gap-2 rounded-full text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2";
 
 export const buttonStyles = {
-    primary: `${base} bg-linear-to-r from-accent to-accent-2 px-5 py-2.5 text-on-accent shadow-lg shadow-accent/25 hover:brightness-110`,
+    /** Nền đặc tương phản cao (chữ sáng trên trời đêm, chữ tối trên giấy). Không gradient, không đổ bóng màu (D-026) */
+    primary: `${base} bg-fg px-5 py-2.5 text-canvas hover:opacity-90`,
     secondary: `${base} border border-line bg-surface px-5 py-2.5 text-fg hover:bg-surface-strong`,
     /** Tính năng chưa mở: trông như nút nhưng không bấm được */
     upcoming: `${base} cursor-not-allowed border border-dashed border-line px-5 py-2.5 text-fg-muted`,

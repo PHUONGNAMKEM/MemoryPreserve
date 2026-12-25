@@ -32,7 +32,7 @@ API: `createApp`, `/health`, header bảo mật, `checkOrigin`, lỗi JSON, `loa
 ## Phase 1: Đăng nhập và tài khoản (M)
 
 - Prisma + migration đầu: User, Account, Session, Setting, AuditLog. Harness test với DB thật `memory_test`.
-- Auth (Arctic): Google + GitHub, `state` + PKCE, quy tắc liên kết tài khoản, phiên trong DB, `requireUser`, `requireAdmin`, ADMIN qua `ADMIN_EMAILS`. Provider `fake` chỉ có khi test. `POST /api/auth/dev-login` chỉ tồn tại khi `NODE_ENV=development`. Avatar tải về lưu thành ảnh hệ thống.
+- Auth (Arctic): Google + GitHub (mỗi bên 1 OAuth client có 2 redirect URI dev/prod, D-027; luôn gửi `redirect_uri` tường minh), `state` + PKCE, quy tắc liên kết tài khoản, phiên trong DB, `requireUser`, `requireAdmin`, ADMIN qua `ADMIN_EMAILS`. Provider `fake` chỉ có khi test. `POST /api/auth/dev-login` chỉ tồn tại khi `NODE_ENV=development`. Avatar tải về lưu thành ảnh hệ thống.
 - API: `GET/PATCH/DELETE /api/me`, `POST /api/auth/logout`, `GET /api/auth/providers`, `DELETE /api/me/accounts/:provider` (còn ít nhất 1 tài khoản).
 - Web: trang đăng nhập, `useMe`, route bảo vệ, Cài đặt (tên, ngôn ngữ, theme, giảm hiệu ứng, tài khoản liên kết, xoá tài khoản), bản đầu `/privacy`, `/terms`, `/data-deletion`.
 - Playwright cài ở phase này.
@@ -50,6 +50,8 @@ API: `createApp`, `/health`, header bảo mật, `checkOrigin`, lỗi JSON, `loa
 ## Phase 3: Hệ thống khung (L)
 
 FrameConfig v1, `mergePreset()`, registry mẫu; `<MemoryFrame>`, engine hiệu ứng (CSS + canvas), từ 24 mẫu, trình chỉnh 5 tab, upload hoa văn, API `frame-templates`, khung mặc định, đổi khung hàng loạt.
+
+Tham khảo mẫu viền và hiệu ứng ở https://uiverse.io (bạn gợi ý). Các phần tử trên Uiverse dùng giấy phép MIT: chuyển thể code từ đó thì giữ tên tác giả + link trong comment và ghi vào `docs/CREDITS.md`. Mẫu vẫn phải theo D-006 (viền dày `--frame-w` như nhau) và D-026 (không lạm dụng gradient).
 
 **Cổng 3:** [auto] schema từ chối mẫu lạ, màu sai, hơn 2 hiệu ứng, hoa văn của người khác; **độ dày viền như nhau ở mọi mẫu** (đo computed style). [visual] Playwright chụp từng mẫu, so ảnh gốc (chạy trên CI Linux). [perf] Tường 60 thẻ khung động cuộn 10 giây không có long task > 100 ms; giảm hiệu ứng thì không tạo canvas. [tay] bạn duyệt bộ mẫu trên Chrome và điện thoại.
 

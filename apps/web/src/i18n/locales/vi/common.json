@@ -35,9 +35,7 @@
     "OTHER": "Khác"
   },
   "home": {
-    "eyebrow": "Kho kỷ niệm có khung",
-    "titleLead": "Lưu giữ kỷ niệm,",
-    "titleHighlight": "đóng khung từng khoảnh khắc",
+    "title": "Lưu giữ kỷ niệm, đóng khung từng khoảnh khắc",
     "subtitle": "Món đồ công nghệ đầu tiên, một bài học đáng nhớ, chuyến đi cùng bạn bè: mỗi kỷ niệm là một tấm ảnh trong khung của riêng bạn. Riêng tư theo mặc định, chia sẻ khi bạn muốn.",
     "ctaStart": "Bắt đầu lưu kỷ niệm",
     "ctaDonate": "Ủng hộ dự án",
@@ -49,7 +47,7 @@
       },
       "frames": {
         "title": "Khung ảnh độc đáo",
-        "body": "Hàng chục mẫu khung gradient, vintage, tối giản, kèm hiệu ứng lấp lánh. Mọi thẻ vẫn đều nhau trên tường ảnh."
+        "body": "Hàng chục mẫu khung: tối giản, vintage, khung động có hiệu ứng. Viền mọi khung dày như nhau nên tường ảnh luôn gọn."
       },
       "community": {
         "title": "Cộng đồng có kiểm duyệt",

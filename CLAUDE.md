@@ -41,6 +41,8 @@ Production (từ Phase 4): https://memory.ifanit.io.vn. Tiến độ: docs/PROGR
 - API trả lỗi dạng `{ message, code }` qua `HttpError`; client dựa vào `code`, không dựa vào `message`.
 - Import type viết `import { type X }` (ESLint tự sửa).
 - Icon chỉ dùng `lucide-react`, kèm `aria-hidden="true"`; nút chỉ có icon phải có `aria-label`.
+- Phong cách (D-026): logo chỉ là chữ "Memory". Không gradient cho chữ, logo, nút; không đặt icon trang trí cạnh chữ (icon chỉ cho nút chức năng).
+  Gradient chỉ dùng trong khung kỷ niệm và nền trời đêm. Tránh mẫu "trông như AI": huy hiệu ✨, thẻ icon trong ô màu, chữ tím-xanh chuyển màu.
 - Màu lấy từ token trong `styles/index.css` (`bg-surface`, `text-fg-muted`, `border-line`, `text-accent`...), không viết mã màu rời trong component.
 - Khung ngoài (`#root`, layout, header) không đặt nền đặc vì trời sao nằm phía sau (canvas `z-index: -1`). Không đặt `background` cho `html`.
 - Theo pattern có sẵn trong code xung quanh trước khi tạo pattern mới.
