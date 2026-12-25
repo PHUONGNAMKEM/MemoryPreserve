@@ -16,6 +16,8 @@ Production (từ Phase 4): https://memory.ifanit.io.vn. Tiến độ: docs/PROGR
 
 - Cài: `npm install`
 - Dev: `npm run dev` (web http://localhost:5173 + api http://localhost:3003). Chạy trong PowerShell.
+- DB: `npm run db:migrate` (tạo/áp migration ở máy) · `npm run db:deploy` (áp migration có sẵn). Test API cần `TEST_DATABASE_URL` trong `apps/api/.env`.
+- E2E: `npm run test:e2e` (Playwright, dùng lại `npm run dev` đang chạy; đăng nhập bằng dev-login).
 - Test: `npm test` · một project: `npx vitest run --project api` · một file: `npx vitest run apps/web/src/app/app.test.tsx`
 - Typecheck: `npm run typecheck` · Lint: `npm run lint` · Format: `npm run format` (kiểm: `npm run format:check`)
 - Build: `npm run build` (api → `apps/api/dist/server.js`, web → `apps/web/dist/`)
@@ -83,6 +85,8 @@ Production (từ Phase 4): https://memory.ifanit.io.vn. Tiến độ: docs/PROGR
 - Hàm trợ giúp trong test không đặt tên bắt đầu bằng `use`: ESLint coi là hook và báo lỗi.
 - `jsdom` ghim ở 29: jsdom 30+ cần Node ≥ 22.22.2, máy dev đang chạy 22.14. Sau `npm install` đọc kỹ cảnh báo EBADENGINE (L-002).
 - Dừng `npm run dev` chạy nền trên Windows không tắt tiến trình con: kiểm cổng 5173/3003 bằng `netstat`, rồi `taskkill //PID <pid> //T //F` (L-003).
+- Migration Prisma mới: tạo bằng `prisma migrate dev --create-only`, sửa `COLLATE utf8mb4_unicode_ci` thành `utf8mb4_0900_as_ci` rồi mới áp. Harness test chặn bảng sai collation (L-004).
+- Route mới đụng dữ liệu người dùng: lấy user từ `currentAuth(req)`, không bao giờ nhận userId từ client.
 
 ## Không bao giờ
 

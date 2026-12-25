@@ -3,6 +3,23 @@
 > Quyết định mới thêm lên ĐẦU. Không xoá quyết định cũ: đánh dấu "Bị thay thế bởi D-xxx".
 > D-001 đến D-014 chốt qua 3 vòng phỏng vấn ngày 2026-12-25. D-015 trở đi chốt sau khi duyệt kế hoạch.
 
+## D-030 · 2026-12-25 · Phase 1: avatar để Phase 2, nút đăng nhập chỉ có chữ, có chế độ liên kết
+
+- **Quyết định:**
+  - Avatar từ Google/GitHub chuyển sang Phase 2 (cần lưu ảnh lên Cloudinary). Phase 1 hiện chữ cái đầu của tên.
+  - Nút "Tiếp tục với Google/GitHub" chỉ có chữ (D-026; lucide không có logo hãng). Trước khi Publish app Google ở Phase 4 thì xem lại quy định thương hiệu của Google.
+  - Thêm `/api/auth/:provider/start?mode=link`: gắn nhà cung cấp vào user đang đăng nhập, cookie tạm ghi id user, callback phải đúng user đó. Tài khoản nhà cung cấp đã thuộc user khác thì báo `account_in_use`, không chuyển.
+  - GitHub dùng state (Arctic 3.7 chưa có PKCE cho GitHub); Google dùng state + PKCE.
+  - Cookie phiên ở máy dev tên `memory_session` (không Secure vì chạy http); production `__Host-memory`.
+- **Trạng thái:** Có hiệu lực
+
+## D-029 · 2026-12-25 · Giữ Prisma 6 dù `npm audit` báo 4 lỗi high ở `@prisma/config`
+
+- **Bối cảnh:** `deepmerge-ts` (stack exhaustion với object vòng) và `effect` (ReDoS) nằm trong `@prisma/config` của Prisma CLI 6.19. Bản sửa duy nhất là Prisma 7 (thay đổi lớn).
+- **Quyết định:** giữ Prisma 6.19. Phần bị ảnh hưởng là CLI đọc file cấu hình do chính dự án viết, chạy lúc dev/build/migrate; không nằm trong đường xử lý request của API.
+- **Xem lại:** khi Prisma 6 có bản vá, hoặc khi lên kế hoạch nâng Prisma 7 (một phiên riêng, có test đầy đủ).
+- **Trạng thái:** Có hiệu lực
+
 ## D-028 · 2026-12-25 · Database dùng collation phân biệt dấu `utf8mb4_0900_as_ci`
 
 - **Bối cảnh:** mặc định của MySQL 8 là `utf8mb4_0900_ai_ci` (không phân biệt dấu). Với tiếng Việt, "ma", "má", "mà", "mã" sẽ bị coi là bằng nhau trong so sánh và chỉ mục unique (ví dụ từ khoá kiểm duyệt "đụ" trùng "du").

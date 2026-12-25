@@ -29,13 +29,13 @@ API: `createApp`, `/health`, header bảo mật, `checkOrigin`, lỗi JSON, `loa
 | G0-14 | `curl http://localhost:3003/health` trả `{"status":"ok"}`                                                          | [tay]                                                                 |
 | G0-15 | CI xanh trên GitHub sau lần push đầu                                                                               | [auto] GitHub Actions                                                 |
 
-## Phase 1: Đăng nhập và tài khoản (M)
+## Phase 1: Đăng nhập và tài khoản (M) · đã làm, chờ kiểm tay đăng nhập thật
 
 - Prisma + migration đầu: User, Account, Session, Setting, AuditLog. Harness test với DB thật `memory_test`.
 - Auth (Arctic): Google + GitHub (mỗi bên 1 OAuth client có 2 redirect URI dev/prod, D-027; luôn gửi `redirect_uri` tường minh), `state` + PKCE, quy tắc liên kết tài khoản, phiên trong DB, `requireUser`, `requireAdmin`, ADMIN qua `ADMIN_EMAILS`. Provider `fake` chỉ có khi test. `POST /api/auth/dev-login` chỉ tồn tại khi `NODE_ENV=development`. Avatar tải về lưu thành ảnh hệ thống.
 - API: `GET/PATCH/DELETE /api/me`, `POST /api/auth/logout`, `GET /api/auth/providers`, `DELETE /api/me/accounts/:provider` (còn ít nhất 1 tài khoản).
 - Web: trang đăng nhập, `useMe`, route bảo vệ, Cài đặt (tên, ngôn ngữ, theme, giảm hiệu ứng, tài khoản liên kết, xoá tài khoản), bản đầu `/privacy`, `/terms`, `/data-deletion`.
-- Playwright cài ở phase này.
+- Playwright cài ở phase này (desktop + mobile Pixel 7). Thêm: liên kết nhà cung cấp từ Cài đặt (`mode=link`, D-030). Avatar chuyển sang Phase 2.
 
 **Cổng 1:** [auto] user mới tạo đúng; đăng nhập lại được; sai `state` → 400; chặn `redirect=https://evil…`; liên kết theo email đã xác minh; cookie production có đủ `__Host-`, HttpOnly, Secure, SameSite=Lax; logout xoá phiên; user bị khoá không vào được; `ADMIN_EMAILS` nhận ADMIN; `dev-login` trả 404 ở production; xoá tài khoản xoá hết dữ liệu. [E2E] dev-login → Cài đặt → đổi ngôn ngữ → đăng xuất. [tay] đăng nhập thật bằng Google và GitHub trên localhost.
 

@@ -34,6 +34,17 @@ Express 5 (systemd "memory", Node 22)
 | `apps/web`        | React Router 7 (data router), TanStack Query, i18next vi/en, theme đêm/sáng có nhớ, trời sao, layout, trang chủ, trang tạm Donate/Quy tắc/Quyền riêng tư/Điều khoản, 404, trang lỗi |
 | `packages/shared` | Hằng số (danh mục, ngôn ngữ, theme, giới hạn), `toSearchText()` bỏ dấu tiếng Việt                                                                                                   |
 
+## Hiện có (Phase 1)
+
+| Phần              | Nội dung                                                                                                                                       |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Database          | Prisma 6 (`apps/api/prisma/schema.prisma`): users, accounts, sessions, settings, audit_logs; collation `utf8mb4_0900_as_ci` (D-028, L-004)     |
+| `modules/session` | Token 32 byte, DB giữ sha256; gia hạn trượt 30 ngày; `loadSession` gắn `req.auth`; `requireUser`, `requireAdmin`; dọn phiên hết hạn mỗi 6 giờ  |
+| `modules/auth`    | Arctic: Google (state + PKCE), GitHub (state); `mode=link`; dev-login chỉ ở development; `ADMIN_EMAILS` đồng bộ quyền mỗi lần đăng nhập        |
+| `modules/users`   | `/api/me` GET/PATCH/DELETE, `DELETE /api/me/accounts/:provider`; `registerAccountCleanup()` cho module sau dọn dữ liệu khi xoá tài khoản       |
+| `apps/web`        | `features/auth` (useMe, RequireAuth, usePreferences), `/login`, `/settings`, `/data-deletion`, menu tài khoản; `lib/api.ts` (`ApiError`)       |
+| Test              | API: DB thật `memory_test` (globalSetup kiểm tên + collation, áp migration), provider giả; web: fetch giả (`test/api.mock.ts`); E2E Playwright |
+
 ## Điểm vào
 
 - `apps/api/src/server.ts`: điểm vào production (esbuild → `dist/server.js`). Nạp `.env` nếu có, kiểm env, mở cổng, tắt êm khi nhận SIGTERM.
