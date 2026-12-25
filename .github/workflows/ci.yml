@@ -12,11 +12,26 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# MySQL chỉ sống trong job CI; mật khẩu này không phải secret thật
+env:
+  MYSQL_ROOT_PASSWORD: ci-root
+  DATABASE_URL: mysql://root:ci-root@127.0.0.1:3306/memory
+  TEST_DATABASE_URL: mysql://root:ci-root@127.0.0.1:3306/memory_test
+
 jobs:
   check:
     name: Lint, typecheck, test, build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci-root
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -pci-root"
+          --health-interval=5s --health-timeout=5s --health-retries=20
     steps:
       - uses: actions/checkout@v7
 
@@ -25,9 +40,51 @@ jobs:
           node-version: "22"
           cache: npm
 
+      - name: Tạo DB test (collation phân biệt dấu, D-028)
+        run: mysql -h 127.0.0.1 -uroot -p"$MYSQL_ROOT_PASSWORD" -e "CREATE DATABASE memory_test CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_as_ci;"
+
       - run: npm ci
       - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  e2e:
+    name: E2E (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci-root
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -pci-root"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      NODE_ENV: development
+      APP_URL: http://localhost:5173
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Tạo DB dev cho E2E
+        run: mysql -h 127.0.0.1 -uroot -p"$MYSQL_ROOT_PASSWORD" -e "CREATE DATABASE memory CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_as_ci;"
+
+      - run: npm ci
+      - run: npm run db:deploy
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
