@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { safeRedirectPath } from "../src/lib/redirect";
+import { safeRedirectPath } from "@memory/shared";
 import { cleanDisplayName } from "../src/modules/auth/auth.service";
 import { assertTestDatabaseUrl } from "./db.guard";
 

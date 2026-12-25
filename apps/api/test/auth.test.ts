@@ -258,3 +258,56 @@ describe("dev-login", () => {
         expect(res.status).toBe(403);
     });
 });
+
+describe("liên kết thêm nhà cung cấp từ trang Cài đặt", () => {
+    /** Bấm "Liên kết" khi đang đăng nhập bằng `session` */
+    async function link(
+        server: TestServer,
+        provider: ReturnType<typeof fakeProvider>,
+        id: "google" | "github",
+        session: string | undefined,
+        profile: Parameters<typeof oauthLogin>[3],
+    ) {
+        const start = await server.call("GET", `/api/auth/${id}/start?mode=link`, { cookie: session });
+        const state = new URL(start.headers.get("location") ?? "").searchParams.get("state");
+        provider.setProfile("link-code", profile);
+        const oauthCookie = cookiePair(start.headers, "memory_oauth");
+        return server.call("GET", `/api/auth/${id}/callback?code=link-code&state=${state}`, { cookie: `${oauthCookie}; ${session}` });
+    }
+
+    it("gắn GitHub vào đúng user đang đăng nhập dù email khác, không tạo user mới", async () => {
+        const { server, google, github } = await setup();
+        const { session } = await oauthLogin(server, google, "google", ALICE);
+        const res = await link(server, github, "github", session, { ...ALICE, providerAccountId: "gh-a", email: "other@example.com" });
+        expect(res.headers.get("location")).toBe("/settings?linked=github");
+        const me = (await server.call("GET", "/api/me", { cookie: session })).body as { accounts: { provider: string }[] };
+        expect(me.accounts.map(account => account.provider)).toEqual(["google", "github"]);
+        expect(await testDb.user.count()).toBe(1);
+    });
+
+    it("tài khoản GitHub đã thuộc user khác → account_in_use, không chuyển sang", async () => {
+        const { server, google, github } = await setup();
+        await oauthLogin(server, github, "github", { ...ALICE, providerAccountId: "gh-b", email: "bob@example.com", displayName: "Bob" });
+        const { session } = await oauthLogin(server, google, "google", ALICE);
+        const res = await link(server, github, "github", session, { ...ALICE, providerAccountId: "gh-b", email: "bob@example.com" });
+        expect(res.headers.get("location")).toBe("/settings?error=account_in_use");
+        const bob = await testDb.account.findFirstOrThrow({ where: { providerAccountId: "gh-b" }, include: { user: true } });
+        expect(bob.user.displayName).toBe("Bob");
+    });
+
+    it("chưa đăng nhập thì không vào được chế độ liên kết; đổi phiên giữa chừng → 400", async () => {
+        const { server, google, github } = await setup();
+        expect((await server.call("GET", "/api/auth/github/start?mode=link")).status).toBe(401);
+
+        const a = await oauthLogin(server, google, "google", ALICE);
+        const start = await server.call("GET", "/api/auth/github/start?mode=link", { cookie: a.session });
+        const state = new URL(start.headers.get("location") ?? "").searchParams.get("state");
+        github.setProfile("x", { ...ALICE, providerAccountId: "gh-x" });
+        const other = await loginAs(await createUser());
+        const res = await server.call("GET", `/api/auth/github/callback?code=x&state=${state}`, {
+            cookie: `${cookiePair(start.headers, "memory_oauth")}; ${other}`,
+        });
+        expect(res.status).toBe(400);
+        expect(await testDb.account.count({ where: { provider: "GITHUB" } })).toBe(0);
+    });
+});

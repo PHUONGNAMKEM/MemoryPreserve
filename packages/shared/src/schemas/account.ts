@@ -56,3 +56,7 @@ export type AuthProvidersResponse = {
 /** Mã lỗi đăng nhập gắn vào /login?error=... */
 export const LOGIN_ERRORS = ["cancelled", "provider", "banned"] as const;
 export type LoginError = (typeof LOGIN_ERRORS)[number];
+
+/** Mã lỗi liên kết tài khoản gắn vào /settings?error=... */
+export const LINK_ERRORS = ["cancelled", "provider", "account_in_use", "already_linked"] as const;
+export type LinkError = (typeof LINK_ERRORS)[number];

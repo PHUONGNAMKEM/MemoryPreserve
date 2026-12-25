@@ -94,6 +94,7 @@ describe("các trang", () => {
         ["/rules", "Quy tắc cộng đồng"],
         ["/privacy", "Chính sách quyền riêng tư"],
         ["/terms", "Điều khoản sử dụng"],
+        ["/data-deletion", "Xoá dữ liệu"],
     ])("%s có tiêu đề “%s”", (path, title) => {
         renderApp(path);
         expect(screen.getByRole("heading", { level: 1, name: title })).toBeInTheDocument();

@@ -1,8 +1,9 @@
 import { Moon, Sun } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink } from "react-router";
-import { useTheme } from "../../features/theme/theme.context";
+import { usePreferences } from "../../features/auth/usePreferences";
 import { buttonStyles } from "../ui/button.styles";
+import { AccountMenu } from "./account.menu";
 
 const NAV_ITEMS = [
     { to: "/", label: "nav.home", end: true },
@@ -11,9 +12,9 @@ const NAV_ITEMS = [
 ] as const;
 
 export function SiteHeader() {
-    const { t, i18n } = useTranslation();
-    const { theme, toggleTheme } = useTheme();
-    const nextLanguage = i18n.resolvedLanguage === "en" ? "vi" : "en";
+    const { t } = useTranslation();
+    const { theme, locale, setTheme, setLocale } = usePreferences();
+    const nextLanguage = locale === "en" ? "vi" : "en";
     const themeLabel = theme === "night" ? t("theme.toLight") : t("theme.toNight");
 
     return (
@@ -40,18 +41,25 @@ export function SiteHeader() {
                 </nav>
 
                 <div className="ml-auto flex items-center gap-1">
-                    <button type="button" onClick={toggleTheme} className={buttonStyles.icon} aria-label={themeLabel} title={themeLabel}>
+                    <button
+                        type="button"
+                        onClick={() => setTheme(theme === "night" ? "light" : "night")}
+                        className={buttonStyles.icon}
+                        aria-label={themeLabel}
+                        title={themeLabel}
+                    >
                         {theme === "night" ? <Sun aria-hidden="true" className="size-5" /> : <Moon aria-hidden="true" className="size-5" />}
                     </button>
                     <button
                         type="button"
-                        onClick={() => void i18n.changeLanguage(nextLanguage)}
+                        onClick={() => setLocale(nextLanguage)}
                         className={buttonStyles.pill}
                         aria-label={t("language.switch")}
                         title={t("language.switch")}
                     >
                         {t("language.short")}
                     </button>
+                    <AccountMenu />
                 </div>
             </div>
         </header>

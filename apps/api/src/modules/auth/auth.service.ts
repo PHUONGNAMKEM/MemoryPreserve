@@ -101,3 +101,37 @@ export async function signInDev(db: Db, env: Env, input: { email: string; displa
     await writeAudit(db, { actorId: synced.id, action: "auth.dev_login", targetType: "user", targetId: synced.id });
     return { status: "ok", user: synced };
 }
+
+export type LinkResult = { linked: OAuthProfile["provider"] } | { error: "account_in_use" | "already_linked" };
+
+/**
+ * Gắn thêm nhà cung cấp vào user đang đăng nhập (trang Cài đặt → Liên kết).
+ * Không bao giờ chuyển tài khoản nhà cung cấp đang thuộc user khác sang.
+ */
+export async function linkProfile(db: Db, userId: string, profile: OAuthProfile): Promise<LinkResult> {
+    const provider = PROVIDER_ENUM[profile.provider];
+    const owner = await db.account.findUnique({
+        where: { provider_providerAccountId: { provider, providerAccountId: profile.providerAccountId } },
+    });
+    if (owner) return owner.userId === userId ? { linked: profile.provider } : { error: "account_in_use" };
+    if (await db.account.findFirst({ where: { userId, provider } })) return { error: "already_linked" };
+
+    const email = normalizeEmail(profile.email);
+    await db.account.create({
+        data: { userId, provider, providerAccountId: profile.providerAccountId, email, emailVerified: profile.emailVerified },
+    });
+    // User chưa có email thì bổ sung email đã xác minh (nếu chưa ai dùng)
+    const verifiedEmail = profile.emailVerified ? email : null;
+    const user = await db.user.findUniqueOrThrow({ where: { id: userId } });
+    if (user.email === null && verifiedEmail && !(await db.user.findUnique({ where: { email: verifiedEmail } }))) {
+        await db.user.update({ where: { id: userId }, data: { email: verifiedEmail } });
+    }
+    await writeAudit(db, {
+        actorId: userId,
+        action: "account.link",
+        targetType: "user",
+        targetId: userId,
+        details: { provider: profile.provider },
+    });
+    return { linked: profile.provider };
+}
