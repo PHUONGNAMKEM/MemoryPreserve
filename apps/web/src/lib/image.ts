@@ -6,6 +6,8 @@ export const ACCEPTED_IMAGES = "image/jpeg,image/png,image/webp";
 const MAX_ORIGINAL_BYTES = 40 * 1024 * 1024;
 const MAX_SIDE = 2000;
 const MAX_THUMBNAIL_WIDTH = 1600;
+/** Hoa văn chỉ hiện ở viền mảnh nên không cần lớn */
+const MAX_TEXTURE_SIDE = 1200;
 const QUALITY = 0.86;
 
 export type CropArea = { x: number; y: number; width: number; height: number };
@@ -67,15 +69,18 @@ async function upload(kind: UploadKind, blob: Blob): Promise<MediaInfo> {
     return apiFetch<MediaInfo>("/api/media", { method: "POST", body: form });
 }
 
-/** Cắt 4:5 theo vùng đã chọn rồi tải lên làm thumbnail */
-export const uploadThumbnail = async (file: File, area: CropArea) =>
-    upload("THUMBNAIL", await withBitmap(file, bitmap => draw(bitmap, area, thumbnailSize(area))));
+/** Cắt 4:5 theo vùng đã chọn, ngay trên máy */
+export const cropThumbnail = (file: File, area: CropArea) => withBitmap(file, bitmap => draw(bitmap, area, thumbnailSize(area)));
+
+export const uploadThumbnail = (cropped: Blob) => upload("THUMBNAIL", cropped);
+
+const shrink = (file: File, maxSide: number) =>
+    withBitmap(file, bitmap =>
+        draw(bitmap, { x: 0, y: 0, width: bitmap.width, height: bitmap.height }, fitSize(bitmap.width, bitmap.height, maxSide)),
+    );
 
 /** Thu nhỏ rồi tải lên làm ảnh trong bài */
-export const uploadContentImage = async (file: File) =>
-    upload(
-        "CONTENT",
-        await withBitmap(file, bitmap =>
-            draw(bitmap, { x: 0, y: 0, width: bitmap.width, height: bitmap.height }, fitSize(bitmap.width, bitmap.height)),
-        ),
-    );
+export const uploadContentImage = async (file: File) => upload("CONTENT", await shrink(file, MAX_SIDE));
+
+/** Thu nhỏ rồi tải lên thư viện hoa văn của khung */
+export const uploadTexture = async (file: File) => upload("FRAME_TEXTURE", await shrink(file, MAX_TEXTURE_SIDE));

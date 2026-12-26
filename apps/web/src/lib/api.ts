@@ -30,7 +30,7 @@ type ApiOptions = { method?: "GET" | "POST" | "PATCH" | "DELETE"; body?: unknown
 export async function apiFetch<T>(path: string, { method = "GET", body }: ApiOptions = {}): Promise<T> {
     // FormData (gửi ảnh): trình duyệt tự đặt content-type kèm boundary
     const isForm = body instanceof FormData;
-    const response = await fetch(path, {
+    const request = fetch(path, {
         method,
         credentials: "same-origin",
         headers:
@@ -38,6 +38,9 @@ export async function apiFetch<T>(path: string, { method = "GET", body }: ApiOpt
                 ? { accept: "application/json" }
                 : { accept: "application/json", "content-type": "application/json" },
         body: body === undefined || isForm ? body : JSON.stringify(body),
+    });
+    const response = await request.catch(() => {
+        throw new ApiError(0, "NETWORK", "Network request failed");
     });
     if (response.status === 204) return undefined as T;
 

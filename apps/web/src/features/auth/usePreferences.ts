@@ -41,4 +41,10 @@ export function useApplyAccountPreferences() {
         if (i18n.resolvedLanguage !== me.locale) void i18n.changeLanguage(me.locale);
         setTheme(me.theme);
     }, [me, i18n, setTheme]);
+
+    // frames.css dựa vào đây để tắt chuyển động của khung
+    const reduceMotion = me?.reduceMotion ?? false;
+    useEffect(() => {
+        document.documentElement.toggleAttribute("data-reduce-motion", reduceMotion);
+    }, [reduceMotion]);
 }

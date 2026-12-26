@@ -32,6 +32,7 @@ function makeCard(overrides: Partial<MemoryCard> = {}): MemoryCard {
         memoryDate: "2024-07-15",
         isFavorite: false,
         thumbnail: { id: `photo-${id}`, width: 1200, height: 1500, lqip: "data:image/webp;base64,AA==" },
+        frame: null,
         createdAt: "2026-12-26T00:00:00.000Z",
         deletedAt: null,
         ...overrides,
@@ -157,6 +158,39 @@ describe("Tường", () => {
         expect(await screen.findByRole("button", { name: "Bỏ yêu thích" })).toBeInTheDocument();
     });
 
+    it("chọn nhiều: đổi khung một lượt cho đúng các thẻ đã chọn; có thẻ vừa bị xoá ở nơi khác thì bỏ nó ra", async () => {
+        const user = userEvent.setup();
+        let cards = [makeCard(), makeCard({ id: "m2", title: "Laptop" }), makeCard({ id: "m3", title: "Bài học" })];
+        const calls = mockApi({
+            ...emptyWall,
+            "GET /api/memories": () => page(cards),
+            "PATCH /api/memories/frame": ({ body }) => {
+                if (!(body as { ids: string[] }).ids.includes("m2")) return { status: 204 };
+                cards = cards.filter(({ id }) => id !== "m2");
+                return { status: 404, body: { code: "NOT_FOUND" } };
+            },
+        });
+        renderApp("/wall");
+        await user.click(await screen.findByRole("button", { name: "Chọn nhiều" }));
+        expect(screen.queryByRole("link", { name: "Laptop" })).not.toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Đổi khung" })).toBeDisabled();
+        await user.click(screen.getByRole("button", { name: "Chọn hết đang hiện" }));
+        await user.click(screen.getByRole("checkbox", { name: "Chọn Bài học" }));
+        expect(screen.getByText("Đã chọn 2 kỷ niệm")).toBeInTheDocument();
+
+        await user.click(screen.getByRole("button", { name: "Đổi khung" }));
+        const dialog = await screen.findByRole("dialog", undefined, SLOW);
+        await user.click(within(dialog).getByRole("radio", { name: "Tem thư" }));
+        await user.click(within(dialog).getByRole("button", { name: "Đổi khung 2 kỷ niệm" }));
+        expect(await within(dialog).findByRole("alert")).toHaveTextContent("chưa đổi khung nào");
+
+        await user.click(await within(dialog).findByRole("button", { name: "Đổi khung 1 kỷ niệm" }));
+        expect(await screen.findByText("Đã đổi khung cho 1 kỷ niệm.")).toBeInTheDocument();
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+        expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+        expect(calls.filter(call => call.method === "PATCH").at(-1)?.body).toEqual({ ids: ["m1"], frame: { v: 1, preset: "stamp" } });
+    }, 20_000);
+
     it("Ngày này năm xưa: hiện kỷ niệm cũ, bấm Ẩn thì hết ngày mới hiện lại", async () => {
         const user = userEvent.setup();
         const lastYear = `${Number(localToday().slice(0, 4)) - 2}-01-05`;
@@ -200,6 +234,31 @@ describe("trang chi tiết", () => {
         renderApp("/m/khong-co");
         expect(await screen.findByRole("heading", { name: "Không tìm thấy trang" }, SLOW)).toBeInTheDocument();
     });
+
+    it("đổi khung: chỉ gửi khung; lỗi thì giữ hộp thoại kèm lý do", async () => {
+        const user = userEvent.setup();
+        let gone = true;
+        const calls = mockApi({
+            ...emptyWall,
+            "GET /api/memories/m1": { status: 200, body: makeDetail() },
+            "PATCH /api/memories/m1": ({ body }) =>
+                gone
+                    ? { status: 400, body: { code: "BAD_TEXTURE" } }
+                    : { status: 200, body: makeDetail({ frame: (body as Pick<MemoryDetail, "frame">).frame }) },
+        });
+        renderApp("/m/m1");
+        await user.click(await screen.findByRole("button", { name: "Đổi khung" }, SLOW));
+        const dialog = screen.getByRole("dialog", { name: "Khung kỷ niệm" });
+        await user.click(within(dialog).getByRole("radio", { name: "Gỗ óc chó" }));
+        await user.click(within(dialog).getByRole("button", { name: "Dùng khung này" }));
+        expect(await within(dialog).findByRole("alert")).toHaveTextContent("Hoa văn này không còn nữa");
+
+        gone = false;
+        await user.click(within(dialog).getByRole("button", { name: "Dùng khung này" }));
+        await waitFor(() => expect(dialog).not.toBeInTheDocument());
+        expect(calls.filter(call => call.method === "PATCH").at(-1)?.body).toEqual({ frame: { v: 1, preset: "walnut" } });
+        expect(document.querySelector(".mf")).toHaveAttribute("data-border", "walnut");
+    }, 20_000);
 
     it("xoá: về Tường, bấm Hoàn tác thì khôi phục", async () => {
         const user = userEvent.setup();
@@ -276,12 +335,44 @@ describe("thêm và sửa kỷ niệm", () => {
             memoryDate: "2024-07-15",
             tags: ["Đà Lạt", "mưa"],
             contentHtml: "<p>Mưa cả tuần mà vui.</p>",
+            frame: null,
             thumbnailId: "photo-m1",
             baseUpdatedAt: "2026-12-26T00:00:00.000Z",
         });
         // Lưu xong thì không còn nháp
         await act(() => new Promise(resolve => setTimeout(resolve, 500)));
         expect(Object.keys(localStorage).filter(key => key.startsWith(DRAFT_PREFIX))).toEqual([]);
+    }, 20_000);
+
+    it("kỷ niệm mới mở sẵn khung mặc định; đổi khung thì nằm trong nháp", async () => {
+        const user = userEvent.setup();
+        mockApi({ ...emptyWall, "GET /api/me": { status: 200, body: makeMe({ defaultFrame: { v: 1, preset: "film" } }) } });
+        renderApp("/memories/new");
+        await user.click(await screen.findByRole("button", { name: "Đổi khung" }, SLOW));
+        expect(screen.getByRole("radio", { name: "Phim 35mm" })).toBeChecked();
+        await user.click(screen.getByRole("radio", { name: "Neon" }));
+        await user.click(screen.getByRole("button", { name: "Dùng khung này" }));
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+        await waitFor(() => expect(localStorage.getItem(draftKey)).toContain('"preset":"neon"'), { timeout: 2000 });
+    }, 20_000);
+
+    it("nháp dùng hoa văn đã bị xoá: báo rõ, viền về theo mẫu, bấm Lưu lần nữa là được", async () => {
+        const user = userEvent.setup();
+        const frame = { v: 1, preset: "film", border: { kind: "texture", mediaId: "t".repeat(24) } } as const;
+        const calls = mockApi({
+            ...emptyWall,
+            "GET /api/memories/m1": { status: 200, body: makeDetail({ frame }) },
+            "PATCH /api/memories/m1": ({ body }) =>
+                (body as Pick<MemoryDetail, "frame">).frame?.border
+                    ? { status: 400, body: { code: "BAD_TEXTURE" } }
+                    : { status: 200, body: makeDetail({ frame: { v: 1, preset: "film" } }) },
+        });
+        const router = renderApp("/memories/m1/edit");
+        await user.click(await screen.findByRole("button", { name: "Lưu kỷ niệm" }, SLOW));
+        expect(await screen.findByRole("alert")).toHaveTextContent("viền trở về theo mẫu");
+        await user.click(screen.getByRole("button", { name: "Lưu kỷ niệm" }));
+        await waitFor(() => expect(router.state.location.pathname).toBe("/m/m1"));
+        expect(calls.filter(call => call.method === "PATCH").at(-1)?.body).toMatchObject({ frame: { v: 1, preset: "film" } });
     }, 20_000);
 
     it("bài vừa được sửa ở máy khác: hỏi trước khi ghi đè; chọn bản mới nhất thì form nạp lại", async () => {

@@ -29,6 +29,7 @@ export async function resetDb() {
         testDb.account.deleteMany(),
         testDb.media.deleteMany(),
         testDb.memory.deleteMany(),
+        testDb.frameTemplate.deleteMany(),
         testDb.storageDeletion.deleteMany(),
         testDb.setting.deleteMany(),
         testDb.user.deleteMany(),

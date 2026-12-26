@@ -3,6 +3,32 @@
 > Trước khi sửa một lỗi: tìm ở đây (theo triệu chứng, tên file, từ khoá).
 > Sau khi sửa: thêm mục mới lên ĐẦU, theo mẫu ở cuối file.
 
+## L-012 · 2026-12-27 · Không bấm được "Lưu kỷ niệm", đổi khung mà không thấy gì
+
+- **Triệu chứng:** chọn ảnh xong bấm "Đổi khung" thì trình chỉnh vẽ trên tranh minh hoạ, chọn khung xong form không đổi, nút Lưu mờ mà không nói lý do.
+- **Nguyên nhân gốc:** ảnh còn ở bước cắt (chưa bấm "Dùng ảnh này") nên form coi như chưa có ảnh. Nút Lưu bị khoá theo trạng thái đó nhưng không có chữ giải thích. Người dùng không biết còn một bước.
+- **Cách sửa:** bỏ bước bắt buộc. "Đổi khung" và "Lưu kỷ niệm" tự dùng phần ảnh đang chọn (`useThumbnail().commit()`); bản đã cắt hiện ngay trong khung từ máy, phần tải lên chạy nền. Tải lỗi thì về lại bước cắt kèm lý do, bấm Lưu lần nữa là thử lại.
+- **Test chống tái phát:** `apps/web/src/app/thumbnail.test.tsx`, `e2e/frame.editor.spec.ts`
+- **Quy tắc rút ra:** nút bị khoá phải nói vì sao, tốt hơn là tự làm giúp bước còn thiếu → đã thêm vào CLAUDE.md: có.
+- **Vùng code liên quan:** `features/memories/useThumbnail.ts`, `pages/memory.form.page.tsx`
+
+## L-011 · 2026-12-27 · Mở trình chỉnh khung là sập trang trên Chrome mới
+
+- **Triệu chứng:** `TypeError: destroy is not a function` khi mở hộp thoại; test jsdom vẫn xanh. Phát hiện trước khi commit, lúc chạy thử trên trình duyệt thật.
+- **Nguyên nhân gốc:** `useEffect(() => phanTu.scrollIntoView(...))` trả kết quả của hàm cho React. Chrome mới cho `scrollIntoView` trả về Promise, React tưởng đó là hàm dọn dẹp. jsdom không có hàm này nên không thấy.
+- **Cách sửa:** thêm ngoặc nhọn để effect không trả gì. `test/setup.ts` giả lập `scrollIntoView` trả Promise như Chrome.
+- **Test chống tái phát:** `frame.editor.test.tsx` (cả 21 test hỏng nếu viết lại kiểu cũ)
+- **Quy tắc rút ra:** effect gọi hàm của trình duyệt thì luôn dùng ngoặc nhọn → đã thêm vào Gotchas trong CLAUDE.md: có.
+- **Vùng code liên quan:** `features/frames/frame.editor.tsx`
+
+## L-010 · 2026-12-27 · Chèn ảnh báo "Có lỗi xảy ra" dù khoá Cloudinary đã đúng
+
+- **Triệu chứng:** sửa khoá trong `apps/api/.env` xong, tải ảnh vẫn 500; giao diện chỉ hiện "Có lỗi xảy ra, bạn thử lại nhé".
+- **Nguyên nhân gốc:** `tsx watch` chỉ theo dõi mã nguồn, không theo dõi `.env`, nên API đang chạy vẫn giữ khoá cũ. Lỗi của kho ảnh lại rơi vào nhánh 500 chung nên không ai biết hỏng ở đâu.
+- **Cách sửa:** `tsx watch --include .env`. Kho ảnh lỗi trả 502 `STORAGE_UNAVAILABLE` (lỗi gốc chỉ vào log); `errorText()` có câu riêng cho mất mạng, server lỗi, kho ảnh lỗi, hết phiên, dữ liệu sai; trình soạn thảo nêu tên ảnh chưa chèn được. Thời gian chờ Cloudinary tăng lên 50 giây vì đo được có lần mất 23 giây.
+- **Test chống tái phát:** `apps/api/test/media.test.ts` → "storage lỗi → 502…"; `apps/web/src/lib/error.text.test.ts`; `editor.test.tsx` → "một ảnh lỗi…".
+- **Quy tắc rút ra:** lỗi của dịch vụ ngoài phải có mã riêng; giao diện hiện lỗi qua `errorText()`, không dùng thẳng câu chung → đã thêm vào Quy ước code trong CLAUDE.md: có.
+
 ## L-009 · 2026-12-26 · Sửa kỷ niệm ở hai máy: bản lưu sau lặng lẽ xoá mất bản trước
 
 - **Triệu chứng:** (reviewer phát hiện) form sửa mở từ dữ liệu cũ trong bộ nhớ đệm hoặc từ nháp cũ, bấm Lưu thì đè lên nội dung vừa sửa ở máy khác mà không báo gì.

@@ -1,8 +1,11 @@
 import {
     DEFAULT_CATEGORY,
+    frameTextureId,
     isCalendarDate,
     LIMITS,
+    mediaUrl,
     MEMORY_CATEGORIES,
+    type FrameConfig,
     type MediaInfo,
     type MemoryCategory,
     type MemoryDetail,
@@ -14,13 +17,17 @@ import { RichEditor } from "../components/editor/rich.editor";
 import { buttonStyles } from "../components/ui/button.styles";
 import { inputStyles } from "../components/ui/input.styles";
 import { useMe } from "../features/auth/auth.api";
+import { FrameEditor } from "../features/frames/frame.editor";
+import { withoutTexture } from "../features/frames/useTextureLibrary";
 import { useMemory, useSaveMemory } from "../features/memories/memories.api";
 import { TagInput } from "../features/memories/tag.input";
 import { ThumbnailPicker } from "../features/memories/thumbnail.picker";
 import { useDraft } from "../features/memories/useDraft";
+import { useThumbnail } from "../features/memories/useThumbnail";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { ApiError } from "../lib/api";
 import { localToday } from "../lib/date";
+import { popupDrafts } from "../lib/drafts";
 import { errorText } from "../lib/error.text";
 import { NotFoundPage } from "./not.found.page";
 
@@ -31,6 +38,7 @@ type FormValues = {
     memoryDate: string;
     tags: string[];
     contentHtml: string;
+    frame: FrameConfig | null;
     /** Bản trên server mà người dùng đang sửa. Nằm trong nháp, nên nháp cũ không lặng lẽ đè lên bản mới. */
     baseUpdatedAt: string | null;
 };
@@ -48,13 +56,13 @@ export function EditMemoryPage() {
     const { t } = useTranslation();
     useDocumentTitle(t("memories.form.editTitle"));
     const { id = "" } = useParams();
-    const { data: memory, isFetchedAfterMount, isLoadingError, refetch } = useMemory(id, { refetchOnMount: "always" });
+    const { data: memory, isFetchedAfterMount, isLoadingError, error, refetch } = useMemory(id, { refetchOnMount: "always" });
     const [version, setVersion] = useState(0);
     // Chờ bản mới nhất từ server, không dựng form từ bản cũ trong bộ nhớ đệm
     if (!isFetchedAfterMount || isLoadingError) {
         return (
             <p className="mx-auto max-w-5xl px-4 py-16 text-fg-muted sm:px-6" role={isLoadingError ? "alert" : "status"}>
-                {t(isLoadingError ? "common.genericError" : "common.loading")}
+                {isLoadingError ? errorText(error, t) : t("common.loading")}
             </p>
         );
     }
@@ -81,12 +89,21 @@ function MemoryForm({ memory, onReload }: MemoryFormProps) {
         memoryDate: memory?.memoryDate ?? localToday(),
         tags: memory?.tags ?? [],
         contentHtml: memory?.contentHtml ?? "",
+        frame: memory ? memory.frame : (me?.defaultFrame ?? null),
         baseUpdatedAt: memory?.updatedAt ?? null,
     }));
-    const { value, change, restored, flush, clear, discard } = useDraft<FormValues>(`${me?.id ?? ""}.${memory?.id ?? "new"}`, initial);
-    const [cropping, setCropping] = useState(false);
+    const draftKey = `${me?.id ?? ""}.${memory?.id ?? "new"}`;
+    const { value, latest, change, restored, flush, clear, discard } = useDraft<FormValues>(draftKey, initial);
+    const frameDraftKey = `frame.form.${draftKey}`;
+    const [framing, setFraming] = useState(false);
     const [uploading, setUploading] = useState(false);
     const [problem, setProblem] = useState<Problem | null>(null);
+    /** Đã bấm Lưu, đang chờ ảnh đại diện tải lên xong */
+    const [waitingPhoto, setWaitingPhoto] = useState(false);
+    const photo = useThumbnail(thumbnail => {
+        change({ thumbnail });
+        setProblem(null);
+    });
     const mounted = useRef(true);
     useEffect(() => {
         mounted.current = true;
@@ -97,28 +114,47 @@ function MemoryForm({ memory, onReload }: MemoryFormProps) {
 
     /** `overwrite`: người dùng đã biết có bản mới hơn và vẫn chọn lưu bản này */
     async function store({ overwrite = false } = {}) {
-        const { thumbnail, baseUpdatedAt, ...rest } = value;
-        const found: Problem | null = !thumbnail
-            ? "photo"
-            : !isCalendarDate(value.memoryDate) || value.memoryDate > localToday()
-              ? "date"
-              : value.contentHtml.length > LIMITS.contentMax
-                ? "content"
-                : null;
+        const found: Problem | null =
+            !value.thumbnail && !photo.picked
+                ? "photo"
+                : !isCalendarDate(value.memoryDate) || value.memoryDate > localToday()
+                  ? "date"
+                  : value.contentHtml.length > LIMITS.contentMax
+                    ? "content"
+                    : null;
         setProblem(found);
-        if (found || !thumbnail) {
-            if (found === "photo") window.scrollTo({ top: 0, behavior: "smooth" });
+        const showPhoto = () => window.scrollTo({ top: 0, behavior: "smooth" });
+        if (found) {
+            if (found === "photo") showPhoto();
             return;
         }
         flush(); // phiên hết hạn thì trang chuyển đi ngay, nháp phải kịp nằm trên máy
+        // Còn đang cắt ảnh thì dùng luôn phần đang chọn, không bắt quay lại bấm "Dùng ảnh này"
+        if (photo.picked) {
+            setWaitingPhoto(true);
+            const uploaded = await photo.commit();
+            setWaitingPhoto(false);
+            if (!uploaded) {
+                showPhoto(); // lý do hiện ngay dưới ảnh
+                return;
+            }
+            flush();
+        }
+        // Đọc lại: người dùng có thể đã gõ tiếp trong lúc chờ ảnh
+        const { thumbnail, baseUpdatedAt, ...rest } = latest();
+        if (!thumbnail) return;
         const base = memory && baseUpdatedAt && !overwrite ? { baseUpdatedAt } : {};
         try {
             const saved = await save.mutateAsync({ ...rest, ...base, title: rest.title.trim() || null, thumbnailId: thumbnail.id });
             // Dọn nháp kể cả khi người dùng đã rời trang trong lúc lưu, nhưng khi đó không kéo họ quay lại
             clear();
+            popupDrafts.delete(frameDraftKey);
             if (mounted.current) void navigate(`/m/${saved.id}`, { replace: true });
-        } catch {
-            // Lỗi hiện qua save.error
+        } catch (error) {
+            // Lỗi hiện qua save.error. Hoa văn trong nháp cũ đã bị xoá ở nơi khác: đưa viền về theo mẫu để lần lưu sau qua được
+            const texture = frameTextureId(rest.frame);
+            if (texture && error instanceof ApiError && error.code === "BAD_TEXTURE")
+                change({ frame: withoutTexture(rest.frame, texture) });
         }
     }
 
@@ -127,7 +163,9 @@ function MemoryForm({ memory, onReload }: MemoryFormProps) {
         void store();
     }
 
+    const saving = save.isPending || waitingPhoto;
     const conflict = save.error instanceof ApiError && save.error.code === "CONFLICT";
+    const textureGone = save.error instanceof ApiError && save.error.code === "BAD_TEXTURE";
 
     return (
         <form onSubmit={submit} noValidate className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
@@ -144,6 +182,8 @@ function MemoryForm({ memory, onReload }: MemoryFormProps) {
                         className="font-semibold underline underline-offset-4"
                         onClick={() => {
                             discard();
+                            photo.reset();
+                            popupDrafts.delete(frameDraftKey);
                             setEditorVersion(version => version + 1);
                         }}
                     >
@@ -156,13 +196,23 @@ function MemoryForm({ memory, onReload }: MemoryFormProps) {
                 <div className="mx-auto w-full max-w-80 md:mx-0">
                     <ThumbnailPicker
                         value={value.thumbnail}
-                        onChange={thumbnail => {
-                            change({ thumbnail });
-                            setProblem(null);
-                        }}
-                        onBusyChange={setCropping}
-                        formError={problem === "photo" && !cropping ? t("memories.form.photoRequired") : undefined}
+                        thumbnail={photo}
+                        frame={value.frame}
+                        title={value.title}
+                        date={value.memoryDate}
+                        formError={problem === "photo" && !photo.picked ? t("memories.form.photoRequired") : undefined}
                     />
+                    <button
+                        type="button"
+                        className={`${buttonStyles.secondary} mt-2 w-full`}
+                        onClick={() => {
+                            // Chốt phần ảnh đang chọn để xem khung trên đúng ảnh đó. Muốn chỉnh lại thì có "Cắt lại".
+                            void photo.commit();
+                            setFraming(true);
+                        }}
+                    >
+                        {t("frames.open")}
+                    </button>
                 </div>
 
                 <div className="space-y-5">
@@ -247,12 +297,21 @@ function MemoryForm({ memory, onReload }: MemoryFormProps) {
 
             {problem === "content" || save.isError ? (
                 <p role="alert" className="mt-6 text-sm text-heart">
-                    {problem === "content" ? t("memories.form.contentTooLong") : errorText(save.error, t)}
+                    {problem === "content"
+                        ? t("memories.form.contentTooLong")
+                        : textureGone
+                          ? t("memories.form.textureGone")
+                          : errorText(save.error, t)}
                 </p>
             ) : null}
             {conflict ? (
                 <div className="mt-3 flex flex-wrap gap-2">
-                    <button type="button" className={buttonStyles.secondary} onClick={() => void store({ overwrite: true })}>
+                    <button
+                        type="button"
+                        className={buttonStyles.secondary}
+                        disabled={saving}
+                        onClick={() => void store({ overwrite: true })}
+                    >
                         {t("memories.form.keepMine")}
                     </button>
                     <button
@@ -268,19 +327,43 @@ function MemoryForm({ memory, onReload }: MemoryFormProps) {
                 </div>
             ) : null}
             <div className="mt-6 flex flex-wrap items-center gap-3">
-                <button type="submit" className={buttonStyles.primary} disabled={save.isPending || cropping || uploading}>
-                    {save.isPending ? t("memories.form.saving") : t("memories.form.save")}
+                <button type="submit" className={buttonStyles.primary} disabled={saving || uploading}>
+                    {t(saving ? "memories.form.saving" : "memories.form.save")}
                 </button>
                 <button
                     type="button"
                     className={buttonStyles.secondary}
-                    disabled={save.isPending}
+                    disabled={saving}
                     onClick={() => void navigate(memory ? `/m/${memory.id}` : "/wall")}
                 >
                     {t("common.cancel")}
                 </button>
-                <p className="text-sm text-fg-muted">{t("memories.form.privateNote")}</p>
+                {/* Nút Lưu đang khoá thì phải nói vì sao */}
+                <p className="text-sm text-fg-muted" role="status">
+                    {t(uploading ? "memories.form.waitContent" : waitingPhoto ? "memories.form.uploading" : "memories.form.privateNote")}
+                </p>
             </div>
+            {framing ? (
+                <FrameEditor
+                    value={value.frame}
+                    draftKey={frameDraftKey}
+                    photoUrl={
+                        photo.picked
+                            ? (photo.picked.previewUrl ?? photo.picked.url)
+                            : value.thumbnail
+                              ? mediaUrl(value.thumbnail.id, "thumb")
+                              : null
+                    }
+                    title={value.title}
+                    date={value.memoryDate}
+                    onApply={frame => {
+                        change({ frame });
+                        setFraming(false);
+                    }}
+                    onClose={() => setFraming(false)}
+                    onTextureDeleted={mediaId => change({ frame: withoutTexture(value.frame, mediaId) })}
+                />
+            ) : null}
         </form>
     );
 }

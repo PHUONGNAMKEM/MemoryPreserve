@@ -5,7 +5,7 @@
   "description": "API của Memory: Express 5 chạy sau nginx, cổng 3003.",
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/dev.ts",
+    "dev": "tsx watch --include .env src/dev.ts",
     "build": "node build.mjs",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit -p tsconfig.json",

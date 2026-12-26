@@ -1,5 +1,5 @@
-/** Ảnh người dùng tải lên: THUMBNAIL cắt 4:5, CONTENT nằm trong bài viết */
-export const UPLOAD_KINDS = ["THUMBNAIL", "CONTENT"] as const;
+/** Ảnh người dùng tải lên: THUMBNAIL cắt 4:5, CONTENT nằm trong bài viết, FRAME_TEXTURE là hoa văn viền khung */
+export const UPLOAD_KINDS = ["THUMBNAIL", "CONTENT", "FRAME_TEXTURE"] as const;
 export type UploadKind = (typeof UPLOAD_KINDS)[number];
 
 /** Cỡ ảnh: thumb rộng 480px, md 960px, lg là bản gốc đã xử lý */

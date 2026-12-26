@@ -92,7 +92,7 @@ User          id, displayName, avatarMediaId?, email? (unique), role USER|ADMIN,
               rulesAcceptedVersion?, phoneVerifiedAt?
 Account       userId, provider GOOGLE|GITHUB, providerAccountId, email?, emailVerified      @@unique(provider, providerAccountId)
 Session       id = sha256(token), userId, expiresAt, lastSeenAt, userAgent?
-Media         id (cuid), ownerId, kind THUMBNAIL|CONTENT|AVATAR (sau này FRAME_TEXTURE), storageKey (public_id Cloudinary),
+Media         id (cuid), ownerId, kind THUMBNAIL|CONTENT|AVATAR|FRAME_TEXTURE, storageKey (public_id Cloudinary),
               width, height, bytes, lqip, memoryId?, detachedAt?, nsfw Json? (Phase 5)
 StorageDeletion storageKey (hàng chờ xoá file, D-031)
 Memory        id (cuid), userId, title?, category TECH|LESSON|SHARING|TRAVEL|MOMENT|OTHER, memoryDate?, thumbnailId,
@@ -111,10 +111,13 @@ AuditLog      actorId, action, targetType, targetId, details Json
 
 ## Hệ thống khung (Phase 3)
 
-- `FrameConfig v1` (zod, trong shared): `preset?`, `border { kind: none|solid|double|dashed|gradient|texture, color?, gradient?, textureMediaId? }`, `corner: square|rounded|soft`, `mat: none|white|cream|black|polaroid`, `animation`, `glow?`, `effects` (tối đa 2), `photoFilter`, `stickers` (tối đa 2), `caption?`. **Không có độ dày viền**: viền là padding `--frame-w` + nền, nên mọi kiểu viền dày như nhau.
-- `<MemoryFrame config size="card|detail|export">`. Lớp vẽ: mat → ảnh (CSS filter) → hiệu ứng → glow, sticker, chú thích.
-- Hiệu ứng hạt: trên tường dùng CSS; trang chi tiết dùng canvas (tổng quát hoá từ `starfield.ts`), một vòng rAF, chỉ chạy thẻ đang hiện, tối đa 8 canvas; giảm chuyển động thì vẽ tĩnh.
-- Từ 24 mẫu, 5 nhóm: Gradient, Vintage, Tối giản, Công nghệ, Lễ hội. Hoa văn, sticker tự vẽ hoặc CC0.
+- **Dữ liệu:** `FrameConfig v1` (zod strict, `packages/shared/src/frames/config.ts`) lưu `preset` và những phần đã chỉnh: `border` (solid, double, dashed, gradient, texture), `corner`, `mat`, `glow`, `photoFilter`, `effects` (tối đa 2), `stickers` (tối đa 2, mỗi góc một cái), `caption`. **Không có độ dày viền.** 38 mẫu ở `presets.ts`; `resolveFrame()` ghép mẫu với phần đã chỉnh.
+- **API** (`modules/frames`): `/api/frame-templates` (tối đa 20), `/api/frame-textures` (tối đa 10, tải lên qua `POST /api/media` với `kind=FRAME_TEXTURE`), `PATCH /api/memories/frame` đổi tối đa 100 kỷ niệm, tất cả hoặc không gì cả. `frame` nằm trong kỷ niệm, `defaultFrame` trong `/api/me`.
+  Khung dùng hoa văn thì `assertOwnTexture` khoá hoa văn đó (FOR SHARE) trước khi khoá kỷ niệm hay user, để không lưu vào hoa văn đang bị xoá.
+- **Web** (`features/frames`): `FrameShell` vẽ khung quanh một nội dung 4:5, `MemoryFrame` thêm ảnh thật. Viền là padding `--frame-w` + nền nên kiểu nào cũng dày như nhau. Hình vẽ của mẫu nằm ở `[data-border]`, `[data-mat]` trong `frames.css`. Thứ tự lớp: quầng sáng → viền → lớp lót → ảnh (CSS filter) → chú thích → hạt → sticker.
+  Khung ra ngoài màn hình thì tạm dừng (một IntersectionObserver chung). Giảm chuyển động: media query và `[data-reduce-motion]` trên `<html>`.
+- **Trình chỉnh** (`frame.editor.tsx`, trong `Dialog` dùng chung, tải lười trên Tường): vẽ mọi mẫu trên ảnh của người dùng (`photoUrl`); đóng dở thì nhớ trong `popupDrafts` theo `draftKey` (D-034); chỉ trả kết quả qua `onApply`; form giữ trong nháp, trang chi tiết và Tường gửi API. Tải và xoá hoa văn nằm ở `useTextureLibrary`, gọi từ hộp thoại chứ không từ tab, để đổi tab không mất kết quả.
+- **Thêm mẫu mới:** thêm vào `presets.ts`, `frames.css`, tên vi/en trong `frames.presets`; test đo viền và ảnh so sánh tự nhận mẫu mới (ảnh gốc lấy từ artifact `frames-baseline` của CI).
 
 ## Kiểm duyệt (Phase 5)
 

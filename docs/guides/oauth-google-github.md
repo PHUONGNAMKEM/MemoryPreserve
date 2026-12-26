@@ -34,7 +34,7 @@ Mỗi nhà cung cấp chỉ cần **một** OAuth client chứa cả hai callbac
    - Application terms of service link: `https://memory.ifanit.io.vn/terms`
    - Authorized domains → **Add domain** → `ifanit.io.vn` → **Save**.
 5. **Audience** (menu trái): Publishing status đang là **Testing** → mục **Test users** → **Add users** → email Google bạn dùng để thử → **Save**.
-   Ở chế độ Testing chỉ test user đăng nhập được (tối đa 100 người). Phase 4 bấm **Publish app**.
+   Ở chế độ Testing chỉ test user đăng nhập được (tối đa 100 người). Phase 6 bấm **Publish app**.
 6. **Data Access** (menu trái) → **Add or remove scopes** → tick `openid`, `.../auth/userinfo.email`, `.../auth/userinfo.profile`
    → **Update** → **Save**. Ba scope này không nhạy cảm nên không cần Google thẩm định.
 7. **Clients** (menu trái) → **Create client**:
@@ -72,7 +72,7 @@ Từ 08/2026 mỗi GitHub OAuth App nhận tối đa 10 redirect URI, nên khôn
    GITHUB_CLIENT_ID=...
    GITHUB_CLIENT_SECRET=...
    ```
-5. Phase 4 (trước khi deploy): trong cùng app bấm **Generate a new client secret** thêm một lần, secret này chỉ đặt ở
+5. Phase 6 (trước khi deploy): trong cùng app bấm **Generate a new client secret** thêm một lần, secret này chỉ đặt ở
    `/etc/memory/memory.env` trên VPS. Máy và VPS dùng secret khác nhau thì thu hồi được riêng từng cái.
 
 App chỉ xin quyền `read:user` và `user:email` lúc đăng nhập; khi tạo OAuth App không cần chọn quyền.

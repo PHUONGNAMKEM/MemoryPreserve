@@ -2,7 +2,7 @@
 
 Web app miễn phí để lưu giữ kỷ niệm (đồ công nghệ, bài học, chia sẻ, chuyến đi) thành tường ảnh có khung trang trí.
 Kỷ niệm riêng tư theo mặc định; bấm ĐĂNG để lên cộng đồng có kiểm duyệt (chỉ thả tim, lưu, chia sẻ).
-Production (từ Phase 4): https://memory.ifanit.io.vn. Tiến độ: docs/PROGRESS.md. Lộ trình và cổng kiểm thử: docs/ROADMAP.md.
+Production (deploy sau khi xong mọi phase, D-035): https://memory.ifanit.io.vn. Tiến độ: docs/PROGRESS.md. Lộ trình và cổng kiểm thử: docs/ROADMAP.md.
 
 ## Tech stack
 
@@ -42,10 +42,15 @@ Production (từ Phase 4): https://memory.ifanit.io.vn. Tiến độ: docs/PROGR
 - Comment bằng tiếng Việt. Thông báo lỗi trong code, log và trường `message` của API bằng tiếng Anh.
 - Chữ hiển thị cho người dùng luôn qua i18n; thêm khoá thì thêm cả `vi` và `en` (có test đối chiếu).
 - API trả lỗi dạng `{ message, code }` qua `HttpError`; client dựa vào `code`, không dựa vào `message`.
+  Giao diện hiện lỗi qua `errorText(error, t)`; mã lỗi mới người dùng có thể gặp thì thêm câu giải thích vào `errors.*` (L-010).
 - Import type viết `import { type X }` (ESLint tự sửa).
 - Icon chỉ dùng `lucide-react`, kèm `aria-hidden="true"`; nút chỉ có icon phải có `aria-label`.
 - Phong cách (D-026): logo chỉ là chữ "Memory". Không gradient cho chữ, logo, nút; không đặt icon trang trí cạnh chữ (icon chỉ cho nút chức năng).
   Gradient chỉ dùng trong khung kỷ niệm và nền trời đêm. Tránh mẫu "trông như AI": huy hiệu ✨, thẻ icon trong ô màu, chữ tím-xanh chuyển màu.
+- **Popup (D-034):** mọi popup, hộp thoại, menu đều đóng được bằng cách bấm ra ngoài và phím Esc, không bắt bấm X. Dùng `Dialog` / `ConfirmDialog` trong
+  `components/ui/dialog.tsx`, không dùng `window.confirm`. Phòng bấm nhầm: chỉ đóng khi nhấn VÀ thả ở ngoài; phần đang làm dở lưu vào `popupDrafts` để mở lại
+  còn nguyên; đang gửi hoặc tải dữ liệu thì không đóng; nút "Huỷ" mới là bỏ hẳn.
+- Nút bị khoá thì phải có chữ nói vì sao, hoặc tự làm giúp bước còn thiếu (L-012).
 - Màu lấy từ token trong `styles/index.css` (`bg-surface`, `text-fg-muted`, `border-line`, `text-accent`...), không viết mã màu rời trong component.
 - Khung ngoài (`#root`, layout, header) không đặt nền đặc vì trời sao nằm phía sau (canvas `z-index: -1`). Không đặt `background` cho `html`.
 - Theo pattern có sẵn trong code xung quanh trước khi tạo pattern mới.
@@ -90,6 +95,7 @@ Production (từ Phase 4): https://memory.ifanit.io.vn. Tiến độ: docs/PROGR
 - Cài gói hoặc đổi schema Prisma khi `npm run dev` đang chạy sẽ lỗi EPERM trên Windows: dừng dev trước (L-005).
 - Không ghi thẳng lỗi của dịch vụ ngoài vào log: Cloudinary chép lại API key trong câu lỗi (L-007).
 - Thêm phông chữ: xem bằng mắt "ấ ầ ẩ ẫ Ấ Ỗ" trước, nhiều phông có bộ chữ Việt nhưng dấu lệch (D-032).
+- Effect một dòng `useEffect(() => goiHam())` trả giá trị của hàm cho React: `scrollIntoView` trả Promise ở Chrome mới, làm sập trang. Luôn dùng ngoặc nhọn (L-011).
 - Route mới đụng dữ liệu người dùng: lấy user từ `currentAuth(req)`, không bao giờ nhận userId từ client.
 
 ## Không bao giờ

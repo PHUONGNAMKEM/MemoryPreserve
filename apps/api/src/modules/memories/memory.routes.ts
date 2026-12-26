@@ -1,4 +1,4 @@
-import { createMemorySchema, listMemoriesSchema, onThisDaySchema, updateMemorySchema } from "@memory/shared";
+import { bulkFrameSchema, createMemorySchema, listMemoriesSchema, onThisDaySchema, updateMemorySchema } from "@memory/shared";
 import { Router } from "express";
 import type { Db } from "../../lib/db";
 import type { StorageDriver } from "../media/storage";
@@ -12,6 +12,7 @@ import {
     moveToTrash,
     onThisDay,
     restoreMemory,
+    setFrames,
     updateMemory,
 } from "./memory.service";
 
@@ -37,6 +38,11 @@ export function memoryRoutes({ db, storage }: { db: Db; storage: StorageDriver }
     router.get("/on-this-day", async (req, res) => {
         const { date } = onThisDaySchema.parse(req.query);
         res.json({ items: await onThisDay(db, currentAuth(req).user.id, date) });
+    });
+
+    router.patch("/frame", async (req, res) => {
+        await setFrames(db, currentAuth(req).user.id, bulkFrameSchema.parse(req.body));
+        res.status(204).end();
     });
 
     router.get("/:id", async (req, res) => {

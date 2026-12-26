@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { frameConfigSchema, type FrameConfig } from "../frames/config";
 import { LOCALES, THEMES, type Locale, type Theme } from "../constants";
 
 /** Nhà cung cấp đăng nhập (D-005: chỉ Google và GitHub). Viết thường trong URL: /api/auth/google/start */
@@ -22,6 +23,8 @@ export const updateMeSchema = z
         locale: z.enum(LOCALES).optional(),
         theme: z.enum(THEMES).optional(),
         reduceMotion: z.boolean().optional(),
+        /** null = về khung mặc định của Memory */
+        defaultFrame: frameConfigSchema.nullable().optional(),
     })
     .strict();
 export type UpdateMeInput = z.infer<typeof updateMeSchema>;
@@ -44,6 +47,8 @@ export type Me = {
     locale: Locale;
     theme: Theme;
     reduceMotion: boolean;
+    /** Khung điền sẵn cho kỷ niệm mới */
+    defaultFrame: FrameConfig | null;
     accounts: { provider: OAuthProvider; email: string | null }[];
     /** Ảnh đại diện lấy từ Google/GitHub, phục vụ qua /media */
     avatarUrl: string | null;

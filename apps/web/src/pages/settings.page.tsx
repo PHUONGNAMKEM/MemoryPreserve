@@ -16,6 +16,7 @@ import { inputStyles } from "../components/ui/input.styles";
 import { oauthStartUrl, useAuthProviders, useDeleteAccount, useMe, useUnlinkAccount, useUpdateMe } from "../features/auth/auth.api";
 import { usePreferences } from "../features/auth/usePreferences";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
+import { errorText } from "../lib/error.text";
 
 const isLinkError = (value: string | null): value is LinkError => (LINK_ERRORS as readonly (string | null)[]).includes(value);
 const isProvider = (value: string | null): value is OAuthProvider => (OAUTH_PROVIDERS as readonly (string | null)[]).includes(value);
@@ -83,7 +84,7 @@ function ProfileSection({ me }: { me: Me }) {
                     </button>
                 </div>
                 <p aria-live="polite" className="mt-2 min-h-5 text-sm text-fg-muted">
-                    {updateMe.isSuccess ? t("common.saved") : updateMe.isError ? t("common.genericError") : ""}
+                    {updateMe.isSuccess ? t("common.saved") : updateMe.isError ? errorText(updateMe.error, t) : ""}
                 </p>
             </form>
             <p className="text-sm text-fg-muted">
@@ -217,7 +218,7 @@ function AccountsSection({ me }: { me: Me }) {
             ) : null}
             {unlink.isError ? (
                 <p role="alert" className="mt-2 text-sm text-heart">
-                    {t("common.genericError")}
+                    {errorText(unlink.error, t)}
                 </p>
             ) : null}
         </Section>
@@ -285,7 +286,7 @@ function DangerSection() {
                 </div>
                 {deleteAccount.isError ? (
                     <p role="alert" className="mt-2 text-sm text-heart">
-                        {t("common.genericError")}
+                        {errorText(deleteAccount.error, t)}
                     </p>
                 ) : null}
             </form>

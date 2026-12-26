@@ -1,5 +1,5 @@
-import { MEMORY_CATEGORIES, MEMORY_SORTS, type MemoryCategory, type MemorySort } from "@memory/shared";
-import { useEffect, useState } from "react";
+import { LIMITS, MEMORY_CATEGORIES, MEMORY_SORTS, type MemoryCategory, type MemorySort } from "@memory/shared";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 import { buttonStyles } from "../components/ui/button.styles";
@@ -8,7 +8,9 @@ import { useMemories, useMemoryYears, useRestoreMemory, type MemoryFilters } fro
 import { MemoryCard } from "../features/memories/memory.card";
 import { LoadMore, MemoryGrid, MemoryGridSkeleton } from "../features/memories/memory.grid";
 import { OnThisDay } from "../features/memories/on.this.day";
+import { SelectionBar } from "../features/memories/selection.bar";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
+import { errorText } from "../lib/error.text";
 
 const SEARCH_DELAY_MS = 300;
 
@@ -49,18 +51,52 @@ export function WallPage() {
     const memories = useMemories(filters);
     const items = memories.data?.pages.flatMap(page => page.items) ?? [];
     const filtering = Boolean(filters.q || filters.category || filters.favorite || filters.year);
+    // null = không ở chế độ chọn. Chỉ tính những thẻ đang hiện: thẻ bị bộ lọc ẩn đi thì không đổi khung lén.
+    const [picked, setPicked] = useState<ReadonlySet<string> | null>(null);
+    const [changed, setChanged] = useState(0);
+    const selectButton = useRef<HTMLButtonElement>(null);
+    // Đổi khung xong thì thanh chọn (có nút vừa bấm) biến mất: đưa tiêu điểm về nút Chọn nhiều
+    useEffect(() => {
+        if (changed) selectButton.current?.focus();
+    }, [changed]);
+    const selected = picked ? items.filter(({ id }) => picked.has(id)) : [];
+    const full = selected.length >= LIMITS.bulkFrameMax;
+    function toggle(id: string, checked: boolean) {
+        const next = new Set(selected.map(memory => memory.id));
+        if (checked) next.add(id);
+        else next.delete(id);
+        setPicked(next);
+    }
     const empty = memories.isSuccess && !memories.isPlaceholderData && items.length === 0;
 
     return (
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <h1 className="text-3xl font-semibold tracking-tight">{t("wall.title")}</h1>
-                <Link to="/memories/new" className={buttonStyles.primary}>
-                    {t("wall.add")}
-                </Link>
+                <div className="flex flex-wrap gap-2">
+                    {items.length > 0 || picked ? (
+                        <button
+                            ref={selectButton}
+                            type="button"
+                            className={buttonStyles.secondary}
+                            onClick={() => {
+                                setPicked(picked ? null : new Set());
+                                setChanged(0);
+                            }}
+                        >
+                            {t(picked ? "wall.selectDone" : "wall.select")}
+                        </button>
+                    ) : null}
+                    <Link to="/memories/new" className={buttonStyles.primary}>
+                        {t("wall.add")}
+                    </Link>
+                </div>
             </div>
 
             <TrashedNotice />
+            <p role="status" className="mt-4 text-sm text-fg-muted empty:mt-0">
+                {changed ? t("wall.frameChanged", { count: changed }) : null}
+            </p>
 
             {empty && !filtering ? (
                 <div className="mx-auto max-w-md py-24 text-center">
@@ -73,12 +109,12 @@ export function WallPage() {
             ) : (
                 <>
                     <FilterBar filters={filters} set={set} />
-                    {filtering ? null : <OnThisDay />}
+                    {filtering || picked ? null : <OnThisDay />}
                     {memories.isPending ? (
                         <MemoryGridSkeleton />
                     ) : memories.isLoadingError ? (
                         <div role="alert" className="py-16 text-center">
-                            <p className="text-fg-muted">{t("common.genericError")}</p>
+                            <p className="text-fg-muted">{errorText(memories.error, t)}</p>
                             <button type="button" className={`${buttonStyles.secondary} mt-4`} onClick={() => void memories.refetch()}>
                                 {t("common.retry")}
                             </button>
@@ -98,16 +134,39 @@ export function WallPage() {
                             <MemoryGrid>
                                 {items.map((memory, index) => (
                                     <li key={memory.id}>
-                                        <MemoryCard memory={memory} eager={index < 4} />
+                                        <MemoryCard
+                                            memory={memory}
+                                            eager={index < 4}
+                                            selection={
+                                                picked
+                                                    ? {
+                                                          checked: picked.has(memory.id),
+                                                          disabled: full && !picked.has(memory.id),
+                                                          onChange: checked => toggle(memory.id, checked),
+                                                      }
+                                                    : undefined
+                                            }
+                                        />
                                     </li>
                                 ))}
                             </MemoryGrid>
                             <LoadMore
                                 hasMore={memories.hasNextPage}
-                                failed={memories.isFetchNextPageError}
+                                error={memories.isFetchNextPageError ? memories.error : null}
                                 loading={memories.isFetchingNextPage}
                                 onLoadMore={() => void memories.fetchNextPage()}
                             />
+                            {picked ? (
+                                <SelectionBar
+                                    selected={selected}
+                                    onSelectAll={() => setPicked(new Set(items.slice(0, LIMITS.bulkFrameMax).map(({ id }) => id)))}
+                                    onClear={() => setPicked(new Set())}
+                                    onDone={count => {
+                                        setPicked(null);
+                                        setChanged(count);
+                                    }}
+                                />
+                            ) : null}
                         </div>
                     )}
                 </>
@@ -230,7 +289,7 @@ function TrashedNotice() {
             role="status"
             className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-line bg-surface px-4 py-3 text-sm"
         >
-            <span>{restore.isError ? t("common.genericError") : t("trash.moved")}</span>
+            <span>{restore.isError ? errorText(restore.error, t) : t("trash.moved")}</span>
             <button
                 type="button"
                 disabled={restore.isPending}

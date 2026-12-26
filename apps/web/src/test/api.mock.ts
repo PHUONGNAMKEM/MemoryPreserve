@@ -20,6 +20,7 @@ export function makeMe(overrides: Partial<Me> = {}): Me {
         locale: "vi",
         theme: "night",
         reduceMotion: false,
+        defaultFrame: null,
         accounts: [{ provider: "google", email: "dat@example.com" }],
         avatarUrl: null,
         storage: { usedBytes: 0, quotaBytes: 100 * 1024 * 1024 },

@@ -1,6 +1,6 @@
 # Trỏ memory.ifanit.io.vn về VPS (Cloudflare)
 
-Làm ngay trước khi deploy ở Phase 4: certbot cần DNS trỏ đúng thì mới cấp được chứng chỉ HTTPS.
+Làm ngay trước khi deploy ở Phase 6: certbot cần DNS trỏ đúng thì mới cấp được chứng chỉ HTTPS.
 
 1. Đăng nhập https://dash.cloudflare.com → chọn domain **ifanit.io.vn** → **DNS** → **Records** → **Add record**.
 2. Điền:

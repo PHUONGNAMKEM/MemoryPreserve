@@ -49,21 +49,21 @@ API: `createApp`, `/health`, header bảo mật, `checkOrigin`, lỗi JSON, `loa
 
 ## Phase 3: Hệ thống khung (L)
 
-FrameConfig v1, `mergePreset()`, registry mẫu; `<MemoryFrame>`, engine hiệu ứng (CSS + canvas), từ 24 mẫu, trình chỉnh 5 tab, upload hoa văn, API `frame-templates`, khung mặc định, đổi khung hàng loạt.
+Spec: [specs/frames.md](specs/frames.md). Quyết định: D-033. FrameConfig v1 + `resolveFrame()`; 38 mẫu trong 6 nhóm; `<MemoryFrame>`; hạt và viền động bằng CSS; trình chỉnh 5 tab; hoa văn tự tải; mẫu của tôi; khung mặc định; đổi khung hàng loạt.
 
-Tham khảo mẫu viền và hiệu ứng ở https://uiverse.io (bạn gợi ý). Các phần tử trên Uiverse dùng giấy phép MIT: chuyển thể code từ đó thì giữ tên tác giả + link trong comment và ghi vào `docs/CREDITS.md`. Mẫu vẫn phải theo D-006 (viền dày `--frame-w` như nhau) và D-026 (không lạm dụng gradient).
+Ý tưởng một số mẫu từ https://uiverse.io (bạn gợi ý). Hình tự vẽ lại; nếu sau này chuyển thể code từ đó thì giữ tên tác giả + link trong comment và ghi vào `docs/CREDITS.md`.
 
-**Cổng 3:** [auto] schema từ chối mẫu lạ, màu sai, hơn 2 hiệu ứng, hoa văn của người khác; **độ dày viền như nhau ở mọi mẫu** (đo computed style). [visual] Playwright chụp từng mẫu, so ảnh gốc (chạy trên CI Linux). [perf] Tường 60 thẻ khung động cuộn 10 giây không có long task > 100 ms; giảm hiệu ứng thì không tạo canvas. [tay] bạn duyệt bộ mẫu trên Chrome và điện thoại.
+**Cổng 3:** [auto] schema từ chối mẫu lạ, màu sai, hơn 2 hiệu ứng, hoa văn của người khác; **độ dày viền như nhau ở mọi mẫu** (đo trên trình duyệt). [visual] Playwright chụp từng mẫu, so ảnh gốc (chạy trên CI Linux). [perf] Tường 60 thẻ khung động cuộn 10 giây không có long task > 100 ms; giảm hiệu ứng thì không khung nào chuyển động. [tay] bạn duyệt bộ mẫu trên Chrome và điện thoại.
 
-## Phase 4: Hoàn thiện và RA MẮT v1 (L)
+## Phase 4: Hoàn thiện kho cá nhân (L)
 
 - Album (dnd-kit), xuất PNG kèm khung, "Tải dữ liệu của tôi" (ZIP), hoàn tất xoá tài khoản.
 - Admin tối thiểu: donate (ảnh QR, ngân hàng, số tài khoản, chủ tài khoản, lời nhắn vi/en), hạn mức mặc định, thông báo chung.
 - Trang tĩnh chính thức (vi/en, bạn duyệt), landing có demo đổi khung.
 - Gia cố: `/security-review`, CSP, rate limit, 404/500, SEO, manifest, axe, Lighthouse.
-- Deploy theo skill `vps-deploy`: DNS (docs/guides/dns-cloudflare.md), `first-install.sh`, systemd ở một cổng còn trống (kiểm `ss -tlnp`, không mặc định 3003), nginx, certbot, backup DB, `deploy-vps.yml` + `auto-deploy.sh` có rollback.
+- Deploy chuyển sang Phase 6 (D-035).
 
-**Cổng 4:** [auto] CI xanh; E2E chạy trên bản build production. [prod] `curl -I` có đủ header bảo mật; `/health` 200; URL ảnh riêng không kèm cookie → 404; đăng nhập Google/GitHub thật; tài khoản thứ hai không thấy kỷ niệm của tài khoản đầu; xuất PNG chạy; backup chạy và khôi phục thử thành công; reboot VPS xong service tự chạy lại; Lighthouse đạt chỉ tiêu (Performance ≥ 85, Accessibility ≥ 95, Best Practices ≥ 95, SEO ≥ 90).
+**Cổng 4:** [auto] CI xanh; E2E chạy trên bản build production ở máy; header bảo mật đủ; URL ảnh riêng không kèm cookie → 404; tài khoản thứ hai không thấy album, bản xuất của tài khoản đầu; xuất PNG và ZIP chạy; axe không có lỗi nghiêm trọng; Lighthouse trên bản build đạt chỉ tiêu (Performance ≥ 85, Accessibility ≥ 95, Best Practices ≥ 95, SEO ≥ 90). [tay] bạn duyệt nội dung các trang tĩnh.
 
 ## Phase 5: Cộng đồng và kiểm duyệt (L)
 
@@ -75,13 +75,14 @@ Tham khảo mẫu viền và hiệu ứng ở https://uiverse.io (bạn gợi ý
 
 **Cổng 5:** [auto] bộ 200 câu vi/en có nhãn: không lọt câu BLOCK nào, báo nhầm câu sạch ≤ 5% (có câu bẫy "du lịch", "đi chơi"); AUTO + sạch → APPROVED; bị gắn cờ → PENDING; MANUAL → luôn PENDING; BLOCK → REJECTED kèm lý do; sửa bài đã duyệt → kiểm lại và ẩn; gỡ bài → biến khỏi feed, Đã lưu hiện "Không còn khả dụng"; tim idempotent; `heartCount` chỉ trả cho tác giả; `communityEnabled=false` → 404; user bị khoá → bài biến mất; OG chỉ ở bài đã duyệt; bài thứ 6 trong ngày → 429. [E2E] A đăng → admin duyệt → B tim và lưu → A thấy 1 tim, B không thấy con số. [tay] chỉnh ngưỡng bằng ảnh mẫu trên máy (không commit).
 
-## Phase 6: Mở cộng đồng và vận hành (M)
+## Phase 6: Deploy, ra mắt và vận hành (L)
 
+- Deploy theo skill `vps-deploy`: DNS (docs/guides/dns-cloudflare.md), `first-install.sh`, systemd ở một cổng còn trống (kiểm `ss -tlnp`, không mặc định 3003), nginx, certbot, backup DB, `deploy-vps.yml` + `auto-deploy.sh` có rollback. Publish app Google, xem lại Branding.
 - Pháp lý NĐ 147 (D-025): bạn quyết định thủ tục; nếu cần xác thực số điện thoại thì làm OTP sau công tắc `requirePhoneVerification`.
 - Vận hành: UptimeRobot theo dõi `/api/health`, cảnh báo đĩa > 80% qua Gmail SMTP, xoay vòng log, diễn tập khôi phục backup hằng tháng, xuất bản sao Cloudinary định kỳ (tuỳ chọn), load test (autocannon hoặc k6).
 
-**Cổng 6:** smoke test production; nhận được cảnh báo thử; load test feed đạt p95 < 300 ms ở 50 request/giây.
+**Cổng 6:** [prod] `curl -I` có đủ header bảo mật; `/health` 200; URL ảnh riêng không kèm cookie → 404; đăng nhập Google/GitHub thật; tài khoản thứ hai không thấy kỷ niệm của tài khoản đầu; backup chạy và khôi phục thử thành công; reboot VPS xong service tự chạy lại; Lighthouse đạt chỉ tiêu của Cổng 4; smoke test production; nhận được cảnh báo thử; load test feed đạt p95 < 300 ms ở 50 request/giây.
 
 ## Backlog (chưa cam kết)
 
-Menu điều hướng cho màn hình nhỏ · gửi lại form khi lần lưu trước đã thành công nhưng mất phản hồi thì báo nhầm `BAD_MEDIA` · giảm chunk JS chính (577 kB) · coverage báo cáo bằng `@vitest/coverage-v8` (cần duyệt dependency) · AI hiểu ngữ cảnh làm lớp kiểm duyệt bổ sung · trang hồ sơ công khai của tác giả · PWA đọc offline · thông báo "bài đã được duyệt" · gói khung theo mùa.
+Menu điều hướng cho màn hình nhỏ · gửi lại form khi lần lưu trước đã thành công nhưng mất phản hồi thì báo nhầm `BAD_MEDIA` · giảm chunk JS chính (608 kB) · coverage báo cáo bằng `@vitest/coverage-v8` (cần duyệt dependency) · AI hiểu ngữ cảnh làm lớp kiểm duyệt bổ sung · trang hồ sơ công khai của tác giả · PWA đọc offline · thông báo "bài đã được duyệt" · gói khung theo mùa.

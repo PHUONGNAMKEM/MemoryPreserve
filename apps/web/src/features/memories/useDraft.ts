@@ -22,16 +22,18 @@ export function useDraft<T extends object>(name: string, initial: T) {
     const [value, setValue] = useState<T>(() => (saved ? { ...initial, ...saved } : initial));
     const [restored, setRestored] = useState(saved !== null);
     const dirty = useRef(false);
+    /** Giá trị mới nhất, kể cả khi lần vẽ sau chưa chạy: việc lưu chờ ảnh tải lên cần nó */
+    const newest = useRef(value);
 
     /** Ghi nháp ngay, không chờ ngừng gõ */
     const flush = useCallback(() => {
         if (!dirty.current) return;
         try {
-            localStorage.setItem(key, JSON.stringify(value));
+            localStorage.setItem(key, JSON.stringify(newest.current));
         } catch {
             // Bộ nhớ trình duyệt đầy hoặc bị chặn: form vẫn dùng được, chỉ không có nháp
         }
-    }, [key, value]);
+    }, [key]);
 
     useEffect(() => {
         const timer = setTimeout(flush, SAVE_DELAY_MS);
@@ -40,11 +42,12 @@ export function useDraft<T extends object>(name: string, initial: T) {
             clearTimeout(timer);
             window.removeEventListener("pagehide", flush);
         };
-    }, [flush]);
+    }, [flush, value]);
 
     const change = useCallback((part: Partial<T>) => {
         dirty.current = true;
-        setValue(current => ({ ...current, ...part }));
+        newest.current = { ...newest.current, ...part };
+        setValue(newest.current);
     }, []);
 
     /** Gọi sau khi lưu xong */
@@ -61,8 +64,11 @@ export function useDraft<T extends object>(name: string, initial: T) {
     /** Bỏ nháp, quay về giá trị ban đầu */
     const discard = useCallback(() => {
         clear();
+        newest.current = initial;
         setValue(initial);
     }, [clear, initial]);
 
-    return { value, change, restored, flush, clear, discard };
+    const latest = useCallback(() => newest.current, []);
+
+    return { value, latest, change, restored, flush, clear, discard };
 }

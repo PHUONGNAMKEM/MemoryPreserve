@@ -9,6 +9,7 @@ import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ApiError } from "../../lib/api";
 import { errorText } from "../../lib/error.text";
 import { uploadContentImage } from "../../lib/image";
 import { EditorToolbar } from "./editor.toolbar";
@@ -24,6 +25,8 @@ type RichEditorProps = {
     /** Đang tải ảnh lên: lưu lúc này thì bài thiếu ảnh */
     onUploadingChange: (uploading: boolean) => void;
 };
+
+const FILE_PROBLEMS = new Set(["BAD_IMAGE", "FILE_TOO_LARGE"]);
 
 const imagesOf = (data: DataTransfer | null) => [...(data?.files ?? [])].filter(file => file.type.startsWith("image/"));
 
@@ -76,25 +79,30 @@ function moveCursorAfterImage(tr: Transaction, src: string) {
 export function RichEditor({ initialHtml, onChange, label, onUploadingChange }: RichEditorProps) {
     const { t, i18n } = useTranslation();
     const [uploading, setUploading] = useState(false);
-    const [error, setError] = useState<unknown>(null);
+    const [failure, setFailure] = useState<{ names: string[]; reason: unknown } | null>(null);
     const [externalDropped, setExternalDropped] = useState(false);
     const lastHtml = useRef(initialHtml);
     // Các hàm xử lý dán/thả được tạo một lần, trước khi editor tồn tại
     const editorRef = useRef<Editor | null>(null);
 
     async function insertImages(files: File[], position?: number) {
-        setError(null);
+        setFailure(null);
         setExternalDropped(false);
         setUploading(true);
         onUploadingChange(true);
         const images: { type: "image"; attrs: { src: string; alt: string } }[] = [];
-        try {
-            for (const file of files) {
+        const failed: string[] = [];
+        for (const [index, file] of files.entries()) {
+            try {
                 const { id } = await uploadContentImage(file);
                 images.push({ type: "image", attrs: { src: mediaUrl(id, "md"), alt: "" } });
+            } catch (reason) {
+                // Chỉ riêng file này hỏng thì tải tiếp các file sau; hết dung lượng, mất mạng... thì dừng luôn
+                const onlyThisFile = reason instanceof ApiError && FILE_PROBLEMS.has(reason.code);
+                failed.push(...(onlyThisFile ? [file] : files.slice(index)).map(({ name }) => name));
+                setFailure({ names: [...failed], reason });
+                if (!onlyThisFile) break;
             }
-        } catch (reason) {
-            setError(reason);
         }
         // Chèn một lần cho đúng thứ tự; ảnh nào tải xong trước khi có lỗi thì vẫn vào bài
         const current = editorRef.current;
@@ -172,9 +180,12 @@ export function RichEditor({ initialHtml, onChange, label, onUploadingChange }: 
     return (
         <div className="editor">
             <EditorToolbar editor={editor} uploading={uploading} onPickImages={files => void insertImages(files)} />
-            {error ? (
-                <p role="alert" className="px-4 pt-3 text-sm text-heart">
-                    {errorText(error, t)}
+            {failure ? (
+                <p role="alert" className="px-4 pt-3 text-sm wrap-anywhere text-heart">
+                    {t("editor.uploadFailed", {
+                        names: failure.names.map(name => `“${name}”`).join(", "),
+                        reason: errorText(failure.reason, t),
+                    })}
                 </p>
             ) : null}
             {externalDropped ? (

@@ -10,6 +10,7 @@ import { logRequest } from "./lib/logger";
 import { checkOrigin, securityHeaders } from "./middleware/security";
 import { createOAuthProviders, type OAuthProviders } from "./modules/auth/auth.providers";
 import { authRoutes } from "./modules/auth/auth.routes";
+import { frameTemplateRoutes, frameTextureRoutes } from "./modules/frames/frame.routes";
 import { createStorage } from "./modules/media/create.storage";
 import { mediaFileRoutes, mediaUploadRoutes } from "./modules/media/media.routes";
 import type { StorageDriver } from "./modules/media/storage";
@@ -58,6 +59,7 @@ const errorHandler: ErrorRequestHandler = (error: unknown, req, res, next) => {
         return;
     }
     if (error instanceof HttpError) {
+        if (error.cause) req.log.error({ err: error.cause }, error.message);
         res.status(error.status).json({ message: error.message, code: error.code });
         return;
     }
@@ -117,6 +119,8 @@ export function createApp({
     api.use("/auth", authRoutes({ env, db, providers, avatar: { db, storage, fetchImpl } }));
     api.use("/me", usersRoutes({ env, db, storage }));
     api.use("/media", mediaUploadRoutes({ db, storage }));
+    api.use("/frame-templates", frameTemplateRoutes({ db }));
+    api.use("/frame-textures", frameTextureRoutes({ db, storage }));
     api.use("/memories", memoryRoutes({ db, storage }));
     app.use("/api", api);
 

@@ -10,6 +10,8 @@ export type Tx = Prisma.TransactionClient;
 
 const MB = 1024 * 1024;
 const DELETE_CONCURRENCY = 8;
+/** Hoa văn chỉ hiện ở viền mỏng nên không cần lớn như ảnh */
+const TEXTURE_MAX_SIDE = 1200;
 
 export const quotaBytes = (user: Pick<User, "storageQuotaMB">) => (user.storageQuotaMB ?? LIMITS.defaultQuotaMB) * MB;
 
@@ -17,6 +19,12 @@ export const toMediaInfo = ({ id, width, height, lqip }: MediaInfo): MediaInfo =
 
 /** Mọi file của một user nằm dưới tiền tố này; `reconcileStorageUsed` dựa vào đó để biết ai đang tải ảnh */
 const newStorageKey = (ownerId: string) => `u_${ownerId}/${randomBytes(16).toString("hex")}`;
+
+async function assertTextureRoom(tx: Tx, ownerId: string): Promise<void> {
+    if ((await tx.media.count({ where: { ownerId, kind: "FRAME_TEXTURE" } })) >= LIMITS.frameTexturesMax) {
+        throw new HttpError(409, "TEXTURE_LIMIT", `At most ${LIMITS.frameTexturesMax} frame textures`);
+    }
+}
 
 /**
  * Đưa file lên storage rồi ghi DB. Khoá phải nằm sẵn trong hàng chờ xoá TRƯỚC khi tải lên và được gỡ ra khi mọi thứ xong:
@@ -29,10 +37,27 @@ async function store(
     image: ProcessedImage,
 ): Promise<Media> {
     const { storageKey, ownerId, kind, reserved } = target;
-    const { bytes } = await storage.put(storageKey, image.webp);
+    const { bytes } = await storage.put(storageKey, image.webp).catch((cause: unknown) => {
+        throw new HttpError(502, "STORAGE_UNAVAILABLE", "Image storage is unavailable", { cause });
+    });
     return db.$transaction(async tx => {
+        // Đếm lại sau khi khoá user: lúc giữ chỗ, các ảnh đang tải song song chưa có trong bảng
+        if (kind === "FRAME_TEXTURE") {
+            await tx.$queryRaw`SELECT id FROM users WHERE id = ${ownerId} FOR UPDATE`;
+            await assertTextureRoom(tx, ownerId);
+        }
         const media = await tx.media.create({
-            data: { ownerId, kind, storageKey, width: image.width, height: image.height, bytes, lqip: image.lqip },
+            data: {
+                ownerId,
+                kind,
+                storageKey,
+                width: image.width,
+                height: image.height,
+                bytes,
+                lqip: image.lqip,
+                // Hoa văn nằm trong thư viện của user, không phải ảnh bỏ rơi
+                detachedAt: kind === "FRAME_TEXTURE" ? null : undefined,
+            },
         });
         await tx.storageDeletion.delete({ where: { storageKey } });
         // Phần chênh là các cỡ nhỏ, chỉ biết sau khi storage tạo xong
@@ -44,7 +69,10 @@ async function store(
 
 /** Ảnh người dùng tải lên: kiểm, mã hoá lại, giữ chỗ trong hạn mức rồi mới đưa lên storage */
 export async function uploadMedia(db: Db, storage: StorageDriver, user: User, kind: UploadKind, file: Buffer): Promise<MediaInfo> {
-    const image = await processImage(file, { requireThumbnailAspect: kind === "THUMBNAIL" });
+    const image = await processImage(file, {
+        requireThumbnailAspect: kind === "THUMBNAIL",
+        ...(kind === "FRAME_TEXTURE" && { maxSide: TEXTURE_MAX_SIDE }),
+    });
 
     const reserved = image.webp.length;
     const storageKey = newStorageKey(user.id);
@@ -55,6 +83,7 @@ export async function uploadMedia(db: Db, storage: StorageDriver, user: User, ki
             data: { storageUsed: { increment: reserved } },
         });
         if (count === 0) throw new HttpError(413, "QUOTA_EXCEEDED", "Storage quota exceeded");
+        if (kind === "FRAME_TEXTURE") await assertTextureRoom(tx, user.id); // báo sớm, khỏi tải lên rồi mới từ chối
         await tx.storageDeletion.create({ data: { storageKey } });
     });
 

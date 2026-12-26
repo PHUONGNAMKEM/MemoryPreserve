@@ -170,10 +170,12 @@ describe("POST /api/media", () => {
         expect(results.map(({ status }) => status).sort()).toEqual([201, 413, 413, 413]);
     });
 
-    it("storage lỗi → 500, trả lại dung lượng, file dở nằm trong hàng chờ xoá", async () => {
+    it("storage lỗi → 502 STORAGE_UNAVAILABLE, trả lại dung lượng, file dở nằm trong hàng chờ xoá", async () => {
         const { user, cookie } = await signedIn();
         storage.state.failing = true;
-        expect((await send(cookie, await makeImage())).status).toBe(500);
+        const res = await send(cookie, await makeImage());
+        expect(res.status).toBe(502);
+        expect(res.body).toEqual({ message: "Image storage is unavailable", code: "STORAGE_UNAVAILABLE" });
         expect(await usedBy(user.id)).toBe(0);
         expect(await testDb.media.count()).toBe(0);
         expect(await testDb.storageDeletion.count()).toBe(1);

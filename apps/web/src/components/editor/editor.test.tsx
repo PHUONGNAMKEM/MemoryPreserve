@@ -97,6 +97,24 @@ describe("thanh công cụ", () => {
         expect(html()).not.toContain('href="javascript:');
     });
 
+    it("bảng màu và ô liên kết: bấm vào bài thì còn mở, bấm ra ngoài hoặc Esc thì đóng; địa chỉ đang gõ được giữ", async () => {
+        const { user, text } = await openEditor("<p>Xin chào</p>");
+        await user.click(screen.getByRole("button", { name: "Màu chữ" }));
+        await user.click(text);
+        expect(screen.getByRole("group", { name: "Màu chữ" })).toBeInTheDocument();
+        await user.click(document.body);
+        expect(screen.queryByRole("group", { name: "Màu chữ" })).not.toBeInTheDocument();
+
+        await user.click(screen.getByRole("button", { name: "Liên kết" }));
+        await user.type(screen.getByLabelText("Địa chỉ liên kết"), "ifanit.io.vn");
+        await user.click(document.body);
+        expect(screen.queryByLabelText("Địa chỉ liên kết")).not.toBeInTheDocument();
+        await user.click(screen.getByRole("button", { name: "Liên kết" }));
+        expect(screen.getByLabelText("Địa chỉ liên kết")).toHaveValue("ifanit.io.vn");
+        await user.keyboard("{Escape}");
+        expect(screen.queryByLabelText("Địa chỉ liên kết")).not.toBeInTheDocument();
+    });
+
     it("xoá hết chữ thì nội dung là chuỗi rỗng", async () => {
         const { user, text, selectAll, html } = await openEditor("<p>Xin chào</p>");
         selectAll();
@@ -156,7 +174,7 @@ describe("ảnh trong bài", () => {
             .mockRejectedValueOnce(new ApiError(413, "QUOTA_EXCEEDED", "Storage quota exceeded"));
         const { user, html } = await openEditor("");
         await user.upload(screen.getByTestId("editor-image-input"), [photo("a"), photo("b")]);
-        expect(await screen.findByRole("alert")).toBeInTheDocument();
+        expect(await screen.findByRole("alert")).toHaveTextContent(/^Chưa chèn được ảnh “b”\. Đã hết dung lượng ảnh\./);
         expect(order(html())).toEqual(["a"]);
     });
 

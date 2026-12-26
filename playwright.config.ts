@@ -9,6 +9,11 @@ const baseURL = process.env.E2E_BASE_URL ?? "http://localhost:5173";
 
 export default defineConfig({
     testDir: "./e2e",
+    // Dev server vừa bật còn đang biên dịch: lần mở trang đầu có thể mất hơn 30 giây
+    timeout: 60_000,
+    // Trình duyệt test vẽ bằng CPU: chạy nhiều quá thì cả API cũng chờ, một lần đăng nhập mất 8 giây thay vì 0,15
+    workers: process.env.CI ? 1 : 2,
+    expect: { timeout: 10_000 },
     fullyParallel: false,
     forbidOnly: !!process.env.CI,
     retries: process.env.CI ? 1 : 0,

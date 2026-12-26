@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { buttonStyles } from "../../components/ui/button.styles";
+import { errorText } from "../../lib/error.text";
 
 const GRID = "grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4";
 
@@ -24,11 +25,17 @@ export function MemoryGridSkeleton({ count = 8 }: { count?: number }) {
     );
 }
 
-type LoadMoreProps = { hasMore: boolean; loading: boolean; failed: boolean; onLoadMore: () => void };
+type LoadMoreProps = {
+    hasMore: boolean;
+    loading: boolean; /** Lỗi khi tải trang sau, null nếu không lỗi */
+    error: unknown;
+    onLoadMore: () => void;
+};
 
 /** Cuộn gần tới cuối thì tự tải trang sau; vẫn là nút thật để dùng được bằng bàn phím */
-export function LoadMore({ hasMore, loading, failed, onLoadMore }: LoadMoreProps) {
+export function LoadMore({ hasMore, loading, error, onLoadMore }: LoadMoreProps) {
     const { t } = useTranslation();
+    const failed = Boolean(error);
     const buttonRef = useRef<HTMLButtonElement>(null);
     const loadRef = useRef(onLoadMore);
     useEffect(() => {
@@ -51,7 +58,7 @@ export function LoadMore({ hasMore, loading, failed, onLoadMore }: LoadMoreProps
         <div className="mt-10 text-center">
             {failed ? (
                 <p role="alert" className="mb-3 text-sm text-heart">
-                    {t("common.genericError")}
+                    {errorText(error, t)}
                 </p>
             ) : null}
             <button ref={buttonRef} type="button" disabled={loading} onClick={onLoadMore} className={buttonStyles.secondary}>

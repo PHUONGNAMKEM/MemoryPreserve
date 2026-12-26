@@ -85,6 +85,20 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
 
+      # Chưa có ảnh gốc của khung: chụp ra artifact để duyệt bằng mắt rồi mới commit
+      - name: Chụp ảnh gốc của khung
+        id: baseline
+        if: hashFiles('e2e/frames.visual.spec.ts-snapshots/**') == ''
+        env:
+          FRAMES_BASELINE: "1"
+        run: npx playwright test frames.visual --project=chromium --update-snapshots
+      - uses: actions/upload-artifact@v4
+        if: steps.baseline.outcome == 'success'
+        with:
+          name: frames-baseline
+          path: e2e/frames.visual.spec.ts-snapshots/
+          retention-days: 14
+
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

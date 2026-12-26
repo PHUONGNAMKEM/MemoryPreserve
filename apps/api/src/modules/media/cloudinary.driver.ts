@@ -5,7 +5,8 @@ import { v2 as cloudinary, type UploadApiResponse } from "cloudinary";
 import type { CloudinaryConfig } from "../../config/env";
 import type { StorageDriver } from "./storage";
 
-const TIMEOUT_MS = 30_000;
+/** Cloudinary tạo các cỡ nhỏ ngay trong lúc nhận ảnh, mạng chậm có lúc mất hơn 20 giây. Phải dưới 60 giây của nginx. */
+const TIMEOUT_MS = 50_000;
 
 /**
  * Ảnh lưu kiểu "authenticated": chỉ URL có chữ ký mới tải được, và chữ ký chỉ tạo ở server.

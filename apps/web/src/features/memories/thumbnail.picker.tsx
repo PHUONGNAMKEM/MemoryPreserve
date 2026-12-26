@@ -1,67 +1,35 @@
-import { THUMBNAIL_ASPECT, type MediaInfo } from "@memory/shared";
-import { useEffect, useId, useRef, useState, type DragEvent } from "react";
+import { THUMBNAIL_ASPECT, type FrameConfig, type MediaInfo } from "@memory/shared";
+import { useId, useRef, useState, type DragEvent } from "react";
 import Cropper from "react-easy-crop";
 import "react-easy-crop/react-easy-crop.css";
 import { useTranslation } from "react-i18next";
 import { buttonStyles } from "../../components/ui/button.styles";
 import { errorText } from "../../lib/error.text";
-import { ACCEPTED_IMAGES, assertUsableImage, uploadThumbnail, type CropArea } from "../../lib/image";
-import { FramedPhoto } from "./framed.photo";
+import { ACCEPTED_IMAGES, type CropArea } from "../../lib/image";
+import { FrameShell, MemoryFrame } from "../frames/memory.frame";
+import type { CropView, Thumbnail } from "./useThumbnail";
 
 type ThumbnailPickerProps = {
     value: MediaInfo | null;
-    onChange: (thumbnail: MediaInfo) => void;
-    /** Đang cắt hoặc tải lên: form chưa nên cho lưu */
-    onBusyChange: (busy: boolean) => void;
+    thumbnail: Thumbnail;
+    /** Khung và chữ để xem trước */
+    frame: FrameConfig | null;
+    title: string;
+    date: string;
     /** Lỗi của form, ví dụ chưa chọn ảnh */
     formError?: string;
 };
 
-/** Chọn ảnh → kéo và phóng để cắt 4:5 → tải lên */
-export function ThumbnailPicker({ value, onChange, onBusyChange, formError }: ThumbnailPickerProps) {
+const MIN_ZOOM = 1;
+const MAX_ZOOM = 4;
+
+/** Chọn ảnh → kéo và phóng để cắt 4:5 ngay trên máy → thấy ngay trong khung, phần đã cắt tải lên ở nền */
+export function ThumbnailPicker({ value, thumbnail, frame, title, date, formError }: ThumbnailPickerProps) {
     const { t } = useTranslation();
     const inputId = useId();
     const errorId = useId();
     const inputRef = useRef<HTMLInputElement>(null);
-    const [picked, setPicked] = useState<{ file: File; url: string } | null>(null);
-    const [uploading, setUploading] = useState(false);
-    const [error, setError] = useState<unknown>(null);
-
-    useEffect(() => {
-        if (picked) return () => URL.revokeObjectURL(picked.url);
-    }, [picked]);
-
-    function pick(file: File | undefined) {
-        if (!file) return;
-        setError(null);
-        try {
-            assertUsableImage(file);
-        } catch (reason) {
-            setError(reason);
-            return;
-        }
-        setPicked({ file, url: URL.createObjectURL(file) });
-        onBusyChange(true);
-    }
-
-    function close() {
-        setPicked(null);
-        onBusyChange(false);
-    }
-
-    async function confirm(area: CropArea) {
-        if (!picked) return;
-        setUploading(true);
-        setError(null);
-        try {
-            onChange(await uploadThumbnail(picked.file, area));
-            close();
-        } catch (reason) {
-            setError(reason);
-        } finally {
-            setUploading(false);
-        }
-    }
+    const { picked, uploading, error, localPreview, pick, recrop } = thumbnail;
 
     function drop(event: DragEvent) {
         event.preventDefault();
@@ -87,14 +55,46 @@ export function ThumbnailPicker({ value, onChange, onBusyChange, formError }: Th
                 }}
             />
 
-            {picked ? (
-                <CropStep key={picked.url} url={picked.url} uploading={uploading} onConfirm={confirm} onCancel={close} />
+            {picked && uploading ? (
+                <>
+                    <FrameShell frame={frame} title={title} date={date}>
+                        {picked.previewUrl ? <img src={picked.previewUrl} alt={t("memories.form.thumbnail")} /> : null}
+                    </FrameShell>
+                    <p role="status" className="mt-4 text-sm text-fg-muted">
+                        {t("memories.form.uploading")}
+                    </p>
+                </>
+            ) : picked ? (
+                <CropStep
+                    key={picked.url}
+                    url={picked.url}
+                    view={picked.view}
+                    onSelect={thumbnail.select}
+                    onConfirm={() => void thumbnail.commit()}
+                    onCancel={thumbnail.close}
+                />
             ) : value ? (
                 <>
-                    <FramedPhoto key={value.id} photo={value} alt={t("memories.form.thumbnail")} sizes="320px" eager />
-                    <button type="button" className={`${buttonStyles.secondary} mt-4 w-full`} onClick={() => inputRef.current?.click()}>
-                        {t("memories.form.changePhoto")}
-                    </button>
+                    <MemoryFrame
+                        key={value.id}
+                        frame={frame}
+                        title={title}
+                        date={date}
+                        photo={localPreview ? { ...value, lqip: localPreview } : value}
+                        alt={t("memories.form.thumbnail")}
+                        sizes="320px"
+                        eager
+                    />
+                    <div className="mt-4 flex flex-wrap gap-2">
+                        {recrop ? (
+                            <button type="button" className={`${buttonStyles.secondary} flex-1`} onClick={recrop}>
+                                {t("memories.form.recrop")}
+                            </button>
+                        ) : null}
+                        <button type="button" className={`${buttonStyles.secondary} flex-1`} onClick={() => inputRef.current?.click()}>
+                            {t("memories.form.changePhoto")}
+                        </button>
+                    </div>
                 </>
             ) : (
                 <label
@@ -117,14 +117,21 @@ export function ThumbnailPicker({ value, onChange, onBusyChange, formError }: Th
     );
 }
 
-type CropStepProps = { url: string; uploading: boolean; onConfirm: (area: CropArea) => void; onCancel: () => void };
+type CropStepProps = {
+    url: string;
+    view: CropView;
+    /** Gọi mỗi khi vùng cắt đổi */
+    onSelect: (area: CropArea, view: CropView) => void;
+    onConfirm: () => void;
+    onCancel: () => void;
+};
 
-function CropStep({ url, uploading, onConfirm, onCancel }: CropStepProps) {
+function CropStep({ url, view, onSelect, onConfirm, onCancel }: CropStepProps) {
     const { t } = useTranslation();
     const zoomId = useId();
-    const [crop, setCrop] = useState({ x: 0, y: 0 });
-    const [zoom, setZoom] = useState(1);
-    const [area, setArea] = useState<CropArea | null>(null);
+    const [crop, setCrop] = useState(view.crop);
+    const [zoom, setZoom] = useState(view.zoom);
+    const [ready, setReady] = useState(false);
     const [broken, setBroken] = useState(false);
 
     return (
@@ -134,13 +141,18 @@ function CropStep({ url, uploading, onConfirm, onCancel }: CropStepProps) {
                     image={url}
                     crop={crop}
                     zoom={zoom}
+                    minZoom={MIN_ZOOM}
+                    maxZoom={MAX_ZOOM}
                     aspect={THUMBNAIL_ASPECT}
                     objectFit="cover"
                     showGrid
                     disableAutomaticStylesInjection // CSS nạp bằng import, không chèn thẻ <style> (CSP)
                     onCropChange={setCrop}
                     onZoomChange={setZoom}
-                    onCropComplete={(_area, pixels) => setArea(pixels)}
+                    onCropComplete={(_area, pixels) => {
+                        setReady(true);
+                        onSelect(pixels, { crop, zoom });
+                    }}
                     mediaProps={{ alt: "", onError: () => setBroken(true) }}
                     cropperProps={{ "aria-label": t("memories.form.cropArea") }}
                 />
@@ -151,16 +163,18 @@ function CropStep({ url, uploading, onConfirm, onCancel }: CropStepProps) {
                 </p>
             ) : (
                 <>
-                    <p className="mt-3 text-sm text-fg-muted">{t("memories.form.cropHint")}</p>
+                    <p className="mt-3 min-h-10 text-sm text-fg-muted">
+                        {t(zoom > MIN_ZOOM ? "memories.form.cropHint" : "memories.form.cropHintSmallest")}
+                    </p>
                     <label htmlFor={zoomId} className="mt-3 block text-sm text-fg-muted">
                         {t("memories.form.zoom")}
                     </label>
                     <input
                         id={zoomId}
                         type="range"
-                        min={1}
-                        max={3}
-                        step={0.05}
+                        min={MIN_ZOOM}
+                        max={MAX_ZOOM}
+                        step={0.01}
                         value={zoom}
                         onChange={event => setZoom(Number(event.target.value))}
                         className="mt-1 w-full accent-accent"
@@ -168,15 +182,10 @@ function CropStep({ url, uploading, onConfirm, onCancel }: CropStepProps) {
                 </>
             )}
             <div className="mt-4 flex flex-wrap gap-2">
-                <button
-                    type="button"
-                    className={`${buttonStyles.primary} flex-1`}
-                    disabled={!area || broken || uploading}
-                    onClick={() => area && onConfirm(area)}
-                >
-                    {uploading ? t("memories.form.uploading") : t("memories.form.usePhoto")}
+                <button type="button" className={`${buttonStyles.primary} flex-1`} disabled={!ready || broken} onClick={onConfirm}>
+                    {t("memories.form.usePhoto")}
                 </button>
-                <button type="button" className={buttonStyles.secondary} disabled={uploading} onClick={onCancel}>
+                <button type="button" className={buttonStyles.secondary} onClick={onCancel}>
                     {t("common.cancel")}
                 </button>
             </div>
