@@ -58,6 +58,7 @@ const errorHandler: ErrorRequestHandler = (error: unknown, req, res, next) => {
         return;
     }
     if (error instanceof HttpError) {
+        if (error.cause) req.log.error({ err: error.cause }, error.message);
         res.status(error.status).json({ message: error.message, code: error.code });
         return;
     }

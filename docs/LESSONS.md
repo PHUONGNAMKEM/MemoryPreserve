@@ -3,6 +3,14 @@
 > Trước khi sửa một lỗi: tìm ở đây (theo triệu chứng, tên file, từ khoá).
 > Sau khi sửa: thêm mục mới lên ĐẦU, theo mẫu ở cuối file.
 
+## L-010 · 2026-12-27 · Chèn ảnh báo "Có lỗi xảy ra" dù khoá Cloudinary đã đúng
+
+- **Triệu chứng:** sửa khoá trong `apps/api/.env` xong, tải ảnh vẫn 500; giao diện chỉ hiện "Có lỗi xảy ra, bạn thử lại nhé".
+- **Nguyên nhân gốc:** `tsx watch` chỉ theo dõi mã nguồn, không theo dõi `.env`, nên API đang chạy vẫn giữ khoá cũ. Lỗi của kho ảnh lại rơi vào nhánh 500 chung nên không ai biết hỏng ở đâu.
+- **Cách sửa:** `tsx watch --include .env`. Kho ảnh lỗi trả 502 `STORAGE_UNAVAILABLE` (lỗi gốc chỉ vào log); `errorText()` có câu riêng cho mất mạng, server lỗi, kho ảnh lỗi, hết phiên, dữ liệu sai; trình soạn thảo nêu tên ảnh chưa chèn được. Thời gian chờ Cloudinary tăng lên 50 giây vì đo được có lần mất 23 giây.
+- **Test chống tái phát:** `apps/api/test/media.test.ts` → "storage lỗi → 502…"; `apps/web/src/lib/error.text.test.ts`; `editor.test.tsx` → "một ảnh lỗi…".
+- **Quy tắc rút ra:** lỗi của dịch vụ ngoài phải có mã riêng; giao diện hiện lỗi qua `errorText()`, không dùng thẳng câu chung → đã thêm vào Quy ước code trong CLAUDE.md: có.
+
 ## L-009 · 2026-12-26 · Sửa kỷ niệm ở hai máy: bản lưu sau lặng lẽ xoá mất bản trước
 
 - **Triệu chứng:** (reviewer phát hiện) form sửa mở từ dữ liệu cũ trong bộ nhớ đệm hoặc từ nháp cũ, bấm Lưu thì đè lên nội dung vừa sửa ở máy khác mà không báo gì.

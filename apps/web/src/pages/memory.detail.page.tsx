@@ -7,6 +7,7 @@ import { FramedPhoto } from "../features/memories/framed.photo";
 import { useMemory, useTrashMemory } from "../features/memories/memories.api";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { formatDate } from "../lib/date";
+import { errorText } from "../lib/error.text";
 import { NotFoundPage } from "./not.found.page";
 
 /** /m/:id: xem một kỷ niệm của mình */
@@ -14,14 +15,14 @@ export function MemoryDetailPage() {
     const { t, i18n } = useTranslation();
     const navigate = useNavigate();
     const { id = "" } = useParams();
-    const { data: memory, isPending, isLoadingError } = useMemory(id);
+    const { data: memory, isPending, isLoadingError, error } = useMemory(id);
     const trash = useTrashMemory();
     useDocumentTitle(memory ? (memory.title ?? t("memories.untitled")) : "");
 
     if (isPending || isLoadingError) {
         return (
             <p className="mx-auto max-w-3xl px-4 py-16 text-fg-muted sm:px-6" role={isLoadingError ? "alert" : "status"}>
-                {t(isLoadingError ? "common.genericError" : "common.loading")}
+                {isLoadingError ? errorText(error, t) : t("common.loading")}
             </p>
         );
     }
@@ -77,7 +78,7 @@ export function MemoryDetailPage() {
                 </div>
                 {trash.isError ? (
                     <p role="alert" className="mt-3 text-sm text-heart">
-                        {t("common.genericError")}
+                        {errorText(trash.error, t)}
                     </p>
                 ) : null}
             </header>

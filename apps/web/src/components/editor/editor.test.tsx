@@ -156,7 +156,7 @@ describe("ảnh trong bài", () => {
             .mockRejectedValueOnce(new ApiError(413, "QUOTA_EXCEEDED", "Storage quota exceeded"));
         const { user, html } = await openEditor("");
         await user.upload(screen.getByTestId("editor-image-input"), [photo("a"), photo("b")]);
-        expect(await screen.findByRole("alert")).toBeInTheDocument();
+        expect(await screen.findByRole("alert")).toHaveTextContent(/^Chưa chèn được ảnh “b”\. Đã hết dung lượng ảnh\./);
         expect(order(html())).toEqual(["a"]);
     });
 

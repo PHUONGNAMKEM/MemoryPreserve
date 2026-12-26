@@ -9,6 +9,7 @@ import { MemoryCard } from "../features/memories/memory.card";
 import { LoadMore, MemoryGrid, MemoryGridSkeleton } from "../features/memories/memory.grid";
 import { OnThisDay } from "../features/memories/on.this.day";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
+import { errorText } from "../lib/error.text";
 
 const SEARCH_DELAY_MS = 300;
 
@@ -78,7 +79,7 @@ export function WallPage() {
                         <MemoryGridSkeleton />
                     ) : memories.isLoadingError ? (
                         <div role="alert" className="py-16 text-center">
-                            <p className="text-fg-muted">{t("common.genericError")}</p>
+                            <p className="text-fg-muted">{errorText(memories.error, t)}</p>
                             <button type="button" className={`${buttonStyles.secondary} mt-4`} onClick={() => void memories.refetch()}>
                                 {t("common.retry")}
                             </button>
@@ -104,7 +105,7 @@ export function WallPage() {
                             </MemoryGrid>
                             <LoadMore
                                 hasMore={memories.hasNextPage}
-                                failed={memories.isFetchNextPageError}
+                                error={memories.isFetchNextPageError ? memories.error : null}
                                 loading={memories.isFetchingNextPage}
                                 onLoadMore={() => void memories.fetchNextPage()}
                             />
@@ -230,7 +231,7 @@ function TrashedNotice() {
             role="status"
             className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-line bg-surface px-4 py-3 text-sm"
         >
-            <span>{restore.isError ? t("common.genericError") : t("trash.moved")}</span>
+            <span>{restore.isError ? errorText(restore.error, t) : t("trash.moved")}</span>
             <button
                 type="button"
                 disabled={restore.isPending}

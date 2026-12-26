@@ -185,7 +185,12 @@
     "QUOTA_EXCEEDED": "You are out of photo storage. Permanently delete some memories in the trash to free up space.",
     "RATE_LIMITED": "You are uploading a little too fast. Wait a few minutes and try again.",
     "BAD_MEDIA": "Some photos were uploaded too long ago and are gone. Choose the cover photo again, remove blank photos from the story, then save.",
-    "CONFLICT": "This memory was just edited somewhere else. Saving your version replaces that one; opening the latest version discards your edits here."
+    "CONFLICT": "This memory was just edited somewhere else. Saving your version replaces that one; opening the latest version discards your edits here.",
+    "NETWORK": "Could not reach Memory. Check your connection and try again.",
+    "STORAGE_UNAVAILABLE": "Memory could not send the photo to photo storage, so it was not saved. The problem is on our side, not with your photo. Try again in a few minutes.",
+    "SERVER_ERROR": "Memory's server is having trouble. Try again in a few minutes.",
+    "UNAUTHORIZED": "Your session has ended. Please sign in again.",
+    "BAD_INPUT": "Something you entered is not valid, so nothing was saved. Please check the fields and try again."
   },
   "wall": {
     "title": "Your wall",
@@ -226,7 +231,7 @@
       "photoRequired": "A memory needs a cover photo.",
       "changePhoto": "Change photo",
       "cropArea": "Crop area, use the arrow keys to move",
-      "cropHint": "Drag the photo to pick the part to keep.",
+      "cropHint": "Drag the photo in any direction to pick the part to keep. Scroll or pinch to zoom.",
       "zoom": "Zoom",
       "usePhoto": "Use this photo",
       "uploading": "Uploading photo…",
@@ -247,7 +252,9 @@
       "badDate": "Choose a real date that is not later than today.",
       "contentTooLong": "This story is too long to save. Shorten it or split it into two memories.",
       "keepMine": "Save my version",
-      "takeLatest": "Open the latest version"
+      "takeLatest": "Open the latest version",
+      "cropHintSmallest": "The photo is at its smallest, so it only slides one way. Zoom in to drag it both ways.",
+      "recrop": "Crop again"
     }
   },
   "trash": {
@@ -320,6 +327,7 @@
     "linkAddress": "Link address",
     "applyLink": "Apply",
     "alt": "Image description",
-    "externalImages": "Images from other sites cannot be pasted in. Save the image to your device, then use Add image."
+    "externalImages": "Images from other sites cannot be pasted in. Save the image to your device, then use Add image.",
+    "uploadFailed": "Could not add {{names}}. {{reason}}"
   }
 }

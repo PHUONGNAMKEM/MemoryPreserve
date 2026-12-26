@@ -42,6 +42,7 @@ Production (từ Phase 4): https://memory.ifanit.io.vn. Tiến độ: docs/PROGR
 - Comment bằng tiếng Việt. Thông báo lỗi trong code, log và trường `message` của API bằng tiếng Anh.
 - Chữ hiển thị cho người dùng luôn qua i18n; thêm khoá thì thêm cả `vi` và `en` (có test đối chiếu).
 - API trả lỗi dạng `{ message, code }` qua `HttpError`; client dựa vào `code`, không dựa vào `message`.
+  Giao diện hiện lỗi qua `errorText(error, t)`; mã lỗi mới người dùng có thể gặp thì thêm câu giải thích vào `errors.*` (L-010).
 - Import type viết `import { type X }` (ESLint tự sửa).
 - Icon chỉ dùng `lucide-react`, kèm `aria-hidden="true"`; nút chỉ có icon phải có `aria-label`.
 - Phong cách (D-026): logo chỉ là chữ "Memory". Không gradient cho chữ, logo, nút; không đặt icon trang trí cạnh chữ (icon chỉ cho nút chức năng).

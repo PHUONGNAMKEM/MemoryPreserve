@@ -27,7 +27,7 @@ const naturalSize = (page: Page, selector: string) =>
     page.locator(selector).evaluate((img: HTMLImageElement) => ({ width: img.naturalWidth, height: img.naturalHeight }));
 
 test("vòng đời một kỷ niệm", async ({ page }, testInfo) => {
-    test.setTimeout(120_000);
+    test.setTimeout(240_000);
     const email = `e2e-mem-${testInfo.project.name}-${Date.now()}@example.com`;
     const problems: string[] = [];
     page.on("console", message => {
@@ -44,10 +44,25 @@ test("vòng đời một kỷ niệm", async ({ page }, testInfo) => {
 
     // Ảnh đại diện: ảnh ngang, cắt thành 4:5
     await page.getByLabel("Ảnh đại diện").setInputFiles(await makePng(page, 1600, 1000, "#2f6f9f"));
-    await expect(page.getByLabel(/^Vùng cắt ảnh/)).toBeVisible();
+    const cropArea = page.getByLabel(/^Vùng cắt ảnh/);
+    await expect(cropArea).toBeVisible();
+    // Mở ra là kéo được cả ngang lẫn dọc, không phải phóng to trước
+    const photoBox = async () => (await page.locator(".reactEasyCrop_Image").boundingBox())!;
+    const box = (await cropArea.boundingBox())!;
+    const before = await photoBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 + 25, box.y + box.height / 2 + 25, { steps: 5 });
+    await page.mouse.up();
+    await expect.poll(async () => (await photoBox()).x - before.x).toBeGreaterThan(15);
+    expect((await photoBox()).y - before.y).toBeGreaterThan(15);
     await page.getByLabel("Phóng to").fill("1.5");
     await page.getByRole("button", { name: "Dùng ảnh này" }).click();
-    await expect(page.getByRole("button", { name: "Đổi ảnh" })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole("button", { name: "Đổi ảnh" })).toBeVisible({ timeout: 60_000 });
+    // Cắt lại: mở đúng ảnh gốc và mức phóng cũ
+    await page.getByRole("button", { name: "Cắt lại" }).click();
+    await expect(page.getByLabel("Phóng to")).toHaveValue("1.5");
+    await page.getByRole("button", { name: "Huỷ" }).first().click();
 
     await page.getByLabel(/^Tên kỷ niệm/).fill("Đà Lạt mùa mưa");
     await page.getByLabel("Danh mục").selectOption("TRAVEL");
@@ -68,7 +83,7 @@ test("vòng đời một kỷ niệm", async ({ page }, testInfo) => {
     await page
         .getByTestId("editor-image-input")
         .setInputFiles([await makePng(page, 2400, 1200, "#9f5f2f"), await makePng(page, 900, 600, "#5f2f9f")]);
-    await expect(story.locator("img")).toHaveCount(2, { timeout: 20_000 });
+    await expect(story.locator("img")).toHaveCount(2, { timeout: 90_000 });
     // Gõ tiếp ngay sau ảnh: ảnh không bị thay mất
     await page.keyboard.type("Hẹn năm sau");
     await expect(story.locator("img")).toHaveCount(2);

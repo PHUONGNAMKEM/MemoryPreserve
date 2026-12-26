@@ -185,7 +185,12 @@
     "QUOTA_EXCEEDED": "Đã hết dung lượng ảnh. Bạn xoá hẳn bớt kỷ niệm trong thùng rác để có thêm chỗ.",
     "RATE_LIMITED": "Bạn tải ảnh lên hơi nhanh. Chờ vài phút rồi thử lại nhé.",
     "BAD_MEDIA": "Có ảnh tải lên đã lâu nên không còn nữa. Bạn chọn lại ảnh đại diện, xoá ảnh bị trống trong bài, rồi lưu lại.",
-    "CONFLICT": "Kỷ niệm này vừa được sửa ở nơi khác. Lưu bản đang sửa sẽ thay bản đó; mở bản mới nhất sẽ bỏ những gì bạn vừa sửa ở đây."
+    "CONFLICT": "Kỷ niệm này vừa được sửa ở nơi khác. Lưu bản đang sửa sẽ thay bản đó; mở bản mới nhất sẽ bỏ những gì bạn vừa sửa ở đây.",
+    "NETWORK": "Không kết nối được tới Memory. Bạn kiểm tra mạng rồi thử lại nhé.",
+    "STORAGE_UNAVAILABLE": "Memory chưa gửi được ảnh vào kho ảnh nên ảnh chưa được lưu. Lỗi ở phía máy chủ, không phải do ảnh của bạn. Vài phút nữa bạn thử lại nhé.",
+    "SERVER_ERROR": "Máy chủ Memory đang gặp sự cố. Vài phút nữa bạn thử lại nhé.",
+    "UNAUTHORIZED": "Phiên đăng nhập đã hết. Bạn đăng nhập lại nhé.",
+    "BAD_INPUT": "Có thông tin chưa hợp lệ nên chưa lưu được. Bạn kiểm tra lại các ô vừa nhập nhé."
   },
   "wall": {
     "title": "Tường của bạn",
@@ -226,7 +231,7 @@
       "photoRequired": "Kỷ niệm cần một tấm ảnh đại diện.",
       "changePhoto": "Đổi ảnh",
       "cropArea": "Vùng cắt ảnh, dùng phím mũi tên để di chuyển",
-      "cropHint": "Kéo ảnh để chọn phần muốn giữ.",
+      "cropHint": "Kéo ảnh theo mọi hướng để chọn phần muốn giữ. Cuộn chuột hoặc chụm hai ngón để phóng.",
       "zoom": "Phóng to",
       "usePhoto": "Dùng ảnh này",
       "uploading": "Đang tải ảnh lên…",
@@ -247,7 +252,9 @@
       "badDate": "Chọn một ngày có thật, không muộn hơn hôm nay.",
       "contentTooLong": "Câu chuyện dài quá mức lưu được. Bạn bớt lại hoặc tách thành hai kỷ niệm nhé.",
       "keepMine": "Lưu bản đang sửa",
-      "takeLatest": "Mở bản mới nhất"
+      "takeLatest": "Mở bản mới nhất",
+      "cropHintSmallest": "Ảnh đang ở mức nhỏ nhất nên chỉ trượt được theo một chiều. Phóng to thêm để kéo cả ngang lẫn dọc.",
+      "recrop": "Cắt lại"
     }
   },
   "trash": {
@@ -320,6 +327,7 @@
     "linkAddress": "Địa chỉ liên kết",
     "applyLink": "Áp dụng",
     "alt": "Mô tả ảnh",
-    "externalImages": "Ảnh từ trang khác không dán kèm được. Bạn lưu ảnh về máy rồi bấm Chèn ảnh nhé."
+    "externalImages": "Ảnh từ trang khác không dán kèm được. Bạn lưu ảnh về máy rồi bấm Chèn ảnh nhé.",
+    "uploadFailed": "Chưa chèn được ảnh {{names}}. {{reason}}"
   }
 }

@@ -6,6 +6,7 @@ import { buttonStyles } from "../components/ui/button.styles";
 import { inputStyles } from "../components/ui/input.styles";
 import { oauthStartUrl, useAuthProviders, useDevLogin, useMe } from "../features/auth/auth.api";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
+import { errorText } from "../lib/error.text";
 
 const isLoginError = (value: string | null): value is LoginError => (LOGIN_ERRORS as readonly (string | null)[]).includes(value);
 
@@ -89,7 +90,7 @@ function DevLoginForm({ redirect }: { redirect: string }) {
             </div>
             {devLogin.isError ? (
                 <p role="alert" className="mt-2 text-sm text-heart">
-                    {t("common.genericError")}
+                    {errorText(devLogin.error, t)}
                 </p>
             ) : null}
         </form>

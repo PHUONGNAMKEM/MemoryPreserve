@@ -29,7 +29,9 @@ async function store(
     image: ProcessedImage,
 ): Promise<Media> {
     const { storageKey, ownerId, kind, reserved } = target;
-    const { bytes } = await storage.put(storageKey, image.webp);
+    const { bytes } = await storage.put(storageKey, image.webp).catch((cause: unknown) => {
+        throw new HttpError(502, "STORAGE_UNAVAILABLE", "Image storage is unavailable", { cause });
+    });
     return db.$transaction(async tx => {
         const media = await tx.media.create({
             data: { ownerId, kind, storageKey, width: image.width, height: image.height, bytes, lqip: image.lqip },

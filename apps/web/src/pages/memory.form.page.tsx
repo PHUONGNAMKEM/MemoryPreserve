@@ -48,13 +48,13 @@ export function EditMemoryPage() {
     const { t } = useTranslation();
     useDocumentTitle(t("memories.form.editTitle"));
     const { id = "" } = useParams();
-    const { data: memory, isFetchedAfterMount, isLoadingError, refetch } = useMemory(id, { refetchOnMount: "always" });
+    const { data: memory, isFetchedAfterMount, isLoadingError, error, refetch } = useMemory(id, { refetchOnMount: "always" });
     const [version, setVersion] = useState(0);
     // Chờ bản mới nhất từ server, không dựng form từ bản cũ trong bộ nhớ đệm
     if (!isFetchedAfterMount || isLoadingError) {
         return (
             <p className="mx-auto max-w-5xl px-4 py-16 text-fg-muted sm:px-6" role={isLoadingError ? "alert" : "status"}>
-                {t(isLoadingError ? "common.genericError" : "common.loading")}
+                {isLoadingError ? errorText(error, t) : t("common.loading")}
             </p>
         );
     }
