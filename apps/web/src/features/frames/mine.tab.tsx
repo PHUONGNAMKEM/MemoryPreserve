@@ -1,0 +1,149 @@
+import { LIMITS, type FrameConfig, type FrameTemplate } from "@memory/shared";
+import { useId, useState, type FormEvent, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { buttonStyles } from "../../components/ui/button.styles";
+import { inputStyles } from "../../components/ui/input.styles";
+import { errorText } from "../../lib/error.text";
+import { useMe, useUpdateMe } from "../auth/auth.api";
+import { useCreateTemplate, useDeleteTemplate, useFrameTemplates, useUpdateTemplate } from "./frames.api";
+import { FrameShell } from "./memory.frame";
+
+const linkButton = "text-sm underline underline-offset-4 disabled:opacity-50";
+
+/** Tab Mẫu của tôi: lưu khung đang chỉnh để dùng lại, và chọn khung cho mọi kỷ niệm mới */
+export function MineTab({ frame, onPick, photo }: { frame: FrameConfig; onPick: (frame: FrameConfig) => void; photo: ReactNode }) {
+    const { t } = useTranslation();
+    const nameId = useId();
+    const [name, setName] = useState("");
+    const templates = useFrameTemplates();
+    const create = useCreateTemplate();
+    const update = useUpdateTemplate();
+    const remove = useDeleteTemplate();
+    const { data: me } = useMe();
+    const updateMe = useUpdateMe();
+    const items = templates.data?.items ?? [];
+    const full = items.length >= LIMITS.frameTemplatesMax;
+    const error = create.error ?? update.error ?? remove.error ?? updateMe.error ?? templates.error;
+    const busy = create.isPending || update.isPending || remove.isPending;
+
+    function save(event: FormEvent) {
+        event.preventDefault();
+        event.stopPropagation(); // hộp thoại nằm trong form của kỷ niệm: không gửi luôn form ngoài
+        create.mutate({ name: name.trim(), config: frame }, { onSuccess: () => setName("") });
+    }
+
+    return (
+        <div className="space-y-8">
+            <section>
+                <h3 className="text-sm font-semibold">{t("frames.defaultTitle")}</h3>
+                <p className="mt-1 text-sm text-fg-muted">{t("frames.defaultHint")}</p>
+                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <button
+                        type="button"
+                        className={buttonStyles.secondary}
+                        disabled={updateMe.isPending}
+                        onClick={() => updateMe.mutate({ defaultFrame: frame })}
+                    >
+                        {t("frames.setDefault")}
+                    </button>
+                    {me?.defaultFrame ? (
+                        <button
+                            type="button"
+                            className={linkButton}
+                            disabled={updateMe.isPending}
+                            onClick={() => updateMe.mutate({ defaultFrame: null })}
+                        >
+                            {t("frames.clearDefault")}
+                        </button>
+                    ) : null}
+                    <span role="status" className="text-sm text-fg-muted">
+                        {updateMe.isSuccess ? t("common.saved") : ""}
+                    </span>
+                </div>
+            </section>
+
+            <section>
+                <h3 className="text-sm font-semibold">{t("frames.saveTitle")}</h3>
+                <form onSubmit={save} className="mt-3 flex flex-wrap gap-2">
+                    <label htmlFor={nameId} className="sr-only">
+                        {t("frames.templateName")}
+                    </label>
+                    <input
+                        id={nameId}
+                        value={name}
+                        maxLength={LIMITS.frameTemplateNameMax}
+                        placeholder={t("frames.templateName")}
+                        onChange={event => setName(event.target.value)}
+                        className={`${inputStyles} min-w-40 flex-1`}
+                    />
+                    <button type="submit" className={buttonStyles.secondary} disabled={!name.trim() || full || busy}>
+                        {t("frames.saveTemplate")}
+                    </button>
+                </form>
+                {full ? <p className="mt-2 text-sm text-fg-muted">{t("errors.TEMPLATE_LIMIT")}</p> : null}
+                {error ? (
+                    <p role="alert" className="mt-2 text-sm text-heart">
+                        {errorText(error, t)}
+                    </p>
+                ) : null}
+            </section>
+
+            {items.length > 0 ? (
+                <ul aria-label={t("frames.tabs.mine")} className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3">
+                    {items.map(template => (
+                        <li key={template.id}>
+                            <TemplateItem
+                                template={template}
+                                photo={photo}
+                                busy={busy}
+                                onPick={() => onPick(template.config)}
+                                onReplace={() => update.mutate({ id: template.id, config: frame })}
+                                onDelete={() => remove.mutate(template.id)}
+                            />
+                        </li>
+                    ))}
+                </ul>
+            ) : templates.isSuccess ? (
+                <p className="text-sm text-fg-muted">{t("frames.noTemplates")}</p>
+            ) : null}
+        </div>
+    );
+}
+
+type TemplateItemProps = {
+    template: FrameTemplate;
+    photo: ReactNode;
+    busy: boolean;
+    onPick: () => void;
+    onReplace: () => void;
+    onDelete: () => void;
+};
+
+function TemplateItem({ template, photo, busy, onPick, onReplace, onDelete }: TemplateItemProps) {
+    const { t } = useTranslation();
+    return (
+        <>
+            <button type="button" onClick={onPick} className="block w-full rounded-lg text-left">
+                <FrameShell frame={template.config}>{photo}</FrameShell>
+                <span className="mt-2 block truncate text-sm font-medium">{template.name}</span>
+            </button>
+            <div className="mt-1 flex flex-wrap gap-x-3 text-fg-muted">
+                <button type="button" disabled={busy} onClick={onReplace} className={linkButton} title={t("frames.replaceHint")}>
+                    {t("frames.replaceTemplate")}
+                    <span className="sr-only"> {template.name}</span>
+                </button>
+                <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => {
+                        if (window.confirm(t("frames.deleteTemplateConfirm", { name: template.name }))) onDelete();
+                    }}
+                    className={linkButton}
+                >
+                    {t("memories.delete")}
+                    <span className="sr-only"> {template.name}</span>
+                </button>
+            </div>
+        </>
+    );
+}

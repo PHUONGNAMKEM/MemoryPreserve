@@ -1,0 +1,197 @@
+import type { FrameConfig } from "@memory/shared";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { AppProviders } from "../../app/providers";
+import i18n from "../../i18n";
+import { makeMe, mockApi } from "../../test/api.mock";
+import { FrameEditor, type FrameEditorProps } from "./frame.editor";
+
+const TEXTURE = { id: "t".repeat(24), width: 400, height: 400, lqip: "data:," };
+const signedIn = {
+    "GET /api/me": { status: 200, body: makeMe() },
+    "GET /api/frame-templates": { status: 200, body: { items: [] } },
+    "GET /api/frame-textures": { status: 200, body: { items: [] } },
+};
+
+function openEditor(props: Partial<FrameEditorProps> = {}) {
+    const onApply = vi.fn<(frame: FrameConfig) => void>();
+    const onClose = vi.fn();
+    const onOuterSubmit = vi.fn();
+    render(
+        <AppProviders>
+            <form onSubmit={onOuterSubmit}>
+                <FrameEditor value={null} photo={null} title="Đà Lạt" date="2024-07-15" onApply={onApply} onClose={onClose} {...props} />
+            </form>
+        </AppProviders>,
+    );
+    const apply = async (user: ReturnType<typeof userEvent.setup>) => {
+        await user.click(screen.getByRole("button", { name: "Dùng khung này" }));
+        return onApply.mock.lastCall![0];
+    };
+    return { onApply, onClose, onOuterSubmit, apply };
+}
+
+const preview = () => screen.getByTestId("frame-preview").querySelector(".mf")!;
+const openTab = (user: ReturnType<typeof userEvent.setup>, name: string) => user.click(screen.getByRole("tab", { name }));
+
+beforeEach(async () => {
+    await i18n.changeLanguage("vi");
+    mockApi(signedIn);
+});
+
+describe("Trình chỉnh khung", () => {
+    it("chọn mẫu: ảnh xem trước đổi ngay, chỉ báo ra ngoài khi bấm dùng", async () => {
+        const user = userEvent.setup();
+        const { onApply, apply } = openEditor();
+        expect(preview()).toHaveAttribute("data-border", "thin");
+        await user.click(screen.getByRole("radio", { name: "Hoàng hôn" }));
+        expect(preview()).toHaveAttribute("data-border", "sunset");
+        expect(onApply).not.toHaveBeenCalled();
+        expect(await apply(user)).toEqual({ v: 1, preset: "sunset" });
+    });
+
+    it("đổi tab bằng phím mũi tên, tiêu điểm đi theo", async () => {
+        const user = userEvent.setup();
+        openEditor();
+        await user.click(screen.getByRole("tab", { name: "Mẫu" }));
+        await user.keyboard("{ArrowRight}");
+        expect(screen.getByRole("tab", { name: "Viền" })).toHaveFocus();
+        expect(screen.getByRole("tab", { name: "Viền" })).toHaveAttribute("aria-selected", "true");
+        await user.keyboard("{ArrowLeft}{ArrowLeft}");
+        expect(screen.getByRole("tab", { name: "Mẫu của tôi" })).toHaveFocus();
+    });
+
+    it("viền chuyển màu: thêm màu tới 4, bớt còn 2, cho màu chạy vòng; quay về theo mẫu thì bỏ phần viền", async () => {
+        const user = userEvent.setup();
+        const { apply } = openEditor();
+        await openTab(user, "Viền");
+        await user.click(screen.getByRole("radio", { name: "Chuyển màu" }));
+        await user.click(screen.getByRole("button", { name: "Thêm màu" }));
+        expect(screen.queryByRole("button", { name: "Thêm màu" })).not.toBeInTheDocument();
+        await user.click(screen.getByRole("button", { name: "Bỏ màu 4" }));
+        await user.click(screen.getByRole("button", { name: "Bỏ màu 3" }));
+        expect(screen.queryByRole("button", { name: /^Bỏ màu/ })).not.toBeInTheDocument();
+        fireEvent.change(screen.getByLabelText("Màu 1"), { target: { value: "#112233" } });
+        await user.click(screen.getByRole("checkbox", { name: "Màu chạy vòng quanh viền" }));
+        const { border } = await apply(user);
+        expect(border).toEqual({ kind: "gradient", colors: ["#112233", "#f58a4a"], angle: 100, spin: true });
+
+        await user.click(within(screen.getByRole("group", { name: "Kiểu viền" })).getByRole("radio", { name: "Theo mẫu" }));
+        expect(await apply(user)).toEqual({ v: 1, preset: "thin" });
+    });
+
+    it("hiệu ứng: chọn đủ 2 thì các ô khác bị khoá", async () => {
+        const user = userEvent.setup();
+        const { apply } = openEditor();
+        await openTab(user, "Hiệu ứng");
+        await user.click(screen.getByRole("checkbox", { name: "Tuyết" }));
+        await user.click(screen.getByRole("checkbox", { name: "Sao" }));
+        expect(screen.getByRole("checkbox", { name: "Trái tim" })).toBeDisabled();
+        expect((await apply(user)).effects).toEqual(["snow", "stars"]);
+        await user.click(screen.getByRole("checkbox", { name: "Tuyết" }));
+        expect(screen.getByRole("checkbox", { name: "Trái tim" })).toBeEnabled();
+    });
+
+    it("sticker mỗi góc một cái, tối đa 2; chữ trên khung lấy từ ngày kỷ niệm", async () => {
+        const user = userEvent.setup();
+        const { apply } = openEditor();
+        await openTab(user, "Trang trí");
+        await user.selectOptions(screen.getByLabelText("Trên, trái"), "mai");
+        await user.selectOptions(screen.getByLabelText("Dưới, phải"), "heart");
+        expect(screen.getByLabelText("Trên, phải")).toBeDisabled();
+        await user.selectOptions(screen.getByLabelText("Trên, trái"), "camera");
+        await user.click(screen.getByRole("radio", { name: "Ngày kỷ niệm" }));
+        expect(preview()).toHaveTextContent("15/7/2024");
+        const frame = await apply(user);
+        expect(frame.stickers).toEqual([
+            { id: "heart", corner: "br" },
+            { id: "camera", corner: "tl" },
+        ]);
+        expect(frame.caption).toEqual({ source: "date", font: "sans" });
+    });
+
+    it("bỏ phần đã chỉnh: giữ mẫu, xoá mọi phần chỉnh thêm", async () => {
+        const user = userEvent.setup();
+        const { apply } = openEditor({ value: { v: 1, preset: "neon", glow: "none", mat: "white" } });
+        await user.click(screen.getByRole("button", { name: "Bỏ phần đã chỉnh" }));
+        expect(screen.queryByRole("button", { name: "Bỏ phần đã chỉnh" })).not.toBeInTheDocument();
+        expect(await apply(user)).toEqual({ v: 1, preset: "neon" });
+    });
+
+    it("lưu thành mẫu: gửi đúng khung, không gửi kèm form bên ngoài; lỗi hết chỗ có câu giải thích", async () => {
+        const user = userEvent.setup();
+        let full = false;
+        const calls = mockApi({
+            ...signedIn,
+            "POST /api/frame-templates": () =>
+                full
+                    ? { status: 409, body: { code: "TEMPLATE_LIMIT" } }
+                    : { status: 201, body: { id: "f1", name: "Đêm", config: { v: 1, preset: "neon" } } },
+        });
+        const { onOuterSubmit } = openEditor({ value: { v: 1, preset: "neon" } });
+        await openTab(user, "Mẫu của tôi");
+        await user.type(screen.getByLabelText("Tên mẫu"), "Đêm{Enter}");
+        await waitFor(() =>
+            expect(calls.find(call => call.method === "POST")?.body).toEqual({ name: "Đêm", config: { v: 1, preset: "neon" } }),
+        );
+        expect(onOuterSubmit).not.toHaveBeenCalled();
+
+        full = true;
+        await waitFor(() => expect(screen.getByLabelText("Tên mẫu")).toHaveValue(""));
+        await user.type(screen.getByLabelText("Tên mẫu"), "Nữa{Enter}");
+        expect(await screen.findByRole("alert")).toHaveTextContent("Bạn đã lưu đủ số mẫu tối đa");
+    });
+
+    it("mẫu của tôi: bấm để dùng; đặt làm khung mặc định gửi lên tài khoản", async () => {
+        const user = userEvent.setup();
+        const config: FrameConfig = { v: 1, preset: "polaroid", photoFilter: "sepia" };
+        const calls = mockApi({
+            ...signedIn,
+            "GET /api/frame-templates": { status: 200, body: { items: [{ id: "f1", name: "Hè 1998", config }] } },
+            "PATCH /api/me": { status: 200, body: makeMe({ defaultFrame: config }) },
+        });
+        const { apply } = openEditor();
+        await openTab(user, "Mẫu của tôi");
+        await user.click(await screen.findByRole("button", { name: "Hè 1998" }));
+        expect(preview()).toHaveAttribute("data-filter", "sepia");
+        await user.click(screen.getByRole("button", { name: "Đặt khung đang chỉnh làm mặc định" }));
+        expect(await screen.findByRole("button", { name: "Bỏ khung mặc định" })).toBeInTheDocument();
+        expect(calls.find(call => call.method === "PATCH")?.body).toEqual({ defaultFrame: config });
+        expect(await apply(user)).toEqual(config);
+    });
+
+    it("xoá hoa văn đang dùng: viền trở về theo mẫu", async () => {
+        const user = userEvent.setup();
+        vi.stubGlobal("confirm", () => true);
+        mockApi({
+            ...signedIn,
+            "GET /api/frame-textures": { status: 200, body: { items: [TEXTURE] } },
+            [`DELETE /api/frame-textures/${TEXTURE.id}`]: { status: 204 },
+        });
+        const { apply } = openEditor();
+        await openTab(user, "Viền");
+        await user.click(await screen.findByRole("button", { name: "Dùng hoa văn 1" }));
+        expect((await apply(user)).border).toEqual({ kind: "texture", mediaId: TEXTURE.id });
+        await user.click(screen.getByRole("button", { name: "Xoá hoa văn 1" }));
+        await waitFor(() => expect(preview()).toHaveAttribute("data-border", "thin"));
+        expect(await apply(user)).toEqual({ v: 1, preset: "thin" });
+    });
+
+    it("bấm Huỷ hộp chọn file không đóng luôn trình chỉnh khung; nhấn Esc thì đóng", async () => {
+        const user = userEvent.setup();
+        const { onClose } = openEditor();
+        await openTab(user, "Viền");
+        const input = screen.getByLabelText("Tải hoa văn lên", { selector: "input" });
+        fireEvent(input, new Event("cancel", { bubbles: true }));
+        expect(onClose).not.toHaveBeenCalled();
+        fireEvent(screen.getByRole("dialog"), new Event("cancel", { cancelable: true }));
+        expect(onClose).toHaveBeenCalledOnce();
+    });
+
+    it("đang lưu: khoá nút; lưu lỗi: hiện lý do trong hộp thoại", () => {
+        openEditor({ busy: true, error: new Error("x") });
+        expect(screen.getByRole("button", { name: "Đang lưu…" })).toBeDisabled();
+        expect(screen.getByRole("alert")).toHaveTextContent("Có lỗi xảy ra");
+    });
+});

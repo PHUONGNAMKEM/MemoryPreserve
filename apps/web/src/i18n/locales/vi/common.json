@@ -36,7 +36,8 @@
     "saved": "Đã lưu",
     "genericError": "Có lỗi xảy ra, bạn thử lại nhé.",
     "retry": "Thử lại",
-    "cancel": "Huỷ"
+    "cancel": "Huỷ",
+    "close": "Đóng"
   },
   "categories": {
     "TECH": "Đồ công nghệ",
@@ -190,7 +191,10 @@
     "STORAGE_UNAVAILABLE": "Memory chưa gửi được ảnh vào kho ảnh nên ảnh chưa được lưu. Lỗi ở phía máy chủ, không phải do ảnh của bạn. Vài phút nữa bạn thử lại nhé.",
     "SERVER_ERROR": "Máy chủ Memory đang gặp sự cố. Vài phút nữa bạn thử lại nhé.",
     "UNAUTHORIZED": "Phiên đăng nhập đã hết. Bạn đăng nhập lại nhé.",
-    "BAD_INPUT": "Có thông tin chưa hợp lệ nên chưa lưu được. Bạn kiểm tra lại các ô vừa nhập nhé."
+    "BAD_INPUT": "Có thông tin chưa hợp lệ nên chưa lưu được. Bạn kiểm tra lại các ô vừa nhập nhé.",
+    "BAD_TEXTURE": "Hoa văn này không còn nữa. Bạn chọn hoa văn khác hoặc kiểu viền khác nhé.",
+    "TEMPLATE_LIMIT": "Bạn đã lưu đủ số mẫu tối đa. Xoá bớt một mẫu để lưu mẫu mới.",
+    "TEXTURE_LIMIT": "Bạn đã có đủ số hoa văn tối đa. Xoá bớt một hoa văn để tải cái mới."
   },
   "wall": {
     "title": "Tường của bạn",
@@ -213,7 +217,16 @@
       "oldest": "Ngày kỷ niệm cũ nhất",
       "created": "Mới thêm gần đây"
     },
-    "favorites": "Yêu thích"
+    "favorites": "Yêu thích",
+    "select": "Chọn nhiều",
+    "selectDone": "Xong",
+    "selected": "Đã chọn {{count}} kỷ niệm",
+    "selectAll": "Chọn hết đang hiện",
+    "clearSelection": "Bỏ chọn",
+    "selectItem": "Chọn {{title}}",
+    "selectLimit": "Mỗi lần đổi được tối đa {{max}} kỷ niệm.",
+    "frameChanged": "Đã đổi khung cho {{count}} kỷ niệm.",
+    "bulkGone": "Có kỷ niệm vừa chọn không còn trên Tường nên chưa đổi khung nào. Bạn chọn lại nhé."
   },
   "memories": {
     "untitled": "Chưa đặt tên",
@@ -329,5 +342,177 @@
     "alt": "Mô tả ảnh",
     "externalImages": "Ảnh từ trang khác không dán kèm được. Bạn lưu ảnh về máy rồi bấm Chèn ảnh nhé.",
     "uploadFailed": "Chưa chèn được ảnh {{names}}. {{reason}}"
+  },
+  "frames": {
+    "title": "Khung kỷ niệm",
+    "open": "Đổi khung",
+    "apply": "Dùng khung này",
+    "reset": "Bỏ phần đã chỉnh",
+    "asPreset": "Theo mẫu",
+    "none": "Không có",
+    "tabs": {
+      "presets": "Mẫu",
+      "border": "Viền",
+      "effects": "Hiệu ứng",
+      "decor": "Trang trí",
+      "mine": "Mẫu của tôi"
+    },
+    "groups": {
+      "minimal": "Tối giản",
+      "light": "Ánh sáng",
+      "material": "Chất liệu",
+      "nostalgia": "Hoài niệm",
+      "tech": "Công nghệ",
+      "season": "Mùa lễ"
+    },
+    "presets": {
+      "thin": "Nét mảnh",
+      "gallery": "Phòng tranh",
+      "ink": "Mực đen",
+      "double": "Chỉ đôi",
+      "shadow": "Bóng mềm",
+      "stitch": "Đường khâu",
+      "tilt": "Tấm nghiêng",
+      "sunset": "Hoàng hôn",
+      "neon": "Neon",
+      "lagoon": "Đầm nước",
+      "spectrum": "Bảy màu",
+      "comet": "Sao chổi",
+      "corners": "Sáng góc",
+      "beam": "Tia chạy",
+      "eclipse": "Nhật thực",
+      "ember": "Than hồng",
+      "silver": "Bạc",
+      "brass": "Đồng thau",
+      "walnut": "Gỗ óc chó",
+      "oak": "Gỗ sồi",
+      "lacquer": "Sơn mài",
+      "marble": "Đá cẩm thạch",
+      "polaroid": "Ảnh lấy liền",
+      "film": "Phim 35mm",
+      "airmail": "Thư máy bay",
+      "stamp": "Tem thư",
+      "scrap": "Sổ dán ảnh",
+      "print98": "Ảnh tráng 1998",
+      "circuit": "Bo mạch",
+      "terminal": "Cửa sổ dòng lệnh",
+      "pixel": "Pixel 8-bit",
+      "blueprint": "Bản vẽ kỹ thuật",
+      "keys": "Đèn bàn phím",
+      "tet": "Tết",
+      "midautumn": "Trung thu",
+      "christmas": "Giáng sinh",
+      "valentine": "Valentine",
+      "birthday": "Sinh nhật"
+    },
+    "border": "Kiểu viền",
+    "borders": {
+      "solid": "Một màu",
+      "double": "Chỉ đôi",
+      "dashed": "Nét đứt",
+      "gradient": "Chuyển màu",
+      "texture": "Hoa văn"
+    },
+    "color": "Màu viền",
+    "lineColor": "Màu đường chỉ",
+    "gradientPreset": "Dải màu {{index}}",
+    "colorNumber": "Màu {{index}}",
+    "addColor": "Thêm màu",
+    "removeColor": "Bỏ màu {{index}}",
+    "angle": "Hướng chuyển màu: {{angle}}°",
+    "spin": "Màu chạy vòng quanh viền",
+    "textures": "Hoa văn của bạn",
+    "texturesHint": "Dùng ảnh của bạn làm viền, tối đa {{max}} ảnh. Hoa văn cũng tính vào dung lượng ảnh.",
+    "uploadTexture": "Tải hoa văn lên",
+    "useTexture": "Dùng hoa văn {{index}}",
+    "deleteTexture": "Xoá hoa văn {{index}}",
+    "deleteTextureConfirm": "Xoá hoa văn này? Những khung đang dùng nó sẽ trở về viền của mẫu.",
+    "corner": "Góc",
+    "corners": {
+      "square": "Vuông",
+      "rounded": "Bo nhẹ",
+      "soft": "Bo tròn"
+    },
+    "glow": "Quầng sáng",
+    "glows": {
+      "none": "Không",
+      "soft": "Nhẹ",
+      "strong": "Mạnh"
+    },
+    "effect": "Hiệu ứng động",
+    "effectHint": "Chọn tối đa {{max}}.",
+    "effects": {
+      "snow": "Tuyết",
+      "petals": "Cánh hoa",
+      "leaves": "Lá rơi",
+      "hearts": "Trái tim",
+      "confetti": "Pháo giấy",
+      "fireflies": "Đom đóm",
+      "stars": "Sao",
+      "bubbles": "Bong bóng"
+    },
+    "filter": "Màu ảnh",
+    "filters": {
+      "none": "Nguyên bản",
+      "vintage": "Phim cũ",
+      "sepia": "Nâu đỏ",
+      "mono": "Đen trắng",
+      "warm": "Ấm",
+      "cool": "Lạnh",
+      "fade": "Phai màu"
+    },
+    "mat": "Lớp lót",
+    "mats": {
+      "none": "Không",
+      "white": "Trắng",
+      "cream": "Kem",
+      "black": "Đen",
+      "polaroid": "Ảnh lấy liền"
+    },
+    "sticker": "Sticker",
+    "stickerHint": "Tối đa {{max}}, mỗi góc một cái.",
+    "stickerCorners": {
+      "tl": "Trên, trái",
+      "tr": "Trên, phải",
+      "bl": "Dưới, trái",
+      "br": "Dưới, phải"
+    },
+    "stickers": {
+      "mai": "Hoa mai",
+      "lantern": "Lồng đèn",
+      "holly": "Nhựa ruồi",
+      "balloon": "Bóng bay",
+      "heart": "Trái tim",
+      "plane": "Máy bay",
+      "camera": "Máy ảnh",
+      "clover": "Cỏ bốn lá",
+      "tape": "Băng dính",
+      "postmark": "Dấu bưu điện"
+    },
+    "caption": "Chữ trên khung",
+    "captions": {
+      "none": "Không",
+      "title": "Tên kỷ niệm",
+      "date": "Ngày kỷ niệm"
+    },
+    "captionFont": "Kiểu chữ",
+    "captionFonts": {
+      "hand": "Viết tay",
+      "serif": "Có chân",
+      "sans": "Không chân",
+      "mono": "Đơn cách"
+    },
+    "defaultTitle": "Khung mặc định",
+    "defaultHint": "Kỷ niệm mới sẽ mở sẵn với khung này. Kỷ niệm cũ không đổi.",
+    "setDefault": "Đặt khung đang chỉnh làm mặc định",
+    "clearDefault": "Bỏ khung mặc định",
+    "saveTitle": "Lưu khung đang chỉnh",
+    "templateName": "Tên mẫu",
+    "saveTemplate": "Lưu thành mẫu",
+    "replaceTemplate": "Cập nhật",
+    "replaceHint": "Thay bằng khung đang chỉnh",
+    "deleteTemplateConfirm": "Xoá mẫu “{{name}}”? Kỷ niệm đang dùng khung này không đổi.",
+    "noTemplates": "Bạn chưa lưu mẫu nào.",
+    "bulkApply": "Đổi khung {{count}} kỷ niệm"
   }
 }

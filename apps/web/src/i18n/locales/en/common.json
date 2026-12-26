@@ -36,7 +36,8 @@
     "saved": "Saved",
     "genericError": "Something went wrong. Please try again.",
     "retry": "Try again",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "close": "Close"
   },
   "categories": {
     "TECH": "Tech gear",
@@ -190,7 +191,10 @@
     "STORAGE_UNAVAILABLE": "Memory could not send the photo to photo storage, so it was not saved. The problem is on our side, not with your photo. Try again in a few minutes.",
     "SERVER_ERROR": "Memory's server is having trouble. Try again in a few minutes.",
     "UNAUTHORIZED": "Your session has ended. Please sign in again.",
-    "BAD_INPUT": "Something you entered is not valid, so nothing was saved. Please check the fields and try again."
+    "BAD_INPUT": "Something you entered is not valid, so nothing was saved. Please check the fields and try again.",
+    "BAD_TEXTURE": "This pattern is no longer available. Please choose another pattern or border.",
+    "TEMPLATE_LIMIT": "You have reached the maximum number of saved frames. Delete one to save another.",
+    "TEXTURE_LIMIT": "You have reached the maximum number of patterns. Delete one to upload another."
   },
   "wall": {
     "title": "Your wall",
@@ -213,7 +217,16 @@
       "oldest": "Oldest memory date",
       "created": "Recently added"
     },
-    "favorites": "Favorites"
+    "favorites": "Favorites",
+    "select": "Select",
+    "selectDone": "Done",
+    "selected": "{{count}} selected",
+    "selectAll": "Select all shown",
+    "clearSelection": "Clear selection",
+    "selectItem": "Select {{title}}",
+    "selectLimit": "You can change up to {{max}} memories at a time.",
+    "frameChanged": "Changed the frame of {{count}} memories.",
+    "bulkGone": "Some selected memories are no longer on your wall, so nothing was changed. Please select again."
   },
   "memories": {
     "untitled": "Untitled",
@@ -329,5 +342,177 @@
     "alt": "Image description",
     "externalImages": "Images from other sites cannot be pasted in. Save the image to your device, then use Add image.",
     "uploadFailed": "Could not add {{names}}. {{reason}}"
+  },
+  "frames": {
+    "title": "Memory frame",
+    "open": "Change frame",
+    "apply": "Use this frame",
+    "reset": "Undo customizations",
+    "asPreset": "From preset",
+    "none": "None",
+    "tabs": {
+      "presets": "Presets",
+      "border": "Border",
+      "effects": "Effects",
+      "decor": "Decoration",
+      "mine": "My frames"
+    },
+    "groups": {
+      "minimal": "Minimal",
+      "light": "Light",
+      "material": "Material",
+      "nostalgia": "Nostalgia",
+      "tech": "Tech",
+      "season": "Seasonal"
+    },
+    "presets": {
+      "thin": "Thin line",
+      "gallery": "Gallery",
+      "ink": "Ink",
+      "double": "Double line",
+      "shadow": "Soft shadow",
+      "stitch": "Stitched",
+      "tilt": "Tilted card",
+      "sunset": "Sunset",
+      "neon": "Neon",
+      "lagoon": "Lagoon",
+      "spectrum": "Spectrum",
+      "comet": "Comet",
+      "corners": "Lit corners",
+      "beam": "Beam",
+      "eclipse": "Eclipse",
+      "ember": "Ember",
+      "silver": "Silver",
+      "brass": "Brass",
+      "walnut": "Walnut",
+      "oak": "Oak",
+      "lacquer": "Lacquer",
+      "marble": "Marble",
+      "polaroid": "Instant photo",
+      "film": "35mm film",
+      "airmail": "Airmail",
+      "stamp": "Postage stamp",
+      "scrap": "Scrapbook",
+      "print98": "1998 print",
+      "circuit": "Circuit board",
+      "terminal": "Terminal",
+      "pixel": "8-bit pixel",
+      "blueprint": "Blueprint",
+      "keys": "Keyboard lights",
+      "tet": "Tet",
+      "midautumn": "Mid-Autumn",
+      "christmas": "Christmas",
+      "valentine": "Valentine",
+      "birthday": "Birthday"
+    },
+    "border": "Border style",
+    "borders": {
+      "solid": "Solid",
+      "double": "Double",
+      "dashed": "Dashed",
+      "gradient": "Gradient",
+      "texture": "Pattern"
+    },
+    "color": "Border color",
+    "lineColor": "Line color",
+    "gradientPreset": "Color set {{index}}",
+    "colorNumber": "Color {{index}}",
+    "addColor": "Add color",
+    "removeColor": "Remove color {{index}}",
+    "angle": "Gradient angle: {{angle}}°",
+    "spin": "Colors move around the border",
+    "textures": "Your patterns",
+    "texturesHint": "Use your own image as the border, up to {{max}} images. Patterns count toward your photo storage.",
+    "uploadTexture": "Upload a pattern",
+    "useTexture": "Use pattern {{index}}",
+    "deleteTexture": "Delete pattern {{index}}",
+    "deleteTextureConfirm": "Delete this pattern? Frames using it will go back to their preset border.",
+    "corner": "Corners",
+    "corners": {
+      "square": "Square",
+      "rounded": "Rounded",
+      "soft": "Soft"
+    },
+    "glow": "Glow",
+    "glows": {
+      "none": "None",
+      "soft": "Soft",
+      "strong": "Strong"
+    },
+    "effect": "Motion effects",
+    "effectHint": "Choose up to {{max}}.",
+    "effects": {
+      "snow": "Snow",
+      "petals": "Petals",
+      "leaves": "Falling leaves",
+      "hearts": "Hearts",
+      "confetti": "Confetti",
+      "fireflies": "Fireflies",
+      "stars": "Stars",
+      "bubbles": "Bubbles"
+    },
+    "filter": "Photo color",
+    "filters": {
+      "none": "Original",
+      "vintage": "Vintage",
+      "sepia": "Sepia",
+      "mono": "Black & white",
+      "warm": "Warm",
+      "cool": "Cool",
+      "fade": "Faded"
+    },
+    "mat": "Mat",
+    "mats": {
+      "none": "None",
+      "white": "White",
+      "cream": "Cream",
+      "black": "Black",
+      "polaroid": "Instant photo"
+    },
+    "sticker": "Stickers",
+    "stickerHint": "Up to {{max}}, one per corner.",
+    "stickerCorners": {
+      "tl": "Top left",
+      "tr": "Top right",
+      "bl": "Bottom left",
+      "br": "Bottom right"
+    },
+    "stickers": {
+      "mai": "Apricot blossom",
+      "lantern": "Lantern",
+      "holly": "Holly",
+      "balloon": "Balloon",
+      "heart": "Heart",
+      "plane": "Airplane",
+      "camera": "Camera",
+      "clover": "Four-leaf clover",
+      "tape": "Tape",
+      "postmark": "Postmark"
+    },
+    "caption": "Caption",
+    "captions": {
+      "none": "None",
+      "title": "Title",
+      "date": "Date"
+    },
+    "captionFont": "Caption font",
+    "captionFonts": {
+      "hand": "Handwriting",
+      "serif": "Serif",
+      "sans": "Sans serif",
+      "mono": "Monospace"
+    },
+    "defaultTitle": "Default frame",
+    "defaultHint": "New memories start with this frame. Existing memories stay the same.",
+    "setDefault": "Make this frame the default",
+    "clearDefault": "Clear default frame",
+    "saveTitle": "Save this frame",
+    "templateName": "Frame name",
+    "saveTemplate": "Save frame",
+    "replaceTemplate": "Update",
+    "replaceHint": "Replace with the frame you are editing",
+    "deleteTemplateConfirm": "Delete “{{name}}”? Memories using this frame stay the same.",
+    "noTemplates": "You have not saved any frames yet.",
+    "bulkApply": "Change frame for {{count}}"
   }
 }

@@ -202,6 +202,31 @@ describe("trang chi tiết", () => {
         expect(await screen.findByRole("heading", { name: "Không tìm thấy trang" }, SLOW)).toBeInTheDocument();
     });
 
+    it("đổi khung: chỉ gửi khung; lỗi thì giữ hộp thoại kèm lý do", async () => {
+        const user = userEvent.setup();
+        let gone = true;
+        const calls = mockApi({
+            ...emptyWall,
+            "GET /api/memories/m1": { status: 200, body: makeDetail() },
+            "PATCH /api/memories/m1": ({ body }) =>
+                gone
+                    ? { status: 400, body: { code: "BAD_TEXTURE" } }
+                    : { status: 200, body: makeDetail({ frame: (body as Pick<MemoryDetail, "frame">).frame }) },
+        });
+        renderApp("/m/m1");
+        await user.click(await screen.findByRole("button", { name: "Đổi khung" }, SLOW));
+        const dialog = screen.getByRole("dialog", { name: "Khung kỷ niệm" });
+        await user.click(within(dialog).getByRole("radio", { name: "Gỗ óc chó" }));
+        await user.click(within(dialog).getByRole("button", { name: "Dùng khung này" }));
+        expect(await within(dialog).findByRole("alert")).toHaveTextContent("Hoa văn này không còn nữa");
+
+        gone = false;
+        await user.click(within(dialog).getByRole("button", { name: "Dùng khung này" }));
+        await waitFor(() => expect(dialog).not.toBeInTheDocument());
+        expect(calls.filter(call => call.method === "PATCH").at(-1)?.body).toEqual({ frame: { v: 1, preset: "walnut" } });
+        expect(document.querySelector(".mf")).toHaveAttribute("data-border", "walnut");
+    }, 20_000);
+
     it("xoá: về Tường, bấm Hoàn tác thì khôi phục", async () => {
         const user = userEvent.setup();
         const calls = mockApi({
@@ -284,6 +309,18 @@ describe("thêm và sửa kỷ niệm", () => {
         // Lưu xong thì không còn nháp
         await act(() => new Promise(resolve => setTimeout(resolve, 500)));
         expect(Object.keys(localStorage).filter(key => key.startsWith(DRAFT_PREFIX))).toEqual([]);
+    }, 20_000);
+
+    it("kỷ niệm mới mở sẵn khung mặc định; đổi khung thì nằm trong nháp", async () => {
+        const user = userEvent.setup();
+        mockApi({ ...emptyWall, "GET /api/me": { status: 200, body: makeMe({ defaultFrame: { v: 1, preset: "film" } }) } });
+        renderApp("/memories/new");
+        await user.click(await screen.findByRole("button", { name: "Đổi khung" }, SLOW));
+        expect(screen.getByRole("radio", { name: "Phim 35mm" })).toBeChecked();
+        await user.click(screen.getByRole("radio", { name: "Neon" }));
+        await user.click(screen.getByRole("button", { name: "Dùng khung này" }));
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+        await waitFor(() => expect(localStorage.getItem(draftKey)).toContain('"preset":"neon"'), { timeout: 2000 });
     }, 20_000);
 
     it("bài vừa được sửa ở máy khác: hỏi trước khi ghi đè; chọn bản mới nhất thì form nạp lại", async () => {

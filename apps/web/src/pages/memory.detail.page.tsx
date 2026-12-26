@@ -1,10 +1,12 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router";
 import { RichContent } from "../components/editor/rich.content";
 import { buttonStyles } from "../components/ui/button.styles";
+import { FrameEditor } from "../features/frames/frame.editor";
 import { MemoryFrame } from "../features/frames/memory.frame";
 import { FavoriteButton } from "../features/memories/favorite.button";
-import { useMemory, useTrashMemory } from "../features/memories/memories.api";
+import { useMemory, useSetFrame, useTrashMemory } from "../features/memories/memories.api";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { formatDate } from "../lib/date";
 import { errorText } from "../lib/error.text";
@@ -17,6 +19,8 @@ export function MemoryDetailPage() {
     const { id = "" } = useParams();
     const { data: memory, isPending, isLoadingError, error } = useMemory(id);
     const trash = useTrashMemory();
+    const setFrame = useSetFrame(id);
+    const [framing, setFraming] = useState(false);
     useDocumentTitle(memory ? (memory.title ?? t("memories.untitled")) : "");
 
     if (isPending || isLoadingError) {
@@ -73,6 +77,9 @@ export function MemoryDetailPage() {
                     <Link to={`/memories/${memory.id}/edit`} className={buttonStyles.secondary}>
                         {t("memories.edit")}
                     </Link>
+                    <button type="button" className={buttonStyles.secondary} onClick={() => setFraming(true)}>
+                        {t("frames.open")}
+                    </button>
                     {/* Không hỏi lại: còn 30 ngày trong thùng rác và có nút Hoàn tác ngay trên Tường */}
                     <button
                         type="button"
@@ -91,6 +98,21 @@ export function MemoryDetailPage() {
                     </p>
                 ) : null}
             </header>
+            {framing ? (
+                <FrameEditor
+                    value={memory.frame}
+                    photo={memory.thumbnail}
+                    title={memory.title}
+                    date={memory.memoryDate}
+                    busy={setFrame.isPending}
+                    error={setFrame.error}
+                    onApply={frame => setFrame.mutate(frame, { onSuccess: () => setFraming(false) })}
+                    onClose={() => {
+                        setFraming(false);
+                        setFrame.reset();
+                    }}
+                />
+            ) : null}
 
             {memory.contentHtml ? (
                 <div className="mt-10 border-t border-line pt-8">

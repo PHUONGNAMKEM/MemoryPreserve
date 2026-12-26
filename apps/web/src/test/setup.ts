@@ -3,7 +3,7 @@ import { cleanup } from "@testing-library/react";
 import { afterEach, beforeEach, vi } from "vitest";
 import { mockApi } from "./api.mock";
 
-// jsdom chưa có matchMedia, scrollTo và canvas 2D: thay bằng bản giả tối thiểu
+// jsdom chưa có matchMedia, scrollTo, canvas 2D và hộp thoại <dialog>: thay bằng bản giả tối thiểu
 Object.defineProperty(window, "matchMedia", {
     configurable: true,
     writable: true,
@@ -23,6 +23,13 @@ window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
 
 // Trả null như trình duyệt không hỗ trợ canvas 2D: trời sao tự bỏ qua, test không bị ồn
 HTMLCanvasElement.prototype.getContext = vi.fn(() => null) as unknown as typeof HTMLCanvasElement.prototype.getContext;
+
+HTMLDialogElement.prototype.showModal = function showModal() {
+    this.open = true;
+};
+HTMLDialogElement.prototype.close = function close() {
+    this.open = false;
+};
 
 // Mặc định mọi test chạy với API giả "chưa đăng nhập"; test cần khác thì gọi mockApi(...) lại
 beforeEach(() => {

@@ -15,6 +15,7 @@ import { RichEditor } from "../components/editor/rich.editor";
 import { buttonStyles } from "../components/ui/button.styles";
 import { inputStyles } from "../components/ui/input.styles";
 import { useMe } from "../features/auth/auth.api";
+import { FrameEditor } from "../features/frames/frame.editor";
 import { useMemory, useSaveMemory } from "../features/memories/memories.api";
 import { TagInput } from "../features/memories/tag.input";
 import { ThumbnailPicker } from "../features/memories/thumbnail.picker";
@@ -87,6 +88,7 @@ function MemoryForm({ memory, onReload }: MemoryFormProps) {
         baseUpdatedAt: memory?.updatedAt ?? null,
     }));
     const { value, change, restored, flush, clear, discard } = useDraft<FormValues>(`${me?.id ?? ""}.${memory?.id ?? "new"}`, initial);
+    const [framing, setFraming] = useState(false);
     const [cropping, setCropping] = useState(false);
     const [uploading, setUploading] = useState(false);
     const [problem, setProblem] = useState<Problem | null>(null);
@@ -169,6 +171,9 @@ function MemoryForm({ memory, onReload }: MemoryFormProps) {
                         onBusyChange={setCropping}
                         formError={problem === "photo" && !cropping ? t("memories.form.photoRequired") : undefined}
                     />
+                    <button type="button" className={`${buttonStyles.secondary} mt-2 w-full`} onClick={() => setFraming(true)}>
+                        {t("frames.open")}
+                    </button>
                 </div>
 
                 <div className="space-y-5">
@@ -287,6 +292,19 @@ function MemoryForm({ memory, onReload }: MemoryFormProps) {
                 </button>
                 <p className="text-sm text-fg-muted">{t("memories.form.privateNote")}</p>
             </div>
+            {framing ? (
+                <FrameEditor
+                    value={value.frame}
+                    photo={value.thumbnail}
+                    title={value.title}
+                    date={value.memoryDate}
+                    onApply={frame => {
+                        change({ frame });
+                        setFraming(false);
+                    }}
+                    onClose={() => setFraming(false)}
+                />
+            ) : null}
         </form>
     );
 }

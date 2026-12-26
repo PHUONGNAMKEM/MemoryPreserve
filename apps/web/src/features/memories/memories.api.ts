@@ -1,5 +1,7 @@
 import type {
+    BulkFrameInput,
     CreateMemoryInput,
+    FrameConfig,
     MemoryCard,
     MemoryCategory,
     MemoryDetail,
@@ -102,6 +104,29 @@ export function useSaveMemory(id?: string) {
             queryClient.setQueryData(detailKey(memory.id), memory);
             refresh();
         },
+    });
+}
+
+/** Đổi khung của một kỷ niệm ngay từ trang chi tiết */
+export function useSetFrame(id: string) {
+    const queryClient = useQueryClient();
+    const refresh = useRefresh();
+    return useMutation({
+        mutationFn: (frame: FrameConfig) =>
+            apiFetch<MemoryDetail>(`/api/memories/${id}`, { method: "PATCH", body: { frame } satisfies UpdateMemoryInput }),
+        onSuccess: memory => {
+            queryClient.setQueryData(detailKey(memory.id), memory);
+            refresh();
+        },
+    });
+}
+
+/** Đổi khung nhiều kỷ niệm: tất cả hoặc không gì cả */
+export function useBulkFrame() {
+    const refresh = useRefresh();
+    return useMutation({
+        mutationFn: (input: BulkFrameInput) => apiFetch<void>("/api/memories/frame", { method: "PATCH", body: input }),
+        onSuccess: refresh,
     });
 }
 

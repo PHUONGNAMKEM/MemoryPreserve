@@ -14,6 +14,9 @@ const KNOWN = [
     "STORAGE_UNAVAILABLE",
     "UNAUTHORIZED",
     "BAD_INPUT",
+    "BAD_TEXTURE",
+    "TEMPLATE_LIMIT",
+    "TEXTURE_LIMIT",
 ] as const;
 type KnownCode = (typeof KNOWN)[number];
 
