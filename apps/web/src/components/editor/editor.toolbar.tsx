@@ -24,7 +24,7 @@ import {
     Undo2,
     type LucideIcon,
 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ACCEPTED_IMAGES } from "../../lib/image";
 import { buttonStyles } from "../ui/button.styles";
@@ -59,8 +59,35 @@ type ToolbarProps = {
 export function EditorToolbar({ editor, uploading, onPickImages }: ToolbarProps) {
     const { t, i18n } = useTranslation();
     const fileInput = useRef<HTMLInputElement>(null);
-    const [link, setLink] = useState<string | null>(null);
+    const toolbarRef = useRef<HTMLDivElement>(null);
+    const [linkOpen, setLinkOpen] = useState(false);
+    /** Địa chỉ đang gõ. Lỡ đóng ô liên kết thì mở lại vẫn còn. */
+    const [link, setLink] = useState("");
     const [panel, setPanel] = useState<ColorPanel | null>(null);
+    const anyOpen = linkOpen || panel !== null;
+
+    // Bảng màu và ô liên kết: bấm ra ngoài hoặc nhấn Esc thì đóng. Bấm vào bài viết KHÔNG đóng, vì hay tô màu nhiều chỗ liền nhau.
+    // Nghe "click" chứ không phải "pointerdown": đóng làm trang dồn lên, đóng sớm thì cú bấm vào nút Lưu sẽ trượt.
+    useEffect(() => {
+        if (!anyOpen) return;
+        const close = () => {
+            setPanel(null);
+            setLinkOpen(false);
+        };
+        const onClick = (event: MouseEvent) => {
+            const inside = toolbarRef.current?.closest(".editor") ?? toolbarRef.current;
+            if (inside && !event.composedPath().includes(inside)) close();
+        };
+        const onKey = (event: KeyboardEvent) => {
+            if (event.key === "Escape") close();
+        };
+        document.addEventListener("click", onClick);
+        document.addEventListener("keydown", onKey);
+        return () => {
+            document.removeEventListener("click", onClick);
+            document.removeEventListener("keydown", onKey);
+        };
+    }, [anyOpen]);
 
     // Đọc lại sau mỗi lần nội dung hoặc con trỏ thay đổi
     const state = useEditorState({
@@ -141,7 +168,7 @@ export function EditorToolbar({ editor, uploading, onPickImages }: ToolbarProps)
     }
 
     function saveLink() {
-        const typed = (link ?? "").trim();
+        const typed = link.trim();
         const href = typed && !/^(https?:|mailto:)/i.test(typed) ? `https://${typed}` : typed;
         if (!href) {
             chain().extendMarkRange("link").unsetLink().run();
@@ -152,11 +179,12 @@ export function EditorToolbar({ editor, uploading, onPickImages }: ToolbarProps)
         } else {
             chain().extendMarkRange("link").setLink({ href }).run();
         }
-        setLink(null);
+        setLink("");
+        setLinkOpen(false);
     }
 
     return (
-        <div className="editor-toolbar" role="toolbar" aria-label={t("editor.toolbar")}>
+        <div ref={toolbarRef} className="editor-toolbar" role="toolbar" aria-label={t("editor.toolbar")}>
             <div className="editor-row">
                 {button(t("editor.undo"), Undo2, () => chain().undo().run(), { disabled: !state.canUndo })}
                 {button(t("editor.redo"), Redo2, () => chain().redo().run(), { disabled: !state.canRedo })}
@@ -250,7 +278,12 @@ export function EditorToolbar({ editor, uploading, onPickImages }: ToolbarProps)
                 {button(
                     t("editor.link"),
                     Link,
-                    () => setLink(link === null ? ((editor.getAttributes("link").href as string | undefined) ?? "") : null),
+                    () => {
+                        // Đang đứng trong một liên kết có sẵn thì sửa liên kết đó, không thì gõ tiếp địa chỉ lần trước
+                        const href = editor.getAttributes("link").href as string | undefined;
+                        if (!linkOpen && href) setLink(href);
+                        setLinkOpen(!linkOpen);
+                    },
                     { active: state.link },
                 )}
                 {button(t("editor.image"), Image, () => fileInput.current?.click(), { disabled: uploading })}
@@ -333,7 +366,7 @@ export function EditorToolbar({ editor, uploading, onPickImages }: ToolbarProps)
             ) : null}
 
             {/* Không dùng <form>: trình soạn thảo đã nằm trong form của trang */}
-            {link !== null ? (
+            {linkOpen ? (
                 <div className="editor-extra">
                     <input
                         className={`${inputStyles} flex-1`}
@@ -343,7 +376,6 @@ export function EditorToolbar({ editor, uploading, onPickImages }: ToolbarProps)
                         aria-label={t("editor.linkAddress")}
                         onChange={event => setLink(event.target.value)}
                         onKeyDown={event => {
-                            if (event.key === "Escape") setLink(null);
                             if (event.key !== "Enter") return;
                             event.preventDefault();
                             saveLink();

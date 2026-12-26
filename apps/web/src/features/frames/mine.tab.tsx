@@ -2,6 +2,7 @@ import { LIMITS, type FrameConfig, type FrameTemplate } from "@memory/shared";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { buttonStyles } from "../../components/ui/button.styles";
+import { ConfirmDialog } from "../../components/ui/dialog";
 import { inputStyles } from "../../components/ui/input.styles";
 import { errorText } from "../../lib/error.text";
 import { useMe, useUpdateMe } from "../auth/auth.api";
@@ -10,11 +11,19 @@ import { FrameShell } from "./memory.frame";
 
 const linkButton = "text-sm underline underline-offset-4 disabled:opacity-50";
 
+type MineTabProps = {
+    frame: FrameConfig;
+    onPick: (frame: FrameConfig) => void;
+    photo: ReactNode;
+    /** Tên mẫu đang gõ. Hộp thoại giữ, nên đổi tab hay lỡ tay đóng không mất. */
+    name: string;
+    onNameChange: (name: string) => void;
+};
+
 /** Tab Mẫu của tôi: lưu khung đang chỉnh để dùng lại, và chọn khung cho mọi kỷ niệm mới */
-export function MineTab({ frame, onPick, photo }: { frame: FrameConfig; onPick: (frame: FrameConfig) => void; photo: ReactNode }) {
+export function MineTab({ frame, onPick, photo, name, onNameChange }: MineTabProps) {
     const { t } = useTranslation();
     const nameId = useId();
-    const [name, setName] = useState("");
     /** Khung lúc bấm đặt hoặc bỏ mặc định: chỉnh tiếp thì chữ "Đã lưu" không còn đúng */
     const [savedFor, setSavedFor] = useState<FrameConfig | null>(null);
     const templates = useFrameTemplates();
@@ -40,7 +49,7 @@ export function MineTab({ frame, onPick, photo }: { frame: FrameConfig; onPick: 
         event.preventDefault();
         event.stopPropagation(); // hộp thoại nằm trong form của kỷ niệm: không gửi luôn form ngoài
         clearResults();
-        create.mutate({ name: name.trim(), config: frame }, { onSuccess: () => setName("") });
+        create.mutate({ name: name.trim(), config: frame }, { onSuccess: () => onNameChange("") });
     }
 
     return (
@@ -74,7 +83,7 @@ export function MineTab({ frame, onPick, photo }: { frame: FrameConfig; onPick: 
                         value={name}
                         maxLength={LIMITS.frameTemplateNameMax}
                         placeholder={t("frames.templateName")}
-                        onChange={event => setName(event.target.value)}
+                        onChange={event => onNameChange(event.target.value)}
                         className={`${inputStyles} min-w-40 flex-1`}
                     />
                     <button type="submit" className={buttonStyles.secondary} disabled={!name.trim() || full || busy}>
@@ -128,6 +137,7 @@ type TemplateItemProps = {
 
 function TemplateItem({ template, photo, busy, onPick, onReplace, onDelete }: TemplateItemProps) {
     const { t } = useTranslation();
+    const [confirming, setConfirming] = useState(false);
     return (
         <>
             <button type="button" onClick={onPick} className="block w-full rounded-lg text-left">
@@ -139,18 +149,22 @@ function TemplateItem({ template, photo, busy, onPick, onReplace, onDelete }: Te
                     {t("frames.replaceTemplate")}
                     <span className="sr-only"> {template.name}</span>
                 </button>
-                <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => {
-                        if (window.confirm(t("frames.deleteTemplateConfirm", { name: template.name }))) onDelete();
-                    }}
-                    className={linkButton}
-                >
+                <button type="button" disabled={busy} onClick={() => setConfirming(true)} className={linkButton}>
                     {t("memories.delete")}
                     <span className="sr-only"> {template.name}</span>
                 </button>
             </div>
+            {confirming ? (
+                <ConfirmDialog
+                    message={t("frames.deleteTemplateConfirm", { name: template.name })}
+                    confirmLabel={t("frames.deleteTemplate")}
+                    onCancel={() => setConfirming(false)}
+                    onConfirm={() => {
+                        setConfirming(false);
+                        onDelete();
+                    }}
+                />
+            ) : null}
         </>
     );
 }

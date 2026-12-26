@@ -18,10 +18,19 @@ function openEditor(props: Partial<FrameEditorProps> = {}) {
     const onApply = vi.fn<(frame: FrameConfig) => void>();
     const onClose = vi.fn();
     const onOuterSubmit = vi.fn();
-    render(
+    const { unmount } = render(
         <AppProviders>
             <form onSubmit={onOuterSubmit}>
-                <FrameEditor value={null} photo={null} title="Đà Lạt" date="2024-07-15" onApply={onApply} onClose={onClose} {...props} />
+                <FrameEditor
+                    draftKey="frame.test"
+                    value={null}
+                    photoUrl={null}
+                    title="Đà Lạt"
+                    date="2024-07-15"
+                    onApply={onApply}
+                    onClose={onClose}
+                    {...props}
+                />
             </form>
         </AppProviders>,
     );
@@ -29,10 +38,11 @@ function openEditor(props: Partial<FrameEditorProps> = {}) {
         await user.click(screen.getByRole("button", { name: "Dùng khung này" }));
         return onApply.mock.lastCall![0];
     };
-    return { onApply, onClose, onOuterSubmit, apply };
+    return { onApply, onClose, onOuterSubmit, apply, unmount };
 }
 
 const preview = () => screen.getByTestId("frame-preview").querySelector(".mf")!;
+const dialog = () => screen.getByRole("dialog", { name: "Khung kỷ niệm" });
 const openTab = (user: ReturnType<typeof userEvent.setup>, name: string) => user.click(screen.getByRole("tab", { name }));
 
 /** Giữ các request `method` lại tới khi gọi hàm trả về */
@@ -180,7 +190,6 @@ describe("Trình chỉnh khung", () => {
 
     it("xoá hoa văn đang dùng: viền trở về theo mẫu", async () => {
         const user = userEvent.setup();
-        vi.stubGlobal("confirm", () => true);
         mockApi({
             ...signedIn,
             "GET /api/frame-textures": { status: 200, body: { items: [TEXTURE] } },
@@ -191,13 +200,13 @@ describe("Trình chỉnh khung", () => {
         await user.click(await screen.findByRole("button", { name: "Dùng hoa văn 1" }));
         expect((await apply(user)).border).toEqual({ kind: "texture", mediaId: TEXTURE.id });
         await user.click(screen.getByRole("button", { name: "Xoá hoa văn 1" }));
+        await user.click(screen.getByRole("button", { name: "Xoá hoa văn" }));
         await waitFor(() => expect(preview()).toHaveAttribute("data-border", "thin"));
         expect(await apply(user)).toEqual({ v: 1, preset: "thin" });
     });
 
     it("đổi tab trong lúc đang xoá hoa văn: viền vẫn về theo mẫu và báo ra ngoài", async () => {
         const user = userEvent.setup();
-        vi.stubGlobal("confirm", () => true);
         mockApi({
             ...signedIn,
             "GET /api/frame-textures": { status: 200, body: { items: [TEXTURE] } },
@@ -211,6 +220,7 @@ describe("Trình chỉnh khung", () => {
         });
         await openTab(user, "Viền");
         await user.click(await screen.findByRole("button", { name: "Xoá hoa văn 1" }));
+        await user.click(screen.getByRole("button", { name: "Xoá hoa văn" }));
         await openTab(user, "Hiệu ứng");
         release();
         await waitFor(() => expect(onTextureDeleted).toHaveBeenCalledExactlyOnceWith(TEXTURE.id));
@@ -219,7 +229,6 @@ describe("Trình chỉnh khung", () => {
 
     it("đổi tab trong lúc xoá mà bị lỗi: quay lại vẫn thấy lý do", async () => {
         const user = userEvent.setup();
-        vi.stubGlobal("confirm", () => true);
         mockApi({
             ...signedIn,
             "GET /api/frame-textures": { status: 200, body: { items: [TEXTURE] } },
@@ -229,6 +238,7 @@ describe("Trình chỉnh khung", () => {
         openEditor();
         await openTab(user, "Viền");
         await user.click(await screen.findByRole("button", { name: "Xoá hoa văn 1" }));
+        await user.click(screen.getByRole("button", { name: "Xoá hoa văn" }));
         await openTab(user, "Mẫu");
         release();
         await openTab(user, "Viền");
@@ -261,6 +271,98 @@ describe("Trình chỉnh khung", () => {
         expect(onClose).not.toHaveBeenCalled();
         fireEvent(screen.getByRole("dialog"), new Event("cancel", { cancelable: true }));
         expect(onClose).toHaveBeenCalledOnce();
+    });
+
+    it("bấm ra ngoài thì đóng; mở lại còn nguyên khung, tab và tên mẫu đang gõ; quay về khung đang dùng được", async () => {
+        const user = userEvent.setup();
+        const first = openEditor();
+        await user.click(screen.getByRole("radio", { name: "Hoàng hôn" }));
+        await openTab(user, "Mẫu của tôi");
+        await user.type(screen.getByLabelText("Tên mẫu"), "Đêm");
+        await user.click(dialog());
+        expect(first.onClose).toHaveBeenCalledOnce();
+        expect(first.onApply).not.toHaveBeenCalled();
+        first.unmount();
+
+        const { apply } = openEditor();
+        expect(preview()).toHaveAttribute("data-border", "sunset");
+        expect(screen.getByLabelText("Tên mẫu")).toHaveValue("Đêm");
+        expect(screen.getByText(/Đang mở lại khung bạn chỉnh dở/)).toBeInTheDocument();
+        await user.click(screen.getByRole("button", { name: "Về khung đang dùng" }));
+        expect(preview()).toHaveAttribute("data-border", "thin");
+        expect(screen.queryByText(/Đang mở lại/)).not.toBeInTheDocument();
+        expect(await apply(user)).toEqual({ v: 1, preset: "thin" });
+    });
+
+    it.each(["Huỷ", "Dùng khung này"])("bấm %s thì không còn gì dở dang ở lần mở sau", async button => {
+        const user = userEvent.setup();
+        const first = openEditor();
+        await user.click(screen.getByRole("radio", { name: "Neon" }));
+        await user.click(screen.getByRole("button", { name: button }));
+        first.unmount();
+        openEditor();
+        expect(preview()).toHaveAttribute("data-border", "thin");
+        expect(screen.queryByText(/Đang mở lại/)).not.toBeInTheDocument();
+    });
+
+    it("chạm nhầm thì không đóng: kéo từ trong ra ngoài, nháy đúp vào nút mở, đang lưu", async () => {
+        const user = userEvent.setup();
+        const { onClose, unmount } = openEditor();
+        await user.pointer([
+            { keys: "[MouseLeft>]", target: screen.getByRole("radio", { name: "Neon" }) },
+            { keys: "[/MouseLeft]", target: dialog() },
+        ]);
+        fireEvent.click(dialog(), { detail: 1 }); // trình duyệt gửi click tới phần tử bao cả hai điểm
+        fireEvent.pointerDown(dialog());
+        fireEvent.click(dialog(), { detail: 2 });
+        expect(onClose).not.toHaveBeenCalled();
+        unmount();
+
+        const saving = openEditor({ busy: true });
+        await user.click(dialog());
+        expect(saving.onClose).not.toHaveBeenCalled();
+    });
+
+    it("đang tải hoa văn: bấm ra ngoài không đóng để viền còn nhận hoa văn, nút đóng vẫn dùng được", async () => {
+        const user = userEvent.setup();
+        mockApi({
+            ...signedIn,
+            "GET /api/frame-textures": { status: 200, body: { items: [TEXTURE] } },
+            [`DELETE /api/frame-textures/${TEXTURE.id}`]: { status: 204 },
+        });
+        const release = holdRequests("DELETE");
+        const { onClose } = openEditor();
+        await openTab(user, "Viền");
+        await user.click(await screen.findByRole("button", { name: "Xoá hoa văn 1" }));
+        await user.click(screen.getByRole("button", { name: "Xoá hoa văn" }));
+        await user.click(dialog());
+        expect(onClose).not.toHaveBeenCalled();
+        await user.click(screen.getByRole("button", { name: "Đóng" }));
+        expect(onClose).toHaveBeenCalledOnce();
+        release();
+    });
+
+    it("hỏi lại khi xoá: bấm ra ngoài là không xoá, trình chỉnh khung vẫn mở", async () => {
+        const user = userEvent.setup();
+        const calls = mockApi({ ...signedIn, "GET /api/frame-textures": { status: 200, body: { items: [TEXTURE] } } });
+        const { onClose } = openEditor();
+        await openTab(user, "Viền");
+        await user.click(await screen.findByRole("button", { name: "Xoá hoa văn 1" }));
+        await user.click(screen.getByRole("alertdialog", { name: /^Xoá hoa văn này/ }));
+        expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+        expect(onClose).not.toHaveBeenCalled();
+        expect(calls.some(call => call.method === "DELETE")).toBe(false);
+    });
+
+    it("mọi mẫu vẽ trên ảnh của người dùng; chưa có ảnh thì nói rõ là ảnh minh hoạ", () => {
+        const { unmount } = openEditor({ photoUrl: "blob:cua-minh" });
+        const images = [...document.querySelectorAll<HTMLImageElement>("dialog .mf-photo img")];
+        expect(images.length).toBeGreaterThan(30);
+        expect(images.every(image => image.src === "blob:cua-minh")).toBe(true);
+        expect(screen.queryByText(/ảnh minh hoạ/)).not.toBeInTheDocument();
+        unmount();
+        openEditor();
+        expect(screen.getByText(/ảnh minh hoạ/)).toBeInTheDocument();
     });
 
     it("đang lưu: khoá nút; lưu lỗi: hiện lý do trong hộp thoại", () => {

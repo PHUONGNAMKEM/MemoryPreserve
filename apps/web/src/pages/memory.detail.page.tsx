@@ -1,3 +1,4 @@
+import { mediaUrl } from "@memory/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router";
@@ -101,7 +102,8 @@ export function MemoryDetailPage() {
             {framing ? (
                 <FrameEditor
                     value={memory.frame}
-                    photo={memory.thumbnail}
+                    draftKey={`frame.${memory.id}`}
+                    photoUrl={mediaUrl(memory.thumbnail.id, "thumb")}
                     title={memory.title}
                     date={memory.memoryDate}
                     busy={setFrame.isPending}

@@ -268,7 +268,8 @@
       "takeLatest": "Mở bản mới nhất",
       "cropHintSmallest": "Ảnh đang ở mức nhỏ nhất nên chỉ trượt được theo một chiều. Phóng to thêm để kéo cả ngang lẫn dọc.",
       "recrop": "Cắt lại",
-      "textureGone": "Hoa văn của khung đã bị xoá nên viền trở về theo mẫu. Bạn bấm Lưu kỷ niệm lần nữa nhé."
+      "textureGone": "Hoa văn của khung đã bị xoá nên viền trở về theo mẫu. Bạn bấm Lưu kỷ niệm lần nữa nhé.",
+      "waitContent": "Đang tải ảnh trong bài lên, xong là lưu được."
     }
   },
   "trash": {
@@ -514,6 +515,11 @@
     "replaceHint": "Thay bằng khung đang chỉnh",
     "deleteTemplateConfirm": "Xoá mẫu “{{name}}”? Kỷ niệm đang dùng khung này không đổi.",
     "noTemplates": "Bạn chưa lưu mẫu nào.",
-    "bulkApply": "Đổi khung {{count}} kỷ niệm"
+    "bulkApply": "Đổi khung {{count}} kỷ niệm",
+    "demoPhoto": "Đây là ảnh minh hoạ vì bạn chưa chọn ảnh.",
+    "resumed": "Đang mở lại khung bạn chỉnh dở.",
+    "backToCurrent": "Về khung đang dùng",
+    "deleteTemplate": "Xoá mẫu",
+    "confirmDeleteTexture": "Xoá hoa văn"
   }
 }

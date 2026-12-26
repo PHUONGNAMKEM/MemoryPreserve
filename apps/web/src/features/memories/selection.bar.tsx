@@ -1,13 +1,16 @@
-import { LIMITS, type MemoryCard } from "@memory/shared";
-import { lazy, Suspense, useState } from "react";
+import { LIMITS, mediaUrl, type MemoryCard } from "@memory/shared";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { buttonStyles } from "../../components/ui/button.styles";
 import { ApiError } from "../../lib/api";
+import { popupDrafts } from "../../lib/drafts";
 import { errorText } from "../../lib/error.text";
 import { useBulkFrame } from "./memories.api";
 
 /** Chỉ tải trình chỉnh khung khi cần: Tường nằm trong gói chính */
 const FrameEditor = lazy(() => import("../frames/frame.editor").then(module => ({ default: module.FrameEditor })));
+
+const BULK_DRAFT = "frame.bulk";
 
 type SelectionBarProps = {
     selected: MemoryCard[];
@@ -23,6 +26,8 @@ export function SelectionBar({ selected, onSelectAll, onClear, onDone }: Selecti
     const [framing, setFraming] = useState(false);
     const bulk = useBulkFrame();
     const count = selected.length;
+    // Thôi chọn nhiều thì bỏ khung chỉnh dở: lần sau là nhóm kỷ niệm khác
+    useEffect(() => () => void popupDrafts.delete(BULK_DRAFT), []);
     const link = "text-sm font-semibold underline underline-offset-4 disabled:opacity-50";
     const gone = bulk.error instanceof ApiError && bulk.error.status === 404;
 
@@ -52,8 +57,9 @@ export function SelectionBar({ selected, onSelectAll, onClear, onDone }: Selecti
             {framing && selected[0] ? (
                 <Suspense fallback={null}>
                     <FrameEditor
+                        draftKey={BULK_DRAFT}
                         value={selected[0].frame}
-                        photo={selected[0].thumbnail}
+                        photoUrl={mediaUrl(selected[0].thumbnail.id, "thumb")}
                         title={selected[0].title}
                         date={selected[0].memoryDate}
                         applyLabel={t("frames.bulkApply", { count })}

@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
 import { afterEach, beforeEach, vi } from "vitest";
+import { popupDrafts } from "../lib/drafts";
 import { mockApi } from "./api.mock";
 
 // jsdom chưa có matchMedia, scrollTo, canvas 2D và hộp thoại <dialog>: thay bằng bản giả tối thiểu
@@ -31,6 +32,9 @@ HTMLDialogElement.prototype.close = function close() {
     this.open = false;
 };
 
+// jsdom chưa có scrollIntoView. Chrome mới trả về Promise: effect lỡ trả giá trị này cho React sẽ làm sập trang (L-011)
+Element.prototype.scrollIntoView = (() => Promise.resolve()) as unknown as typeof Element.prototype.scrollIntoView;
+
 // Mặc định mọi test chạy với API giả "chưa đăng nhập"; test cần khác thì gọi mockApi(...) lại
 beforeEach(() => {
     mockApi();
@@ -40,4 +44,5 @@ afterEach(() => {
     vi.unstubAllGlobals();
     cleanup();
     localStorage.clear();
+    popupDrafts.clear();
 });

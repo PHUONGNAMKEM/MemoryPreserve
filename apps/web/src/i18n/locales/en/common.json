@@ -268,7 +268,8 @@
       "takeLatest": "Open the latest version",
       "cropHintSmallest": "The photo is at its smallest, so it only slides one way. Zoom in to drag it both ways.",
       "recrop": "Crop again",
-      "textureGone": "The pattern on this frame was deleted, so the border is back to its preset. Please save the memory again."
+      "textureGone": "The pattern on this frame was deleted, so the border is back to its preset. Please save the memory again.",
+      "waitContent": "Uploading the photos in your story. You can save once that's done."
     }
   },
   "trash": {
@@ -514,6 +515,11 @@
     "replaceHint": "Replace with the frame you are editing",
     "deleteTemplateConfirm": "Delete “{{name}}”? Memories using this frame stay the same.",
     "noTemplates": "You have not saved any frames yet.",
-    "bulkApply": "Change frame for {{count}}"
+    "bulkApply": "Change frame for {{count}}",
+    "demoPhoto": "This is a sample picture because you haven't chosen a photo yet.",
+    "resumed": "Picked up the frame you were editing.",
+    "backToCurrent": "Back to current frame",
+    "deleteTemplate": "Delete template",
+    "confirmDeleteTexture": "Delete pattern"
   }
 }

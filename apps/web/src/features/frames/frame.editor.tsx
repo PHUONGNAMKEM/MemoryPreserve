@@ -1,19 +1,11 @@
-import {
-    DEFAULT_FRAME,
-    FRAME_GROUPS,
-    FRAME_PRESET_IDS,
-    FRAME_PRESETS,
-    mediaUrl,
-    type FrameConfig,
-    type FramePresetId,
-    type MediaInfo,
-} from "@memory/shared";
+import { DEFAULT_FRAME, FRAME_GROUPS, FRAME_PRESET_IDS, FRAME_PRESETS, type FrameConfig, type FramePresetId } from "@memory/shared";
 import { X } from "lucide-react";
-import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import demoScene from "../../assets/demo/travel.svg";
 import { buttonStyles } from "../../components/ui/button.styles";
+import { Dialog } from "../../components/ui/dialog";
+import { popupDrafts } from "../../lib/drafts";
 import { BorderTab } from "./border.tab";
 import { DecorTab, EffectTab } from "./look.tabs";
 import { FrameShell } from "./memory.frame";
@@ -23,10 +15,17 @@ import { useTextureLibrary, withoutTexture } from "./useTextureLibrary";
 const TABS = ["presets", "border", "effects", "decor", "mine"] as const;
 type Tab = (typeof TABS)[number];
 
+/** Phần chỉnh dở khi hộp thoại bị đóng mà chưa bấm dùng hay huỷ. `frame` null: chưa đổi gì. */
+type FrameDraft = { frame: FrameConfig | null; tab: Tab; templateName: string };
+
+const sameFrame = (a: FrameConfig, b: FrameConfig) => JSON.stringify(a) === JSON.stringify(b);
+
 export type FrameEditorProps = {
+    /** Tên để nhớ phần chỉnh dở, mỗi kỷ niệm một tên */
+    draftKey: string;
     value: FrameConfig | null;
-    /** Ảnh để xem trước; chưa có thì dùng ảnh minh hoạ */
-    photo: MediaInfo | null;
+    /** Ảnh của người dùng để xem trước mọi mẫu; chưa chọn ảnh thì dùng ảnh minh hoạ */
+    photoUrl: string | null;
     title?: string | null;
     date?: string;
     /** Chữ trên nút xác nhận, ví dụ "Đổi khung cho 5 kỷ niệm" */
@@ -42,35 +41,50 @@ export type FrameEditorProps = {
 
 /** Hộp thoại chọn và chỉnh khung. Chỉ báo kết quả qua `onApply`; nơi gọi lo việc lưu. */
 export function FrameEditor(props: FrameEditorProps) {
-    const { value, photo, title, date, applyLabel, busy = false, error, onApply, onClose, onTextureDeleted } = props;
+    const { draftKey, value, photoUrl, title, date, applyLabel, busy = false, error, onApply, onClose, onTextureDeleted } = props;
     const { t } = useTranslation();
     const id = useId();
-    const dialogRef = useRef<HTMLDialogElement>(null);
-    const [frame, setFrame] = useState<FrameConfig>(value ?? DEFAULT_FRAME);
-    const [tab, setTab] = useState<Tab>("presets");
+    const panelRef = useRef<HTMLDivElement>(null);
+    const current = value ?? DEFAULT_FRAME;
+    const [draft] = useState(() => popupDrafts.get(draftKey) as FrameDraft | undefined);
+    const [frame, setFrame] = useState<FrameConfig>(draft?.frame ?? current);
+    const [tab, setTab] = useState<Tab>(draft?.tab ?? "presets");
+    const [templateName, setTemplateName] = useState(draft?.templateName ?? "");
+    const [resumed, setResumed] = useState(Boolean(draft?.frame));
     const customized = Object.keys(frame).length > 2; // nhiều hơn { v, preset }
 
     const textures = useTextureLibrary({
         onUploaded: mediaId => change({ border: { kind: "texture", mediaId } }),
         onDeleted: mediaId => {
-            setFrame(current => withoutTexture(current, mediaId));
+            setFrame(shown => withoutTexture(shown, mediaId));
             onTextureDeleted?.(mediaId);
         },
     });
 
-    // Layout effect: phải đóng trước khi React gỡ <dialog>, trình duyệt mới trả tiêu điểm về nút đã mở nó
-    useLayoutEffect(() => {
-        const dialog = dialogRef.current;
-        dialog?.showModal();
-        // Mẫu đang dùng có thể nằm cuối danh sách. (jsdom chưa có scrollIntoView)
-        dialog?.querySelector("input:checked")?.scrollIntoView?.({ block: "center" });
-        return () => dialog?.close();
+    // Mẫu đang dùng có thể nằm cuối danh sách. Giữ dấu ngoặc nhọn: scrollIntoView trả về Promise ở Chrome mới (L-011)
+    useEffect(() => {
+        panelRef.current?.querySelector("input:checked")?.scrollIntoView({ block: "center" });
     }, []);
+
+    /** Đóng mà chưa chọn: nút X, Esc, bấm ra ngoài. Nhớ lại để lần sau mở ra làm tiếp. */
+    function dismiss() {
+        popupDrafts.set(draftKey, { frame: sameFrame(frame, current) ? null : frame, tab, templateName } satisfies FrameDraft);
+        onClose();
+    }
+    /** Nút Huỷ: bỏ hẳn phần đang chỉnh */
+    function discard() {
+        popupDrafts.delete(draftKey);
+        onClose();
+    }
+    function apply() {
+        popupDrafts.delete(draftKey);
+        onApply(frame);
+    }
 
     /** `undefined` thì bỏ hẳn trường đó, để khung lại theo mẫu */
     function change(part: Partial<FrameConfig>) {
-        setFrame(current => {
-            const next = { ...current, ...part };
+        setFrame(shown => {
+            const next = { ...shown, ...part };
             return Object.fromEntries(Object.entries(next).filter(([, item]) => item !== undefined)) as FrameConfig;
         });
     }
@@ -84,31 +98,23 @@ export function FrameEditor(props: FrameEditorProps) {
         document.getElementById(`${id}-${next}`)?.focus();
     }
 
-    const image = <img src={photo ? mediaUrl(photo.id, "thumb") : demoScene} alt="" decoding="async" />;
+    const image = <img src={photoUrl ?? demoScene} alt="" decoding="async" />;
 
-    // Đưa ra ngoài body: hộp thoại không nằm trong <form> của trang thêm kỷ niệm
-    return createPortal(
-        <dialog
-            ref={dialogRef}
-            aria-labelledby={`${id}-title`}
-            onCancel={event => {
-                // Đóng hộp chọn file cũng phát ra "cancel" và nổi lên tới đây: bỏ qua
-                if (event.target !== event.currentTarget) return;
-                event.preventDefault();
-                if (!busy) onClose();
-            }}
-            // Trình duyệt tự đóng, ví dụ nhấn Esc hai lần liền
-            onClose={event => {
-                if (event.target === event.currentTarget && !event.currentTarget.open) onClose();
-            }}
-            className="m-auto h-dvh max-h-dvh w-full max-w-5xl overflow-hidden border border-line bg-canvas p-0 text-fg backdrop:bg-black/60 sm:h-[min(46rem,92dvh)] sm:rounded-2xl"
+    return (
+        <Dialog
+            labelledBy={`${id}-title`}
+            onDismiss={dismiss}
+            busy={busy}
+            // Đang tải hoa văn mà lỡ tay đóng thì viền không nhận được hoa văn đó
+            keepOnOutsideClick={textures.isUploading || textures.isRemoving}
+            className="h-dvh max-h-dvh w-full max-w-5xl sm:h-[min(46rem,92dvh)] sm:rounded-2xl"
         >
             <div className="flex h-full flex-col">
                 <header className="flex items-center justify-between gap-4 border-b border-line px-4 py-3 sm:px-6">
                     <h2 id={`${id}-title`} className="text-lg font-semibold">
                         {t("frames.title")}
                     </h2>
-                    <button type="button" aria-label={t("common.close")} disabled={busy} onClick={onClose} className={buttonStyles.icon}>
+                    <button type="button" aria-label={t("common.close")} disabled={busy} onClick={dismiss} className={buttonStyles.icon}>
                         <X aria-hidden="true" className="size-5" />
                     </button>
                 </header>
@@ -132,6 +138,22 @@ export function FrameEditor(props: FrameEditorProps) {
                                 >
                                     {t("frames.reset")}
                                 </button>
+                            ) : null}
+                            {photoUrl ? null : <p className="mt-1 text-sm text-fg-muted">{t("frames.demoPhoto")}</p>}
+                            {resumed && !sameFrame(frame, current) ? (
+                                <p role="status" className="mt-2 text-sm text-fg-muted">
+                                    {t("frames.resumed")}{" "}
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setFrame(current);
+                                            setResumed(false);
+                                        }}
+                                        className="underline underline-offset-4 hover:text-fg"
+                                    >
+                                        {t("frames.backToCurrent")}
+                                    </button>
+                                </p>
                             ) : null}
                         </div>
                     </div>
@@ -162,6 +184,7 @@ export function FrameEditor(props: FrameEditorProps) {
                             ))}
                         </div>
                         <div
+                            ref={panelRef}
                             id={`${id}-panel`}
                             role="tabpanel"
                             aria-labelledby={`${id}-${tab}`}
@@ -176,7 +199,7 @@ export function FrameEditor(props: FrameEditorProps) {
                             ) : tab === "decor" ? (
                                 <DecorTab frame={frame} change={change} />
                             ) : (
-                                <MineTab frame={frame} onPick={setFrame} photo={image} />
+                                <MineTab frame={frame} onPick={setFrame} photo={image} name={templateName} onNameChange={setTemplateName} />
                             )}
                         </div>
                     </div>
@@ -188,16 +211,15 @@ export function FrameEditor(props: FrameEditorProps) {
                             {error}
                         </p>
                     ) : null}
-                    <button type="button" className={buttonStyles.secondary} disabled={busy} onClick={onClose}>
+                    <button type="button" className={buttonStyles.secondary} disabled={busy} onClick={discard}>
                         {t("common.cancel")}
                     </button>
-                    <button type="button" className={buttonStyles.primary} disabled={busy} onClick={() => onApply(frame)}>
+                    <button type="button" className={buttonStyles.primary} disabled={busy} onClick={apply}>
                         {busy ? t("memories.form.saving") : (applyLabel ?? t("frames.apply"))}
                     </button>
                 </footer>
             </div>
-        </dialog>,
-        document.body,
+        </Dialog>
     );
 }
 

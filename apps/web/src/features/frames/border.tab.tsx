@@ -1,8 +1,9 @@
 import { FRAME_CORNERS, FRAME_GLOWS, LIMITS, mediaUrl, resolveFrame, type FrameBorder, type FrameBorderKind } from "@memory/shared";
 import { X } from "lucide-react";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { buttonStyles } from "../../components/ui/button.styles";
+import { ConfirmDialog } from "../../components/ui/dialog";
 import { errorText } from "../../lib/error.text";
 import { ACCEPTED_IMAGES } from "../../lib/image";
 import { Choices, ColorInput, Section, type FrameTabProps } from "./editor.controls";
@@ -165,6 +166,7 @@ type TexturesProps = {
 function Textures({ library, selected, onSelect }: TexturesProps) {
     const { t } = useTranslation();
     const inputRef = useRef<HTMLInputElement>(null);
+    const [deleting, setDeleting] = useState<string | null>(null);
     const { items, error, loadError } = library;
 
     return (
@@ -196,9 +198,7 @@ function Textures({ library, selected, onSelect }: TexturesProps) {
                                 type="button"
                                 aria-label={t("frames.deleteTexture", { index: index + 1 })}
                                 disabled={library.isRemoving}
-                                onClick={() => {
-                                    if (window.confirm(t("frames.deleteTextureConfirm"))) library.remove(id);
-                                }}
+                                onClick={() => setDeleting(id)}
                                 className="absolute -top-2 -right-2 rounded-full border border-line bg-canvas p-1 text-fg-muted hover:text-fg"
                             >
                                 <X aria-hidden="true" className="size-3.5" />
@@ -206,6 +206,17 @@ function Textures({ library, selected, onSelect }: TexturesProps) {
                         </li>
                     ))}
                 </ul>
+            ) : null}
+            {deleting ? (
+                <ConfirmDialog
+                    message={t("frames.deleteTextureConfirm")}
+                    confirmLabel={t("frames.confirmDeleteTexture")}
+                    onCancel={() => setDeleting(null)}
+                    onConfirm={() => {
+                        setDeleting(null);
+                        library.remove(deleting);
+                    }}
+                />
             ) : null}
             <input
                 ref={inputRef}
