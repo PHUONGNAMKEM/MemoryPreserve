@@ -1,5 +1,5 @@
 import { mediaUrl } from "@memory/shared";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { RichContent } from "../components/editor/rich.content";
@@ -15,6 +15,9 @@ import { formatDate } from "../lib/date";
 import { errorText } from "../lib/error.text";
 import { NotFoundPage } from "./not.found.page";
 
+/** Bộ vẽ PNG chỉ tải khi cần */
+const ExportDialog = lazy(() => import("../features/frames/export.dialog").then(module => ({ default: module.ExportDialog })));
+
 /** /m/:id: xem một kỷ niệm của mình */
 export function MemoryDetailPage() {
     const { t, i18n } = useTranslation();
@@ -25,6 +28,7 @@ export function MemoryDetailPage() {
     const setFrame = useSetFrame(id);
     const [framing, setFraming] = useState(false);
     const [adding, setAdding] = useState(false);
+    const [exporting, setExporting] = useState(false);
     const [added, setAdded] = useState<AddedToAlbum | null>(null);
     const album = (useLocation().state as { album?: { id: string; title: string } } | null)?.album;
     useDocumentTitle(memory ? (memory.title ?? t("memories.untitled")) : "");
@@ -92,6 +96,9 @@ export function MemoryDetailPage() {
                     <button type="button" className={buttonStyles.secondary} onClick={() => setAdding(true)}>
                         {t("albums.add")}
                     </button>
+                    <button type="button" className={buttonStyles.secondary} onClick={() => setExporting(true)}>
+                        {t("export.open")}
+                    </button>
                     {/* Không hỏi lại: còn 30 ngày trong thùng rác và có nút Hoàn tác ngay trên Tường */}
                     <button
                         type="button"
@@ -113,6 +120,11 @@ export function MemoryDetailPage() {
                     </p>
                 ) : null}
             </header>
+            {exporting ? (
+                <Suspense fallback={null}>
+                    <ExportDialog memory={memory} onClose={() => setExporting(false)} />
+                </Suspense>
+            ) : null}
             {adding ? (
                 <AddToAlbumDialog
                     memoryIds={[memory.id]}

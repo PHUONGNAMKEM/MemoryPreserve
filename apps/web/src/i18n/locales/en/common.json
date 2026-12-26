@@ -573,5 +573,21 @@
       "dropped": "Dropped {{title}} at position {{position}} of {{total}}.",
       "cancelled": "Cancelled. {{title}} is back where it was."
     }
+  },
+  "export": {
+    "open": "Download image",
+    "title": "Download with frame",
+    "lead": "A 1080 × 1350 PNG, exactly like the preview. Memory adds no logo or site name.",
+    "background": "Background",
+    "backgrounds": {
+      "night": "Night sky",
+      "paper": "Paper",
+      "none": "Transparent"
+    },
+    "showTitle": "Write the memory name below",
+    "download": "Download PNG",
+    "working": "Drawing…",
+    "done": "Done. The image is in your downloads folder.",
+    "failed": "This browser could not draw the image, so nothing was downloaded. Try again, or open Memory in Chrome or Firefox."
   }
 }

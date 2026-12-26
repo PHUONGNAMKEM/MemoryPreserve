@@ -570,5 +570,21 @@
       "dropped": "Đã đặt {{title}} ở vị trí {{position}} trên {{total}}.",
       "cancelled": "Đã huỷ, {{title}} về chỗ cũ."
     }
+  },
+  "export": {
+    "open": "Tải ảnh",
+    "title": "Tải ảnh có khung",
+    "lead": "Ảnh PNG 1080 × 1350, đúng như bản xem trước. Memory không chèn logo hay tên trang.",
+    "background": "Nền",
+    "backgrounds": {
+      "night": "Trời đêm",
+      "paper": "Giấy",
+      "none": "Trong suốt"
+    },
+    "showTitle": "Ghi tên kỷ niệm bên dưới",
+    "download": "Tải PNG",
+    "working": "Đang vẽ…",
+    "done": "Xong rồi, ảnh nằm trong thư mục tải về.",
+    "failed": "Trình duyệt này chưa vẽ được ảnh nên chưa có gì được tải về. Bạn thử lại, hoặc mở Memory bằng Chrome hay Firefox nhé."
   }
 }
