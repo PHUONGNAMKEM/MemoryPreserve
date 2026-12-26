@@ -61,7 +61,7 @@ Tham khảo mẫu viền và hiệu ứng ở https://uiverse.io (bạn gợi ý
 - Admin tối thiểu: donate (ảnh QR, ngân hàng, số tài khoản, chủ tài khoản, lời nhắn vi/en), hạn mức mặc định, thông báo chung.
 - Trang tĩnh chính thức (vi/en, bạn duyệt), landing có demo đổi khung.
 - Gia cố: `/security-review`, CSP, rate limit, 404/500, SEO, manifest, axe, Lighthouse.
-- Deploy theo skill `vps-deploy`: DNS (docs/guides/dns-cloudflare.md), `first-install.sh`, systemd cổng 3003, nginx, certbot, backup DB, `deploy-vps.yml` + `auto-deploy.sh` có rollback.
+- Deploy theo skill `vps-deploy`: DNS (docs/guides/dns-cloudflare.md), `first-install.sh`, systemd ở một cổng còn trống (kiểm `ss -tlnp`, không mặc định 3003), nginx, certbot, backup DB, `deploy-vps.yml` + `auto-deploy.sh` có rollback.
 
 **Cổng 4:** [auto] CI xanh; E2E chạy trên bản build production. [prod] `curl -I` có đủ header bảo mật; `/health` 200; URL ảnh riêng không kèm cookie → 404; đăng nhập Google/GitHub thật; tài khoản thứ hai không thấy kỷ niệm của tài khoản đầu; xuất PNG chạy; backup chạy và khôi phục thử thành công; reboot VPS xong service tự chạy lại; Lighthouse đạt chỉ tiêu (Performance ≥ 85, Accessibility ≥ 95, Best Practices ≥ 95, SEO ≥ 90).
 

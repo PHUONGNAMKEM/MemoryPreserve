@@ -11,7 +11,7 @@ Trình duyệt: React SPA (vi/en, theme đêm/sáng)
 nginx trên VPS (Let's Encrypt · limit_req · HSTS · CSP)
  ├─ /          → /var/www/memory (bản build Vite; đường dẫn lạ trả về index.html)
  ├─ /assets/*  → cache 1 năm (immutable)
- ├─ /api/*     → Express 127.0.0.1:3003
+ ├─ /api/*     → Express 127.0.0.1:<PORT> (cổng trống trên VPS, chọn lúc deploy)
  ├─ /media/*   → Express kiểm quyền → ảnh riêng: stream từ Cloudinary · ảnh cộng đồng: 302 tới URL ký
  └─ /m/:id     → Express chèn thẻ OG vào index.html (link chia sẻ có ảnh xem trước)
 
