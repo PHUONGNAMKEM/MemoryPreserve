@@ -13,8 +13,9 @@ coverage/
 secrets/
 
 # Dữ liệu và báo cáo chỉ để ở máy
-media/
-uploads/
+/media/
+/uploads/
+apps/api/.media-dev/
 docs/test-reports/
 QUY_TRINH_DEPLOY.md
 *.bak
