@@ -14,6 +14,7 @@ import { readCookie } from "../../lib/cookies";
 import type { Db } from "../../lib/db";
 import { HttpError } from "../../lib/http.error";
 import { safeRedirectPath } from "@memory/shared";
+import { ensureAvatar, type AvatarDeps } from "../media/avatar";
 import { clearSessionCookie } from "../session/session.middleware";
 import { createSession, deleteSession, sessionCookieName, sessionCookieOptions } from "../session/session.service";
 import type { OAuthProviderClient, OAuthProviders } from "./auth.providers";
@@ -32,9 +33,9 @@ const oauthCookieSchema = z.object({
     linkUserId: z.string().optional(),
 });
 
-type Deps = { env: Env; db: Db; providers: OAuthProviders };
+type Deps = { env: Env; db: Db; providers: OAuthProviders; avatar: AvatarDeps };
 
-export function authRoutes({ env, db, providers }: Deps) {
+export function authRoutes({ env, db, providers, avatar }: Deps) {
     const router = Router();
     const oauthCookieOptions = { httpOnly: true, secure: env.isProduction, sameSite: "lax" as const, path: "/api/auth" };
 
@@ -129,7 +130,9 @@ export function authRoutes({ env, db, providers }: Deps) {
         }
 
         if (saved.linkUserId) {
-            linkResultRedirect(res, await linkProfile(db, saved.linkUserId, profile));
+            const result = await linkProfile(db, saved.linkUserId, profile);
+            if ("linked" in result) await ensureAvatar(avatar, req.log, saved.linkUserId, profile.avatarUrl);
+            linkResultRedirect(res, result);
             return;
         }
 
@@ -138,6 +141,7 @@ export function authRoutes({ env, db, providers }: Deps) {
             loginErrorRedirect(res, "banned");
             return;
         }
+        await ensureAvatar(avatar, req.log, result.user.id, profile.avatarUrl);
         await startSession(req, res, result.user.id);
         res.redirect(302, safeRedirectPath(saved.redirect));
     });

@@ -10,6 +10,8 @@ export type OAuthProfile = {
     email: string | null;
     emailVerified: boolean;
     displayName: string;
+    /** Địa chỉ ảnh đại diện ở nhà cung cấp; chỉ dùng để tải về một lần */
+    avatarUrl?: string | null;
 };
 
 /** Mỗi provider biết cách tạo URL đăng nhập và đổi code lấy hồ sơ. Test tiêm provider giả cùng interface này. */
@@ -30,6 +32,7 @@ const googleClaims = z.object({
     email: z.string().optional(),
     email_verified: z.boolean().optional(),
     name: z.string().optional(),
+    picture: z.string().optional(),
 });
 
 function googleProvider(env: Env, clientId: string, clientSecret: string): OAuthProviderClient {
@@ -46,12 +49,19 @@ function googleProvider(env: Env, clientId: string, clientSecret: string): OAuth
                 email: claims.email ?? null,
                 emailVerified: claims.email_verified === true,
                 displayName: claims.name ?? claims.email?.split("@")[0] ?? "Google user",
+                // Google mặc định trả ảnh 96px: xin bản 256px
+                avatarUrl: claims.picture?.replace(/=s\d+-c$/, "=s256-c") ?? null,
             };
         },
     };
 }
 
-const githubUser = z.object({ id: z.number(), login: z.string(), name: z.string().nullable().optional() });
+const githubUser = z.object({
+    id: z.number(),
+    login: z.string(),
+    name: z.string().nullable().optional(),
+    avatar_url: z.string().optional(),
+});
 const githubEmails = z.array(z.object({ email: z.string(), primary: z.boolean(), verified: z.boolean() }));
 
 async function githubGet(path: string, accessToken: string): Promise<unknown> {
@@ -85,6 +95,7 @@ function githubProvider(env: Env, clientId: string, clientSecret: string): OAuth
                 email: primary?.email ?? null,
                 emailVerified: primary !== null,
                 displayName: user.name?.trim() || user.login,
+                avatarUrl: user.avatar_url ?? null,
             };
         },
     };

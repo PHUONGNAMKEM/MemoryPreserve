@@ -2,13 +2,17 @@ import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import type { OAuthProvider } from "@memory/shared";
 import type { User } from "@prisma/client";
-import { createApp } from "../src/app";
+import { createApp, type AppDeps } from "../src/app";
 import { loadEnv } from "../src/config/env";
 import { createDb } from "../src/lib/db";
 import { createLogger } from "../src/lib/logger";
 import type { OAuthProfile, OAuthProviderClient, OAuthProviders } from "../src/modules/auth/auth.providers";
 import { createSession } from "../src/modules/session/session.service";
 import { assertTestDatabaseUrl, loadTestEnv } from "./db.guard";
+import { fakeStorage } from "./media.helpers";
+
+/** Cấu hình Cloudinary giả: production bắt buộc có, nhưng test luôn tiêm storage giả nên không gọi mạng */
+export const FAKE_CLOUDINARY = { CLOUDINARY_CLOUD_NAME: "test", CLOUDINARY_API_KEY: "123456", CLOUDINARY_API_SECRET: "secret" };
 
 loadTestEnv();
 export const TEST_DATABASE_URL = assertTestDatabaseUrl(process.env.TEST_DATABASE_URL);
@@ -23,6 +27,9 @@ export async function resetDb() {
         testDb.auditLog.deleteMany(),
         testDb.session.deleteMany(),
         testDb.account.deleteMany(),
+        testDb.media.deleteMany(),
+        testDb.memory.deleteMany(),
+        testDb.storageDeletion.deleteMany(),
         testDb.setting.deleteMany(),
         testDb.user.deleteMany(),
     ]);
@@ -33,6 +40,8 @@ type CallOptions = {
     body?: unknown;
     /** Gửi nguyên chuỗi (để thử JSON hỏng) */
     rawBody?: string;
+    /** Gửi multipart (tải ảnh) */
+    form?: FormData;
     /** Mặc định là TEST_ORIGIN; null = không gửi header Origin */
     origin?: string | null;
     cookie?: string;
@@ -73,9 +82,13 @@ export function fakeProvider(id: OAuthProvider) {
 }
 
 /** Dựng app thật trên cổng ngẫu nhiên và gọi HTTP thật vào nó (port từ harness của PortfolioAPI) */
-export async function startTestServer(envOverrides: Record<string, string> = {}, providers: OAuthProviders = {}) {
+export async function startTestServer(
+    envOverrides: Record<string, string> = {},
+    providers: OAuthProviders = {},
+    deps: Pick<AppDeps, "storage" | "fetchImpl"> = {},
+) {
     const env = loadEnv({ NODE_ENV: "test", APP_URL: TEST_ORIGIN, DATABASE_URL: TEST_DATABASE_URL, LOG_LEVEL: "silent", ...envOverrides });
-    const app = createApp({ env, logger: createLogger(env.logLevel), db: testDb, providers });
+    const app = createApp({ env, logger: createLogger(env.logLevel), db: testDb, providers, storage: fakeStorage().driver, ...deps });
 
     const server = await new Promise<Server>(resolve => {
         const listening = app.listen(0, "127.0.0.1", () => resolve(listening));
@@ -89,7 +102,7 @@ export async function startTestServer(envOverrides: Record<string, string> = {},
         if (origin !== null) headers.origin = origin;
         if (options.cookie) headers.cookie = options.cookie;
 
-        let body: string | undefined;
+        let body: string | FormData | undefined = options.form;
         if (options.rawBody !== undefined) {
             body = options.rawBody;
             headers["content-type"] ??= "application/json";

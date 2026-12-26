@@ -36,6 +36,21 @@ enum Provider {
   GITHUB
 }
 
+enum MediaKind {
+  THUMBNAIL
+  CONTENT
+  AVATAR
+}
+
+enum Category {
+  TECH
+  LESSON
+  SHARING
+  TRAVEL
+  MOMENT
+  OTHER
+}
+
 model User {
   id                   String     @id @default(cuid())
   displayName          String     @map("display_name") @db.VarChar(50)
@@ -57,6 +72,8 @@ model User {
 
   accounts Account[]
   sessions Session[]
+  media    Media[]
+  memories Memory[]
 
   @@map("users")
 }
@@ -114,4 +131,65 @@ model AuditLog {
   @@index([actorId])
   @@index([createdAt])
   @@map("audit_logs")
+}
+
+/// Ảnh trên storage. Mỗi ảnh thuộc nhiều nhất một kỷ niệm (D-031)
+model Media {
+  id         String    @id @default(cuid())
+  ownerId    String    @map("owner_id")
+  kind       MediaKind
+  /// Khoá trên storage, chưa gồm thư mục gốc (CLOUDINARY_FOLDER)
+  storageKey String    @unique @map("storage_key") @db.VarChar(191)
+  width      Int
+  height     Int
+  /// Tổng dung lượng các bản lưu (byte), tính vào hạn mức trừ khi là AVATAR
+  bytes      Int
+  /// Ảnh mờ xem trước, dạng data URI
+  lqip       String    @db.VarChar(1000)
+  memoryId   String?   @map("memory_id")
+  /// Thời điểm ảnh không thuộc kỷ niệm nào; null khi đang gắn. Job dọn dựa vào đây.
+  detachedAt DateTime? @default(now()) @map("detached_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  owner  User    @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  memory Memory? @relation(fields: [memoryId], references: [id], onDelete: SetNull)
+
+  @@index([ownerId, kind])
+  @@index([memoryId])
+  @@index([detachedAt])
+  @@map("media")
+}
+
+model Memory {
+  id          String    @id @default(cuid())
+  userId      String    @map("user_id")
+  title       String?   @db.VarChar(120)
+  category    Category  @default(OTHER)
+  memoryDate  DateTime  @map("memory_date") @db.Date
+  tags        Json
+  /// Đã qua sanitize-html
+  contentHtml String    @map("content_html") @db.MediumText
+  /// Tiêu đề + tag + nội dung, bỏ dấu, chữ thường (toSearchText)
+  searchText  String    @map("search_text") @db.MediumText
+  isFavorite  Boolean   @default(false) @map("is_favorite")
+  /// Có giá trị = đang ở thùng rác
+  deletedAt   DateTime? @map("deleted_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  user  User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  media Media[]
+
+  @@index([userId, deletedAt, memoryDate, id])
+  @@index([userId, deletedAt, createdAt, id])
+  @@index([deletedAt])
+  @@map("memories")
+}
+
+/// Ảnh đã xoá khỏi DB, chờ xoá trên storage. Ghi cùng transaction để storage lỗi mạng cũng không sót ảnh.
+model StorageDeletion {
+  storageKey String   @id @map("storage_key") @db.VarChar(191)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@map("storage_deletions")
 }

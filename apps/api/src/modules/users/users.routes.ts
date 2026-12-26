@@ -3,11 +3,13 @@ import { Router } from "express";
 import { z } from "zod";
 import type { Env } from "../../config/env";
 import type { Db } from "../../lib/db";
+import { flushStorageDeletions } from "../media/media.service";
+import type { StorageDriver } from "../media/storage";
 import { clearSessionCookie, currentAuth, requireUser } from "../session/session.middleware";
 import { deleteAccount, getMe, unlinkAccount, updateMe } from "./users.service";
 
 /** /api/me: mọi thao tác chỉ dùng user lấy từ phiên, không bao giờ nhận userId từ client (chống IDOR) */
-export function usersRoutes({ env, db }: { env: Env; db: Db }) {
+export function usersRoutes({ env, db, storage }: { env: Env; db: Db; storage: StorageDriver }) {
     const router = Router();
     router.use(requireUser);
 
@@ -22,9 +24,13 @@ export function usersRoutes({ env, db }: { env: Env; db: Db }) {
 
     router.delete("/", async (req, res) => {
         deleteMeSchema.parse(req.body);
-        await deleteAccount(db, currentAuth(req).user.id);
+        const { storageKeys } = await deleteAccount(db, currentAuth(req).user.id);
         clearSessionCookie(res, env);
         res.status(204).end();
+        // Có thể tới hàng trăm file: không bắt người dùng chờ. File nào lỗi thì job dọn thử lại.
+        flushStorageDeletions(db, storage, { keys: storageKeys }).catch((error: unknown) => {
+            req.log.error({ err: error }, "Storage cleanup after account deletion failed");
+        });
     });
 
     router.delete("/accounts/:provider", async (req, res) => {

@@ -23,9 +23,18 @@ export const LIMITS = {
     /** Tiêu đề bắt buộc khi ĐĂNG lên cộng đồng */
     publishTitleMin: 3,
     tagsMax: 10,
+    /** Độ dài một tag */
+    tagMax: 30,
+    /** Độ dài HTML của nội dung (ảnh nằm riêng, không tính) */
+    contentMax: 200_000,
     defaultQuotaMB: 100,
     uploadMaxMB: 10,
     trashRetentionDays: 30,
+    /** Ảnh không thuộc kỷ niệm nào bị xoá sau chừng này giờ */
+    orphanMediaHours: 24,
+    /** Số ảnh mỗi người được tải lên trong một cửa sổ thời gian */
+    uploadBurst: 30,
+    uploadWindowMinutes: 10,
     publishDailyLimit: 5,
     frameEffectsMax: 2,
     frameStickersMax: 2,

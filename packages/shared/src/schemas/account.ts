@@ -45,6 +45,9 @@ export type Me = {
     theme: Theme;
     reduceMotion: boolean;
     accounts: { provider: OAuthProvider; email: string | null }[];
+    /** Ảnh đại diện lấy từ Google/GitHub, phục vụ qua /media */
+    avatarUrl: string | null;
+    storage: { usedBytes: number; quotaBytes: number };
     createdAt: string;
 };
 

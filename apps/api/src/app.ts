@@ -9,6 +9,10 @@ import { HttpError } from "./lib/http.error";
 import { checkOrigin, securityHeaders } from "./middleware/security";
 import { createOAuthProviders, type OAuthProviders } from "./modules/auth/auth.providers";
 import { authRoutes } from "./modules/auth/auth.routes";
+import { createStorage } from "./modules/media/create.storage";
+import { mediaFileRoutes, mediaUploadRoutes } from "./modules/media/media.routes";
+import type { StorageDriver } from "./modules/media/storage";
+import { memoryRoutes } from "./modules/memories/memory.routes";
 import { loadSession } from "./modules/session/session.middleware";
 import { usersRoutes } from "./modules/users/users.routes";
 
@@ -18,6 +22,10 @@ export type AppDeps = {
     db: Db;
     /** Mặc định tạo từ env; test tiêm provider giả */
     providers?: OAuthProviders;
+    /** Nơi giữ ảnh. Mặc định Cloudinary (hoặc đĩa ở máy dev); test tiêm bản giả */
+    storage?: StorageDriver;
+    /** Dùng để tải ảnh đại diện; test tiêm bản giả */
+    fetchImpl?: typeof fetch;
 };
 
 const HEALTH_PATHS = new Set(["/health", "/api/health"]);
@@ -67,7 +75,14 @@ const errorHandler: ErrorRequestHandler = (error: unknown, req, res, next) => {
 };
 
 /** Tạo app Express. Không đọc process.env: mọi cấu hình đi qua `env` để test dễ dựng. */
-export function createApp({ env, logger, db, providers = createOAuthProviders(env) }: AppDeps) {
+export function createApp({
+    env,
+    logger,
+    db,
+    providers = createOAuthProviders(env),
+    storage = createStorage(env),
+    fetchImpl = fetch,
+}: AppDeps) {
     const app = express();
     app.set("trust proxy", 1); // chạy sau nginx: lấy IP thật từ X-Forwarded-For (đúng 1 tầng proxy)
     app.disable("x-powered-by");
@@ -97,9 +112,13 @@ export function createApp({ env, logger, db, providers = createOAuthProviders(en
     api.use(express.json({ limit: "1mb" }));
     api.get("/health", health);
     api.use(loadSession(env, db));
-    api.use("/auth", authRoutes({ env, db, providers }));
-    api.use("/me", usersRoutes({ env, db }));
+    api.use("/auth", authRoutes({ env, db, providers, avatar: { db, storage, fetchImpl } }));
+    api.use("/me", usersRoutes({ env, db, storage }));
+    api.use("/media", mediaUploadRoutes({ db, storage }));
+    api.use("/memories", memoryRoutes({ db, storage }));
     app.use("/api", api);
+
+    app.use("/media", loadSession(env, db), mediaFileRoutes({ db, storage }));
 
     app.use(notFound);
     app.use(errorHandler);

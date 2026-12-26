@@ -1,0 +1,223 @@
+import {
+    toSearchText,
+    type CreateMemoryData,
+    type ListMemoriesQuery,
+    type MemoryCard,
+    type MemoryDetail,
+    type MemoryPage,
+    type UpdateMemoryData,
+} from "@memory/shared";
+import { type Prisma, type Media, type Memory } from "@prisma/client";
+import { z } from "zod";
+import type { Db } from "../../lib/db";
+import { HttpError } from "../../lib/http.error";
+import { deleteMediaRows, flushStorageDeletions, toMediaInfo, type Tx } from "../media/media.service";
+import type { StorageDriver } from "../media/storage";
+import { mediaIdsIn, sanitizeContent, toPlainText } from "./sanitize";
+
+const notFound = () => new HttpError(404, "NOT_FOUND", "Memory not found");
+
+const SERIALIZABLE = { isolationLevel: "Serializable" } as const;
+
+const withThumbnail = { media: { where: { kind: "THUMBNAIL" } } } as const satisfies Prisma.MemoryInclude;
+type MemoryWithThumbnail = Memory & { media: Media[] };
+
+const toDateOnly = (value: Date) => value.toISOString().slice(0, 10);
+const fromDateOnly = (value: string) => new Date(`${value}T00:00:00.000Z`);
+
+function toCard(memory: MemoryWithThumbnail): MemoryCard {
+    const thumbnail = memory.media[0];
+    if (!thumbnail) throw new Error(`Memory ${memory.id} has no thumbnail`);
+    return {
+        id: memory.id,
+        title: memory.title,
+        category: memory.category,
+        memoryDate: toDateOnly(memory.memoryDate),
+        isFavorite: memory.isFavorite,
+        thumbnail: toMediaInfo(thumbnail),
+        createdAt: memory.createdAt.toISOString(),
+        deletedAt: memory.deletedAt?.toISOString() ?? null,
+    };
+}
+
+const tagsOf = (memory: Memory) => z.array(z.string()).parse(memory.tags);
+
+function toDetail(memory: MemoryWithThumbnail): MemoryDetail {
+    return { ...toCard(memory), tags: tagsOf(memory), contentHtml: memory.contentHtml, updatedAt: memory.updatedAt.toISOString() };
+}
+
+const searchTextOf = (title: string | null, tags: string[], contentHtml: string) =>
+    toSearchText([title ?? "", ...tags, toPlainText(contentHtml)].join(" "));
+
+/** Gắn ảnh vào kỷ niệm. Ảnh phải của đúng user, đúng loại và chưa thuộc kỷ niệm khác. */
+async function attachMedia(tx: Tx, userId: string, memoryId: string, kind: "THUMBNAIL" | "CONTENT", ids: string[]) {
+    const { count } = await tx.media.updateMany({
+        where: { id: { in: ids }, ownerId: userId, kind, OR: [{ memoryId: null }, { memoryId }] },
+        data: { memoryId, detachedAt: null },
+    });
+    if (count !== ids.length) throw new HttpError(400, "BAD_MEDIA", "Image not found or already used in another memory");
+    // Ảnh cùng loại không còn dùng: thả ra, job dọn xoá sau 24 giờ
+    await tx.media.updateMany({ where: { memoryId, kind, id: { notIn: ids } }, data: { memoryId: null, detachedAt: new Date() } });
+}
+
+export async function createMemory(db: Db, userId: string, input: CreateMemoryData): Promise<MemoryDetail> {
+    const contentHtml = sanitizeContent(input.contentHtml);
+    return db.$transaction(async tx => {
+        const { id } = await tx.memory.create({
+            data: {
+                userId,
+                title: input.title,
+                category: input.category,
+                memoryDate: fromDateOnly(input.memoryDate),
+                tags: input.tags,
+                contentHtml,
+                searchText: searchTextOf(input.title, input.tags, contentHtml),
+            },
+        });
+        await attachMedia(tx, userId, id, "THUMBNAIL", [input.thumbnailId]);
+        await attachMedia(tx, userId, id, "CONTENT", mediaIdsIn(contentHtml));
+        return toDetail(await tx.memory.findUniqueOrThrow({ where: { id }, include: withThumbnail }));
+    });
+}
+
+export async function getMemory(db: Db, userId: string, id: string): Promise<MemoryDetail> {
+    const memory = await db.memory.findFirst({ where: { id, userId, deletedAt: null }, include: withThumbnail });
+    if (!memory) throw notFound();
+    return toDetail(memory);
+}
+
+export async function updateMemory(db: Db, userId: string, id: string, input: UpdateMemoryData): Promise<MemoryDetail> {
+    return db.$transaction(async tx => {
+        const current = await tx.memory.findFirst({ where: { id, userId, deletedAt: null } });
+        if (!current) throw notFound();
+
+        const title = input.title === undefined ? current.title : input.title;
+        const tags = input.tags ?? tagsOf(current);
+        const contentHtml = input.contentHtml === undefined ? current.contentHtml : sanitizeContent(input.contentHtml);
+        await tx.memory.update({
+            where: { id },
+            data: {
+                title,
+                tags,
+                contentHtml,
+                category: input.category,
+                memoryDate: input.memoryDate === undefined ? undefined : fromDateOnly(input.memoryDate),
+                isFavorite: input.isFavorite,
+                searchText: searchTextOf(title, tags, contentHtml),
+            },
+        });
+        if (input.thumbnailId !== undefined) await attachMedia(tx, userId, id, "THUMBNAIL", [input.thumbnailId]);
+        if (input.contentHtml !== undefined) await attachMedia(tx, userId, id, "CONTENT", mediaIdsIn(contentHtml));
+        return toDetail(await tx.memory.findUniqueOrThrow({ where: { id }, include: withThumbnail }));
+    });
+}
+
+export async function moveToTrash(db: Db, userId: string, id: string): Promise<void> {
+    const { count } = await db.memory.updateMany({ where: { id, userId, deletedAt: null }, data: { deletedAt: new Date() } });
+    if (count === 0) throw notFound();
+}
+
+export async function restoreMemory(db: Db, userId: string, id: string): Promise<void> {
+    const { count } = await db.memory.updateMany({ where: { id, userId, deletedAt: { not: null } }, data: { deletedAt: null } });
+    if (count === 0) throw notFound();
+}
+
+/** Xoá hẳn các kỷ niệm khớp điều kiện cùng mọi ảnh. Trả số kỷ niệm đã xoá. */
+export async function destroyMemories(db: Db, storage: StorageDriver, where: Prisma.MemoryWhereInput): Promise<number> {
+    // Serializable: dòng đã đọc bị khoá tới khi xong, nên không xoá nhầm bài vừa được khôi phục cùng lúc
+    const { count, keys } = await db.$transaction(async tx => {
+        const ids = (await tx.memory.findMany({ where, select: { id: true } })).map(({ id }) => id);
+        const media = await tx.media.findMany({ where: { memoryId: { in: ids } } });
+        await deleteMediaRows(tx, media);
+        const deleted = await tx.memory.deleteMany({ where: { id: { in: ids } } });
+        return { count: deleted.count, keys: media.map(({ storageKey }) => storageKey) };
+    }, SERIALIZABLE);
+    await flushStorageDeletions(db, storage, { keys });
+    return count;
+}
+
+/** Chỉ xoá hẳn được kỷ niệm đang ở thùng rác, để không mất dữ liệu vì một lần bấm nhầm */
+export async function destroyMemory(db: Db, storage: StorageDriver, userId: string, id: string): Promise<void> {
+    if ((await destroyMemories(db, storage, { id, userId, deletedAt: { not: null } })) === 0) throw notFound();
+}
+
+type SortField = "memoryDate" | "createdAt" | "deletedAt";
+
+const cursorSchema = z.tuple([z.iso.datetime(), z.string().min(1).max(40)]);
+const encodeCursor = (value: Date, id: string) => Buffer.from(JSON.stringify([value.toISOString(), id])).toString("base64url");
+
+function decodeCursor(cursor: string): { value: Date; id: string } {
+    try {
+        const [value, id] = cursorSchema.parse(JSON.parse(Buffer.from(cursor, "base64url").toString("utf8")));
+        return { value: new Date(value), id };
+    } catch {
+        throw new HttpError(400, "BAD_CURSOR", "Invalid cursor");
+    }
+}
+
+/** `%`, `_` và `\` là ký tự đặc biệt của LIKE; Prisma không tự thoát nên "100%" sẽ khớp sai nếu bỏ bước này */
+const escapeLike = (text: string) => text.replace(/[\\%_]/g, "\\$&");
+
+/**
+ * Danh sách kỷ niệm của một user, phân trang bằng cursor (giá trị sắp xếp + id).
+ * id làm khoá phụ nên nhiều kỷ niệm cùng ngày vẫn không trùng, không sót giữa các trang.
+ */
+export async function listMemories(db: Db, userId: string, query: ListMemoriesQuery): Promise<MemoryPage> {
+    const field: SortField = query.trash ? "deletedAt" : query.sort === "created" ? "createdAt" : "memoryDate";
+    const direction = !query.trash && query.sort === "oldest" ? "asc" : "desc";
+    const beyond = direction === "asc" ? "gt" : "lt";
+
+    const and: Prisma.MemoryWhereInput[] = [];
+    if (query.year) and.push({ memoryDate: { gte: fromDateOnly(`${query.year}-01-01`), lte: fromDateOnly(`${query.year}-12-31`) } });
+    const needle = toSearchText(query.q ?? "");
+    if (needle) and.push({ searchText: { contains: escapeLike(needle) } });
+    if (query.cursor) {
+        const { value, id } = decodeCursor(query.cursor);
+        and.push({ OR: [{ [field]: { [beyond]: value } }, { [field]: value, id: { [beyond]: id } }] });
+    }
+
+    const rows = await db.memory.findMany({
+        where: {
+            userId,
+            deletedAt: query.trash ? { not: null } : null,
+            ...(query.category && { category: query.category }),
+            ...(query.favorite && { isFavorite: true }),
+            AND: and,
+        },
+        orderBy: [{ [field]: direction }, { id: direction }],
+        take: query.limit + 1,
+        // Tường không cần nội dung bài: bỏ hai cột nặng nhất
+        omit: { contentHtml: true, searchText: true },
+        include: withThumbnail,
+    });
+    const page = rows.slice(0, query.limit);
+    const last = rows.length > query.limit ? page.at(-1) : undefined;
+    return {
+        items: page.map(row => toCard({ ...row, contentHtml: "", searchText: "" })),
+        nextCursor: last ? encodeCursor(last[field] ?? last.createdAt, last.id) : null,
+    };
+}
+
+/** Các năm có kỷ niệm (mới nhất trước), cho bộ lọc trên Tường */
+export async function listYears(db: Db, userId: string): Promise<number[]> {
+    const rows = await db.$queryRaw<{ year: number | bigint }[]>`
+        SELECT DISTINCT YEAR(memory_date) AS year FROM memories
+        WHERE user_id = ${userId} AND deleted_at IS NULL ORDER BY year DESC`;
+    return rows.map(({ year }) => Number(year));
+}
+
+/** Kỷ niệm cùng ngày, cùng tháng ở các năm trước. 29/2 chỉ khớp 29/2. */
+export async function onThisDay(db: Db, userId: string, date: string): Promise<MemoryCard[]> {
+    const [year, month, day] = date.split("-").map(Number);
+    const rows = await db.$queryRaw<{ id: string }[]>`
+        SELECT id FROM memories
+        WHERE user_id = ${userId} AND deleted_at IS NULL
+          AND MONTH(memory_date) = ${month} AND DAYOFMONTH(memory_date) = ${day} AND YEAR(memory_date) < ${year}
+        ORDER BY memory_date DESC, id DESC LIMIT 12`;
+    const memories = await db.memory.findMany({
+        where: { id: { in: rows.map(({ id }) => id) }, userId },
+        orderBy: [{ memoryDate: "desc" }, { id: "desc" }],
+        include: withThumbnail,
+    });
+    return memories.map(toCard);
+}

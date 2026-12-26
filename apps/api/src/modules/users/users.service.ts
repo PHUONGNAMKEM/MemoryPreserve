@@ -1,13 +1,18 @@
-import type { Me, OAuthProvider, UpdateMeInput } from "@memory/shared";
+import { mediaUrl, type Me, type OAuthProvider, type UpdateMeInput } from "@memory/shared";
 import type { Account, User } from "@prisma/client";
 import { writeAudit } from "../../lib/audit";
 import type { Db } from "../../lib/db";
 import { HttpError } from "../../lib/http.error";
+import { deleteMediaRows, quotaBytes } from "../media/media.service";
 
 const PROVIDER_ID: Record<Account["provider"], OAuthProvider> = { GOOGLE: "google", GITHUB: "github" };
 const PROVIDER_ENUM: Record<OAuthProvider, Account["provider"]> = { google: "GOOGLE", github: "GITHUB" };
 
-export function toMe(user: User, accounts: Pick<Account, "provider" | "email">[]): Me {
+async function toMe(db: Db, user: User): Promise<Me> {
+    const [accounts, avatar] = await Promise.all([
+        db.account.findMany({ where: { userId: user.id }, select: { provider: true, email: true }, orderBy: { createdAt: "asc" } }),
+        db.media.findFirst({ where: { ownerId: user.id, kind: "AVATAR" }, select: { id: true }, orderBy: { createdAt: "desc" } }),
+    ]);
     return {
         id: user.id,
         displayName: user.displayName,
@@ -17,21 +22,19 @@ export function toMe(user: User, accounts: Pick<Account, "provider" | "email">[]
         theme: user.theme,
         reduceMotion: user.reduceMotion,
         accounts: accounts.map(account => ({ provider: PROVIDER_ID[account.provider], email: account.email })),
+        avatarUrl: avatar ? mediaUrl(avatar.id, "lg") : null,
+        storage: { usedBytes: Number(user.storageUsed), quotaBytes: quotaBytes(user) },
         createdAt: user.createdAt.toISOString(),
     };
 }
 
-async function accountsOf(db: Db, userId: string) {
-    return db.account.findMany({ where: { userId }, select: { provider: true, email: true }, orderBy: { createdAt: "asc" } });
-}
-
 export async function getMe(db: Db, user: User): Promise<Me> {
-    return toMe(user, await accountsOf(db, user.id));
+    return toMe(db, user);
 }
 
 export async function updateMe(db: Db, userId: string, input: UpdateMeInput): Promise<Me> {
     const user = await db.user.update({ where: { id: userId }, data: input });
-    return toMe(user, await accountsOf(db, userId));
+    return toMe(db, user);
 }
 
 /** Gỡ liên kết một nhà cung cấp. Phải còn ít nhất một tài khoản liên kết để còn đăng nhập được. */
@@ -43,23 +46,21 @@ export async function unlinkAccount(db: Db, userId: string, provider: OAuthProvi
     await db.account.delete({ where: { id: target.id } });
     await writeAudit(db, { actorId: userId, action: "account.unlink", targetType: "user", targetId: userId, details: { provider } });
     const user = await db.user.findUniqueOrThrow({ where: { id: userId } });
-    return toMe(user, await accountsOf(db, userId));
+    return toMe(db, user);
 }
 
 /**
- * Phần dọn dữ liệu của từng module khi xoá tài khoản (ảnh trên Cloudinary, kỷ niệm...).
- * Module đăng ký ở đây; Phase 1 chỉ có dữ liệu nằm trong DB và được xoá dây chuyền (cascade).
+ * Xoá vĩnh viễn tài khoản cùng mọi kỷ niệm, ảnh, phiên và liên kết đăng nhập.
+ * Trả về khoá các file ảnh đã vào hàng chờ xoá; nơi gọi xoá file sau khi trả lời người dùng.
  */
-export type AccountCleanup = (db: Db, userId: string) => Promise<void>;
-const cleanups: AccountCleanup[] = [];
-export function registerAccountCleanup(cleanup: AccountCleanup) {
-    cleanups.push(cleanup);
-}
-
-/** Xoá vĩnh viễn tài khoản: dọn dữ liệu các module, rồi xoá User (Account, Session xoá theo cascade) */
-export async function deleteAccount(db: Db, userId: string) {
-    for (const cleanup of cleanups) await cleanup(db, userId);
-    await db.user.delete({ where: { id: userId } });
+export async function deleteAccount(db: Db, userId: string): Promise<{ storageKeys: string[] }> {
+    const storageKeys = await db.$transaction(async tx => {
+        const media = await tx.media.findMany({ where: { ownerId: userId } });
+        await deleteMediaRows(tx, media);
+        await tx.user.delete({ where: { id: userId } }); // Memory, Account, Session xoá theo cascade
+        return media.map(({ storageKey }) => storageKey);
+    });
     // actorId null vì user không còn; chỉ giữ id để đối chiếu, không giữ email hay tên
     await writeAudit(db, { actorId: null, action: "user.delete", targetType: "user", targetId: userId });
+    return { storageKeys };
 }

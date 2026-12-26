@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { loadEnv } from "../src/config/env";
 
 const DB = { DATABASE_URL: "mysql://user:pass@127.0.0.1:3306/memory" };
-const PROD = { ...DB, NODE_ENV: "production", APP_URL: "https://memory.ifanit.io.vn" };
+const CLOUDINARY = { CLOUDINARY_CLOUD_NAME: "demo", CLOUDINARY_API_KEY: "123456", CLOUDINARY_API_SECRET: "top-secret" };
+const PROD = { ...DB, ...CLOUDINARY, NODE_ENV: "production", APP_URL: "https://memory.ifanit.io.vn" };
 
 describe("loadEnv", () => {
     it("development: dùng giá trị mặc định (127.0.0.1:3003, web ở localhost:5173)", () => {
@@ -22,6 +23,26 @@ describe("loadEnv", () => {
 
     it("thiếu NODE_ENV thì coi là production và bắt buộc APP_URL", () => {
         expect(() => loadEnv({ ...DB })).toThrow(/APP_URL is required/);
+    });
+
+    it("Cloudinary: production bắt buộc, thiếu một nửa thì báo lỗi mà không in giá trị, thư mục mặc định theo môi trường", () => {
+        expect(() => loadEnv({ ...PROD, CLOUDINARY_API_SECRET: "" })).toThrow(/must be set together/);
+        expect(() => loadEnv({ ...DB, NODE_ENV: "development", CLOUDINARY_API_SECRET: "top-secret" })).toThrow(/^(?!.*top-secret)/);
+        expect(() => loadEnv({ ...DB, NODE_ENV: "production", APP_URL: PROD.APP_URL })).toThrow(/CLOUDINARY_.* required in production/);
+        expect(loadEnv(PROD).cloudinary).toEqual({
+            cloudName: "demo",
+            apiKey: "123456",
+            apiSecret: "top-secret",
+            folder: "memorypreserve/prod",
+        });
+        expect(loadEnv({ ...DB, ...CLOUDINARY, NODE_ENV: "development" }).cloudinary?.folder).toBe("memorypreserve/dev");
+        expect(() => loadEnv({ ...PROD, CLOUDINARY_FOLDER: "../x" })).toThrow(/CLOUDINARY_FOLDER/);
+    });
+
+    it("dán nhầm secret vào ô API key: báo rõ lỗi, không in giá trị", () => {
+        const swapped = () => loadEnv({ ...PROD, CLOUDINARY_API_KEY: "Fake_Secret-Value", CLOUDINARY_API_SECRET: "123456" });
+        expect(swapped).toThrow(/digits only/);
+        expect(swapped).not.toThrow(/Fake_Secret-Value/);
     });
 
     it("production bắt buộc APP_URL dùng https", () => {

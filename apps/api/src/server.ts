@@ -4,7 +4,8 @@ import { createApp } from "./app";
 import { loadEnv } from "./config/env";
 import { createDb } from "./lib/db";
 import { createLogger } from "./lib/logger";
-import { deleteExpiredSessions } from "./modules/session/session.service";
+import { runCleanup } from "./jobs/cleanup";
+import { createStorage } from "./modules/media/create.storage";
 
 // Trên VPS, systemd nạp biến từ /etc/memory/memory.env; file .env chỉ dùng ở máy dev
 loadDotenv({ quiet: true });
@@ -14,8 +15,10 @@ const logger = createLogger(env.logLevel);
 const db = createDb(env.databaseUrl);
 await db.$connect();
 
-const app = createApp({ env, logger, db });
+const storage = createStorage(env);
+const app = createApp({ env, logger, db, storage });
 logger.info({ providers: Object.keys(env.oauth), devLogin: env.nodeEnv === "development" }, "Auth providers");
+logger.info({ storage: storage.name }, "Image storage");
 
 const server = app.listen(env.port, env.host, error => {
     if (error) {
@@ -25,13 +28,9 @@ const server = app.listen(env.port, env.host, error => {
     logger.info({ host: env.host, port: env.port, nodeEnv: env.nodeEnv }, `${APP_NAME} API listening`);
 });
 
-// Dọn phiên hết hạn mỗi 6 giờ
-const SESSION_SWEEP_MS = 6 * 60 * 60 * 1000;
-const sweep = setInterval(() => {
-    deleteExpiredSessions(db)
-        .then(count => count > 0 && logger.info({ count }, "Expired sessions removed"))
-        .catch((error: unknown) => logger.error({ err: error }, "Session sweep failed"));
-}, SESSION_SWEEP_MS);
+// Dọn phiên hết hạn, thùng rác quá hạn, ảnh thừa: mỗi giờ một lần
+const CLEANUP_INTERVAL_MS = 60 * 60 * 1000;
+const sweep = setInterval(() => void runCleanup(db, storage, logger), CLEANUP_INTERVAL_MS);
 sweep.unref();
 
 let shuttingDown = false;
