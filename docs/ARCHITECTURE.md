@@ -116,7 +116,7 @@ AuditLog      actorId, action, targetType, targetId, details Json
   Khung dùng hoa văn thì `assertOwnTexture` khoá hoa văn đó (FOR SHARE) trước khi khoá kỷ niệm hay user, để không lưu vào hoa văn đang bị xoá.
 - **Web** (`features/frames`): `FrameShell` vẽ khung quanh một nội dung 4:5, `MemoryFrame` thêm ảnh thật. Viền là padding `--frame-w` + nền nên kiểu nào cũng dày như nhau. Hình vẽ của mẫu nằm ở `[data-border]`, `[data-mat]` trong `frames.css`. Thứ tự lớp: quầng sáng → viền → lớp lót → ảnh (CSS filter) → chú thích → hạt → sticker.
   Khung ra ngoài màn hình thì tạm dừng (một IntersectionObserver chung). Giảm chuyển động: media query và `[data-reduce-motion]` trên `<html>`.
-- **Trình chỉnh** (`frame.editor.tsx`, `<dialog>` qua portal, tải lười trên Tường): chỉ trả kết quả qua `onApply`; form giữ trong nháp, trang chi tiết và Tường gửi API. Tải và xoá hoa văn nằm ở `useTextureLibrary`, gọi từ hộp thoại chứ không từ tab, để đổi tab không mất kết quả.
+- **Trình chỉnh** (`frame.editor.tsx`, trong `Dialog` dùng chung, tải lười trên Tường): vẽ mọi mẫu trên ảnh của người dùng (`photoUrl`); đóng dở thì nhớ trong `popupDrafts` theo `draftKey` (D-034); chỉ trả kết quả qua `onApply`; form giữ trong nháp, trang chi tiết và Tường gửi API. Tải và xoá hoa văn nằm ở `useTextureLibrary`, gọi từ hộp thoại chứ không từ tab, để đổi tab không mất kết quả.
 - **Thêm mẫu mới:** thêm vào `presets.ts`, `frames.css`, tên vi/en trong `frames.presets`; test đo viền và ảnh so sánh tự nhận mẫu mới (ảnh gốc lấy từ artifact `frames-baseline` của CI).
 
 ## Kiểm duyệt (Phase 5)

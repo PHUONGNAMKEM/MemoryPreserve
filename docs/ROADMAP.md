@@ -55,15 +55,15 @@ Spec: [specs/frames.md](specs/frames.md). Quyết định: D-033. FrameConfig v1
 
 **Cổng 3:** [auto] schema từ chối mẫu lạ, màu sai, hơn 2 hiệu ứng, hoa văn của người khác; **độ dày viền như nhau ở mọi mẫu** (đo trên trình duyệt). [visual] Playwright chụp từng mẫu, so ảnh gốc (chạy trên CI Linux). [perf] Tường 60 thẻ khung động cuộn 10 giây không có long task > 100 ms; giảm hiệu ứng thì không khung nào chuyển động. [tay] bạn duyệt bộ mẫu trên Chrome và điện thoại.
 
-## Phase 4: Hoàn thiện và RA MẮT v1 (L)
+## Phase 4: Hoàn thiện kho cá nhân (L)
 
 - Album (dnd-kit), xuất PNG kèm khung, "Tải dữ liệu của tôi" (ZIP), hoàn tất xoá tài khoản.
 - Admin tối thiểu: donate (ảnh QR, ngân hàng, số tài khoản, chủ tài khoản, lời nhắn vi/en), hạn mức mặc định, thông báo chung.
 - Trang tĩnh chính thức (vi/en, bạn duyệt), landing có demo đổi khung.
 - Gia cố: `/security-review`, CSP, rate limit, 404/500, SEO, manifest, axe, Lighthouse.
-- Deploy theo skill `vps-deploy`: DNS (docs/guides/dns-cloudflare.md), `first-install.sh`, systemd ở một cổng còn trống (kiểm `ss -tlnp`, không mặc định 3003), nginx, certbot, backup DB, `deploy-vps.yml` + `auto-deploy.sh` có rollback.
+- Deploy chuyển sang Phase 6 (D-035).
 
-**Cổng 4:** [auto] CI xanh; E2E chạy trên bản build production. [prod] `curl -I` có đủ header bảo mật; `/health` 200; URL ảnh riêng không kèm cookie → 404; đăng nhập Google/GitHub thật; tài khoản thứ hai không thấy kỷ niệm của tài khoản đầu; xuất PNG chạy; backup chạy và khôi phục thử thành công; reboot VPS xong service tự chạy lại; Lighthouse đạt chỉ tiêu (Performance ≥ 85, Accessibility ≥ 95, Best Practices ≥ 95, SEO ≥ 90).
+**Cổng 4:** [auto] CI xanh; E2E chạy trên bản build production ở máy; header bảo mật đủ; URL ảnh riêng không kèm cookie → 404; tài khoản thứ hai không thấy album, bản xuất của tài khoản đầu; xuất PNG và ZIP chạy; axe không có lỗi nghiêm trọng; Lighthouse trên bản build đạt chỉ tiêu (Performance ≥ 85, Accessibility ≥ 95, Best Practices ≥ 95, SEO ≥ 90). [tay] bạn duyệt nội dung các trang tĩnh.
 
 ## Phase 5: Cộng đồng và kiểm duyệt (L)
 
@@ -75,12 +75,13 @@ Spec: [specs/frames.md](specs/frames.md). Quyết định: D-033. FrameConfig v1
 
 **Cổng 5:** [auto] bộ 200 câu vi/en có nhãn: không lọt câu BLOCK nào, báo nhầm câu sạch ≤ 5% (có câu bẫy "du lịch", "đi chơi"); AUTO + sạch → APPROVED; bị gắn cờ → PENDING; MANUAL → luôn PENDING; BLOCK → REJECTED kèm lý do; sửa bài đã duyệt → kiểm lại và ẩn; gỡ bài → biến khỏi feed, Đã lưu hiện "Không còn khả dụng"; tim idempotent; `heartCount` chỉ trả cho tác giả; `communityEnabled=false` → 404; user bị khoá → bài biến mất; OG chỉ ở bài đã duyệt; bài thứ 6 trong ngày → 429. [E2E] A đăng → admin duyệt → B tim và lưu → A thấy 1 tim, B không thấy con số. [tay] chỉnh ngưỡng bằng ảnh mẫu trên máy (không commit).
 
-## Phase 6: Mở cộng đồng và vận hành (M)
+## Phase 6: Deploy, ra mắt và vận hành (L)
 
+- Deploy theo skill `vps-deploy`: DNS (docs/guides/dns-cloudflare.md), `first-install.sh`, systemd ở một cổng còn trống (kiểm `ss -tlnp`, không mặc định 3003), nginx, certbot, backup DB, `deploy-vps.yml` + `auto-deploy.sh` có rollback. Publish app Google, xem lại Branding.
 - Pháp lý NĐ 147 (D-025): bạn quyết định thủ tục; nếu cần xác thực số điện thoại thì làm OTP sau công tắc `requirePhoneVerification`.
 - Vận hành: UptimeRobot theo dõi `/api/health`, cảnh báo đĩa > 80% qua Gmail SMTP, xoay vòng log, diễn tập khôi phục backup hằng tháng, xuất bản sao Cloudinary định kỳ (tuỳ chọn), load test (autocannon hoặc k6).
 
-**Cổng 6:** smoke test production; nhận được cảnh báo thử; load test feed đạt p95 < 300 ms ở 50 request/giây.
+**Cổng 6:** [prod] `curl -I` có đủ header bảo mật; `/health` 200; URL ảnh riêng không kèm cookie → 404; đăng nhập Google/GitHub thật; tài khoản thứ hai không thấy kỷ niệm của tài khoản đầu; backup chạy và khôi phục thử thành công; reboot VPS xong service tự chạy lại; Lighthouse đạt chỉ tiêu của Cổng 4; smoke test production; nhận được cảnh báo thử; load test feed đạt p95 < 300 ms ở 50 request/giây.
 
 ## Backlog (chưa cam kết)
 

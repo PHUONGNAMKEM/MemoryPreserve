@@ -3,6 +3,22 @@
 > Quyết định mới thêm lên ĐẦU. Không xoá quyết định cũ: đánh dấu "Bị thay thế bởi D-xxx".
 > D-001 đến D-014 chốt qua 3 vòng phỏng vấn ngày 2026-12-25. D-015 trở đi chốt sau khi duyệt kế hoạch.
 
+## D-035 · 2026-12-27 · Deploy một lần, sau khi xong mọi phase
+
+- **Quyết định:** (bạn chốt) làm hết các phase trên máy rồi mới đưa lên VPS. Phần deploy và các mục `[prod]` của Phase 4 chuyển sang Phase 6. Cộng đồng vẫn có công tắc bật/tắt, nên ngày ra mắt có thể mở riêng kho cá nhân trước (D-001, D-025).
+- **Đánh đổi:** cấu hình production (nginx, CSP, OAuth thật, Cloudinary thật) được kiểm muộn hơn. Bù lại, E2E của Phase 4 và 5 phải chạy trên bản build production ở máy.
+- **Trạng thái:** Có hiệu lực
+
+## D-034 · 2026-12-27 · Popup đóng khi bấm ra ngoài và nhớ việc đang làm dở
+
+- **Quyết định:** (bạn yêu cầu, áp dụng cho mọi popup)
+  - Bấm ra ngoài hoặc nhấn Esc là đóng, không bắt bấm X. Mọi hộp thoại dùng `Dialog` trong `components/ui/dialog.tsx`; hỏi lại trước khi xoá dùng `ConfirmDialog` thay cho `window.confirm`, và bấm ra ngoài nghĩa là không xoá.
+  - Phòng bấm nhầm: phải nhấn xuống và thả ra đều ở ngoài; bỏ qua cú bấm thứ hai của nháy đúp vào nút mở; đang lưu thì không đóng; đang tải hoa văn thì bấm ra ngoài không đóng (Esc và X vẫn đóng).
+  - Đóng bằng X, Esc hay bấm ra ngoài thì giữ phần đang chỉnh trong `popupDrafts` (bộ nhớ của trang, đăng xuất thì xoá). Mở lại thấy câu "Đang mở lại khung bạn chỉnh dở" kèm nút quay về. Chỉ nút "Huỷ" mới bỏ hẳn.
+  - Bảng màu và ô liên kết của trình soạn thảo: bấm vào bài viết thì KHÔNG đóng, vì hay tô màu nhiều chỗ liền nhau.
+  - Điện thoại: trình chỉnh khung phủ kín màn hình nên không có chỗ trống, đóng bằng X hoặc nút quay lại của hộp thoại (Esc).
+- **Trạng thái:** Có hiệu lực
+
 ## D-033 · 2026-12-27 · Khung: 38 mẫu, hạt bằng CSS, thư viện hoa văn, gradient chỉ trong khung
 
 - **Quyết định:**

@@ -1,10 +1,10 @@
 # Tiến độ
 
-Cập nhật: 2026-12-27 · Branch: `feat/p3-frames` (chưa push, tách từ `main` `d54ce56`) · Phase 1 và 2 đã gộp vào `main`
+Cập nhật: 2026-12-27 · Branch: `feat/p3-frames` (đã push, tách từ `main` `d54ce56`) · Phase 1 và 2 đã gộp vào `main`
 
 ## Mục tiêu hiện tại
 
-Phase 3 (hệ thống khung) đã code xong trên máy. Cổng 3 còn chờ: ảnh gốc của khung chụp trên CI Linux (cần push), bạn duyệt bộ mẫu trên Chrome và điện thoại.
+Phase 3 (hệ thống khung) đã code xong và push. Cổng 3 còn chờ: ảnh gốc của khung chụp trên CI Linux (cần mở PR), bạn duyệt bộ mẫu trên Chrome và điện thoại. Deploy để sau khi xong mọi phase (D-035).
 
 ## Đang làm dở
 
@@ -12,18 +12,19 @@ Phase 3 (hệ thống khung) đã code xong trên máy. Cổng 3 còn chờ: ả
 - Đã có: 38 mẫu khung trong 6 nhóm (có nhóm Ánh sáng: gradient, quầng sáng), trình chỉnh 5 tab trong form và trang chi tiết,
   viền chuyển màu tự chỉnh, hoa văn tự tải, mẫu của tôi, khung mặc định, "Chọn nhiều" trên Tường để đổi khung một lượt.
 - Sửa thêm của Phase 2: câu báo lỗi nói rõ nguyên nhân, cắt ảnh kéo được cả ngang lẫn dọc, nút "Cắt lại".
+- Sửa theo góp ý sau khi bạn thử: "Đổi khung" và "Lưu" dùng luôn ảnh đang cắt (`useThumbnail`), trình chỉnh vẽ mọi mẫu trên ảnh của bạn, popup đóng khi bấm ra ngoài và nhớ phần làm dở (D-034, L-011, L-012).
 - Báo cáo cổng: `docs/test-reports/phase-3.md` (local, gitignore).
 - **Bước tiếp theo cụ thể:**
-  1. Bạn đồng ý thì push `feat/p3-frames`, mở PR vào `main`.
+  1. Bạn mở PR `feat/p3-frames` vào `main` (CI chỉ chạy khi có PR).
   2. CI chạy xong: tải artifact `frames-baseline`, duyệt 38 ảnh, chép vào `e2e/frames.visual.spec.ts-snapshots/` rồi commit.
   3. Kiểm tay Cổng 3 (bộ mẫu trên Chrome, điện thoại), gộp, sang Phase 4.
 
 ## Câu hỏi mở / bị chặn
 
-- Cổng production: lúc deploy (Phase 4) chọn cổng trống bằng `ss -tlnp`; máy dev vẫn dùng 3003.
+- Cổng production: lúc deploy (Phase 6) chọn cổng trống bằng `ss -tlnp`; máy dev vẫn dùng 3003.
 - `npm audit`: 4 high trong `@prisma/config` (chỉ CLI), cần Prisma 7; giữ Prisma 6 (D-029).
 - Node máy 22.14: cảnh báo EBADENGINE; nâng Node thì nâng được jsdom 30+ (L-002).
-- DNS `memory.ifanit.io.vn` → VPS đã có; nginx chưa có server block tới Phase 4.
+- DNS `memory.ifanit.io.vn` → VPS đã có; nginx chưa có server block tới Phase 6.
 
 ## Lưu ý cho phiên sau
 
@@ -39,4 +40,4 @@ Phase 3 (hệ thống khung) đã code xong trên máy. Cổng 3 còn chờ: ả
 - [ ] G0-13 phần còn lại + G0-14 (`curl http://localhost:3003/api/health`): bạn kiểm tay nếu chưa
 - [ ] Chunk JS chính 608 kB (cảnh báo > 500 kB); trình soạn thảo và trình chỉnh khung đã tải lười
 - [ ] Menu điều hướng cho màn hình nhỏ
-- [ ] Xem lại Branding Google trước khi Publish app (Phase 4)
+- [ ] Xem lại Branding Google trước khi Publish app (Phase 6)
