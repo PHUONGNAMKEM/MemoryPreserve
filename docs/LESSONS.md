@@ -3,6 +3,45 @@
 > Trước khi sửa một lỗi: tìm ở đây (theo triệu chứng, tên file, từ khoá).
 > Sau khi sửa: thêm mục mới lên ĐẦU, theo mẫu ở cuối file.
 
+## L-009 · 2026-12-26 · Sửa kỷ niệm ở hai máy: bản lưu sau lặng lẽ xoá mất bản trước
+
+- **Triệu chứng:** (reviewer phát hiện) form sửa mở từ dữ liệu cũ trong bộ nhớ đệm hoặc từ nháp cũ, bấm Lưu thì đè lên nội dung vừa sửa ở máy khác mà không báo gì.
+- **Nguyên nhân gốc:** form gửi lại toàn bộ giá trị, server không biết người dùng đang sửa trên bản nào.
+- **Cách sửa:** trang sửa chờ dữ liệu mới từ server; gửi kèm `baseUpdatedAt` (nằm cả trong nháp); server khoá dòng, so rồi trả 409 `CONFLICT`.
+- **Test chống tái phát:** `apps/api/test/memories.test.ts`; `apps/web/src/app/memories.test.tsx` → "bài vừa được sửa ở máy khác…", "mở lại trang sửa…".
+- **Quy tắc rút ra:** form sửa nào lưu cả bản ghi thì phải gửi kèm phiên bản đang sửa → thêm vào Gotchas trong CLAUDE.md: không.
+
+## L-008 · 2026-12-26 · Chèn nhiều ảnh vào bài chỉ còn ảnh cuối
+
+- **Triệu chứng:** (reviewer phát hiện) chọn 2 ảnh thì bài chỉ giữ ảnh thứ hai; thả nhiều ảnh thì thứ tự bị đảo; gõ chữ ngay sau khi chèn thì mất ảnh.
+- **Nguyên nhân gốc:** sau `setImage`, Tiptap để ảnh ở trạng thái đang chọn (NodeSelection). Lần chèn hoặc phím gõ tiếp theo thay thế phần đang chọn.
+- **Cách sửa:** tải xong hết rồi chèn một lần bằng `insertContentAt`, sau đó đưa con trỏ vào chỗ gõ chữ sau ảnh cuối.
+- **Test chống tái phát:** `apps/web/src/components/editor/editor.test.tsx` → nhóm "ảnh trong bài"; `e2e/memories.spec.ts` chèn 2 ảnh rồi gõ tiếp.
+- **Quy tắc rút ra:** test chức năng chèn luôn thử từ 2 phần tử và gõ tiếp sau đó → thêm vào Gotchas trong CLAUDE.md: không.
+
+## L-007 · 2026-12-26 · Lỗi từ Cloudinary chứa nguyên API key đã gửi
+
+- **Triệu chứng:** upload thật trả 500; log của API in ra giá trị trong `CLOUDINARY_API_KEY`. Nếu điền nhầm secret vào ô key thì secret bị lộ.
+- **Nguyên nhân gốc:** Cloudinary trả câu lỗi dạng "Invalid api_key <giá trị>", và code ghi thẳng object lỗi của thư viện vào log.
+- **Cách sửa:** `redactCredentials()` che key, secret rồi tạo Error mới (không kèm object gốc). `loadEnv()` chỉ nhận API key toàn chữ số nên điền nhầm thì dừng ngay lúc khởi động.
+- **Test chống tái phát:** `apps/api/test/media.test.ts`, `apps/api/test/env.test.ts`
+- **Quy tắc rút ra:** không ghi thẳng lỗi của dịch vụ ngoài vào log → đã thêm vào Gotchas trong CLAUDE.md: có.
+
+## L-006 · 2026-12-26 · Xoá xong thì nhận 404 vì trang chi tiết tải lại chính nó
+
+- **Triệu chứng:** xoá kỷ niệm ở trang chi tiết: console có hai lỗi 404, trang có thể nháy "Không tìm thấy" trước khi về Tường.
+- **Nguyên nhân gốc:** sau khi xoá, `invalidateQueries` tải lại mọi truy vấn đang mở, gồm cả kỷ niệm vừa xoá.
+- **Cách sửa:** truy vấn chi tiết chỉ đánh dấu là cũ (`refetchType: "none"`), danh sách mới tải lại.
+- **Test chống tái phát:** `apps/web/src/app/memories.test.tsx` → "xoá: về Tường, bấm Hoàn tác thì khôi phục"; E2E kiểm console không có lỗi.
+- **Quy tắc rút ra:** E2E luôn kiểm lỗi console → đã thêm vào Gotchas trong CLAUDE.md: không.
+
+## L-005 · 2026-12-26 · `npm install` báo EPERM khi `npm run dev` đang chạy
+
+- **Triệu chứng:** `EPERM: operation not permitted, unlink query_engine-windows.dll.node`.
+- **Nguyên nhân gốc:** trên Windows, API đang chạy khoá file engine của Prisma, mà `postinstall` chạy `prisma generate` ghi đè file đó.
+- **Cách sửa:** dừng `npm run dev` rồi cài. Không dừng được thì `npm install --ignore-scripts` (khi schema không đổi).
+- **Quy tắc rút ra:** dừng dev server trước khi cài gói hoặc đổi schema → đã thêm vào Gotchas trong CLAUDE.md: có.
+
 ## L-004 · 2026-12-25 · Prisma tự ghi collation không phân biệt dấu vào migration
 
 - **Triệu chứng:** DB tạo bằng `utf8mb4_0900_as_ci` (D-028) nhưng file migration Prisma sinh ra có `DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci` cho từng bảng.

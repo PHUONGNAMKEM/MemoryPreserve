@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
+    FAKE_CLOUDINARY,
     cookiePair,
     createUser,
     fakeProvider,
@@ -142,7 +143,7 @@ describe("liên kết tài khoản theo email", () => {
 
 describe("cookie và phiên", () => {
     it("production: cookie __Host-memory có HttpOnly, Secure, SameSite=Lax, Path=/, không có Domain", async () => {
-        const { server, google } = await setup({ NODE_ENV: "production", APP_URL: "https://memory.ifanit.io.vn" });
+        const { server, google } = await setup({ ...FAKE_CLOUDINARY, NODE_ENV: "production", APP_URL: "https://memory.ifanit.io.vn" });
         const { start, callback } = await oauthLogin(server, google, "google", ALICE, { sessionCookieName: "__Host-memory" });
         const line = setCookieLine(callback.headers, "__Host-memory") ?? "";
         expect(line).toMatch(/HttpOnly/i);
@@ -239,7 +240,7 @@ describe("dev-login", () => {
         const test = await setup();
         expect((await test.server.call("POST", "/api/auth/dev-login", { body })).status).toBe(404);
 
-        const prod = await setup({ NODE_ENV: "production", APP_URL: "https://memory.ifanit.io.vn" });
+        const prod = await setup({ ...FAKE_CLOUDINARY, NODE_ENV: "production", APP_URL: "https://memory.ifanit.io.vn" });
         expect((await prod.server.call("POST", "/api/auth/dev-login", { body })).status).toBe(404);
 
         const dev = await setup({ NODE_ENV: "development" });

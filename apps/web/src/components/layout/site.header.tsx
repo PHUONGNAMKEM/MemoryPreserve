@@ -1,12 +1,14 @@
 import { Moon, Sun } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink } from "react-router";
+import { useMe } from "../../features/auth/auth.api";
 import { usePreferences } from "../../features/auth/usePreferences";
 import { buttonStyles } from "../ui/button.styles";
 import { AccountMenu } from "./account.menu";
 
 const NAV_ITEMS = [
     { to: "/", label: "nav.home", end: true },
+    { to: "/wall", label: "nav.wall", end: false, private: true },
     { to: "/donate", label: "nav.donate", end: false },
     { to: "/rules", label: "nav.rules", end: false },
 ] as const;
@@ -14,6 +16,8 @@ const NAV_ITEMS = [
 export function SiteHeader() {
     const { t } = useTranslation();
     const { theme, locale, setTheme, setLocale } = usePreferences();
+    const { data: me } = useMe();
+    const navItems = NAV_ITEMS.filter(item => me || !("private" in item));
     const nextLanguage = locale === "en" ? "vi" : "en";
     const themeLabel = theme === "night" ? t("theme.toLight") : t("theme.toNight");
 
@@ -26,7 +30,7 @@ export function SiteHeader() {
                 </Link>
 
                 <nav aria-label={t("nav.label")} className="hidden items-center gap-1 sm:flex">
-                    {NAV_ITEMS.map(item => (
+                    {navItems.map(item => (
                         <NavLink
                             key={item.to}
                             to={item.to}

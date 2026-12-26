@@ -1,0 +1,153 @@
+@layer components {
+    .editor {
+        border: 1px solid var(--mem-line);
+        border-radius: 12px;
+        background-color: var(--mem-surface);
+        /* Thanh công cụ dính không đè lên menu của header */
+        isolation: isolate;
+
+        &:focus-within {
+            border-color: var(--mem-fg-muted);
+        }
+    }
+
+    .editor-toolbar {
+        position: sticky;
+        /* Ngay dưới header của trang */
+        top: 4rem;
+        z-index: 1;
+        padding: 6px;
+        border-bottom: 1px solid var(--mem-line);
+        border-radius: 11px 11px 0 0;
+        background-color: var(--mem-canvas);
+    }
+
+    .editor-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px;
+    }
+
+    .editor-button {
+        display: inline-flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        color: var(--mem-fg);
+
+        &:hover:not(:disabled) {
+            background-color: var(--mem-surface-strong);
+        }
+
+        &[aria-pressed="true"],
+        &[aria-expanded="true"] {
+            background-color: color-mix(in oklab, var(--mem-accent) 30%, transparent);
+        }
+
+        &:disabled {
+            opacity: 0.35;
+        }
+    }
+
+    .editor-select {
+        flex-shrink: 0;
+        height: 36px;
+        max-width: 150px;
+        padding: 0 6px;
+        border: 1px solid var(--mem-line);
+        border-radius: 8px;
+        background-color: var(--mem-canvas);
+        color: var(--mem-fg);
+        font-size: 0.875rem;
+
+        &:disabled {
+            opacity: 0.5;
+        }
+    }
+
+    .editor-extra {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin: 6px 4px 2px;
+        font-size: 0.875rem;
+    }
+
+    .editor-swatch {
+        width: 28px;
+        height: 28px;
+        border: 1px solid var(--mem-line);
+        border-radius: 50%;
+
+        &[aria-pressed="true"] {
+            outline: 2px solid var(--mem-ring);
+            outline-offset: 2px;
+        }
+    }
+
+    .editor-text {
+        min-height: 320px;
+        padding: 16px;
+        outline: none;
+
+        /* Gợi ý khi chưa viết gì */
+        p.is-editor-empty:first-child::before {
+            float: left;
+            height: 0;
+            color: var(--mem-fg-muted);
+            content: attr(data-placeholder);
+            pointer-events: none;
+        }
+
+        .ProseMirror-selectednode img {
+            outline: 2px solid var(--mem-ring);
+        }
+
+        [data-resize-container] {
+            justify-content: center;
+        }
+
+        [data-resize-handle] {
+            width: 14px;
+            height: 14px;
+            border: 2px solid var(--mem-canvas);
+            border-radius: 50%;
+            background-color: var(--mem-ring);
+            opacity: 0;
+        }
+
+        [data-resize-container]:hover [data-resize-handle],
+        .ProseMirror-selectednode [data-resize-handle] {
+            opacity: 1;
+        }
+    }
+
+    /* Điện thoại: một hàng cuộn ngang, nút to hơn */
+    @media (max-width: 767.98px) {
+        .editor-row {
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .editor-button {
+            width: 44px;
+            height: 44px;
+        }
+
+        .editor-select {
+            height: 44px;
+            /* Nhỏ hơn 16px thì iPhone tự phóng to trang */
+            font-size: 16px;
+        }
+
+        .editor-swatch {
+            width: 36px;
+            height: 36px;
+        }
+    }
+}

@@ -17,7 +17,9 @@
     "settings": "Cài đặt",
     "logout": "Đăng xuất",
     "accountMenu": "Tài khoản của {{name}}",
-    "dataDeletion": "Xoá dữ liệu"
+    "dataDeletion": "Xoá dữ liệu",
+    "wall": "Tường",
+    "trash": "Thùng rác"
   },
   "theme": {
     "toLight": "Chuyển sang giao diện sáng",
@@ -28,12 +30,13 @@
     "short": "EN"
   },
   "common": {
-    "comingSoon": "Sắp ra mắt",
     "draftNotice": "Trang này đang được hoàn thiện. Nội dung chính thức sẽ có trước khi Memory ra mắt.",
     "loading": "Đang tải…",
     "save": "Lưu",
     "saved": "Đã lưu",
-    "genericError": "Có lỗi xảy ra, bạn thử lại nhé."
+    "genericError": "Có lỗi xảy ra, bạn thử lại nhé.",
+    "retry": "Thử lại",
+    "cancel": "Huỷ"
   },
   "categories": {
     "TECH": "Đồ công nghệ",
@@ -62,7 +65,8 @@
         "title": "Cộng đồng có kiểm duyệt",
         "body": "Bấm ĐĂNG để chia sẻ. Bài được duyệt trước khi lên cộng đồng; ở đó chỉ có thả tim, lưu và chia sẻ."
       }
-    }
+    },
+    "ctaWall": "Mở Tường của bạn"
   },
   "pages": {
     "donate": {
@@ -167,6 +171,155 @@
       "confirmLabel": "Gõ {{word}} để xác nhận",
       "confirmWord": "XOA",
       "submit": "Xoá vĩnh viễn"
+    },
+    "storage": {
+      "title": "Dung lượng ảnh",
+      "used": "Đã dùng {{used}} MB trên {{quota}} MB",
+      "hint": "Ảnh trong thùng rác vẫn tính vào dung lượng cho tới khi bị xoá hẳn."
     }
+  },
+  "errors": {
+    "BAD_IMAGE": "Không đọc được ảnh này. Bạn chọn ảnh JPG, PNG hoặc WebP nhé.",
+    "BAD_ASPECT": "Ảnh chưa đúng tỉ lệ 4:5. Bạn chọn và cắt lại nhé.",
+    "FILE_TOO_LARGE": "Ảnh nặng quá. Bạn chọn ảnh nhỏ hơn nhé.",
+    "QUOTA_EXCEEDED": "Đã hết dung lượng ảnh. Bạn xoá hẳn bớt kỷ niệm trong thùng rác để có thêm chỗ.",
+    "RATE_LIMITED": "Bạn tải ảnh lên hơi nhanh. Chờ vài phút rồi thử lại nhé.",
+    "BAD_MEDIA": "Có ảnh tải lên đã lâu nên không còn nữa. Bạn chọn lại ảnh đại diện, xoá ảnh bị trống trong bài, rồi lưu lại.",
+    "CONFLICT": "Kỷ niệm này vừa được sửa ở nơi khác. Lưu bản đang sửa sẽ thay bản đó; mở bản mới nhất sẽ bỏ những gì bạn vừa sửa ở đây."
+  },
+  "wall": {
+    "title": "Tường của bạn",
+    "add": "Thêm kỷ niệm",
+    "emptyTitle": "Tường còn trống",
+    "emptyBody": "Chọn một tấm ảnh, thêm vài dòng nếu muốn. Chỉ mình bạn xem được.",
+    "emptyAction": "Thêm kỷ niệm đầu tiên",
+    "noMatch": "Không có kỷ niệm nào khớp.",
+    "clearFilters": "Xoá bộ lọc",
+    "loadMore": "Xem thêm",
+    "search": "Tìm kỷ niệm",
+    "searchPlaceholder": "Tìm theo tên, nội dung, tag",
+    "category": "Danh mục",
+    "allCategories": "Mọi danh mục",
+    "year": "Năm",
+    "allYears": "Mọi năm",
+    "sort": "Sắp xếp",
+    "sorts": {
+      "newest": "Ngày kỷ niệm mới nhất",
+      "oldest": "Ngày kỷ niệm cũ nhất",
+      "created": "Mới thêm gần đây"
+    },
+    "favorites": "Yêu thích"
+  },
+  "memories": {
+    "untitled": "Chưa đặt tên",
+    "favorite": "Đánh dấu yêu thích",
+    "unfavorite": "Bỏ yêu thích",
+    "backToWall": "Về Tường",
+    "edit": "Sửa",
+    "delete": "Xoá",
+    "form": {
+      "newTitle": "Thêm kỷ niệm",
+      "editTitle": "Sửa kỷ niệm",
+      "thumbnail": "Ảnh đại diện",
+      "choosePhoto": "Chọn ảnh",
+      "photoHint": "Hoặc kéo ảnh vào đây. JPG, PNG, WebP.",
+      "photoRequired": "Kỷ niệm cần một tấm ảnh đại diện.",
+      "changePhoto": "Đổi ảnh",
+      "cropArea": "Vùng cắt ảnh, dùng phím mũi tên để di chuyển",
+      "cropHint": "Kéo ảnh để chọn phần muốn giữ.",
+      "zoom": "Phóng to",
+      "usePhoto": "Dùng ảnh này",
+      "uploading": "Đang tải ảnh lên…",
+      "title": "Tên kỷ niệm (không bắt buộc)",
+      "titlePlaceholder": "Chiếc laptop đầu tiên",
+      "category": "Danh mục",
+      "date": "Ngày kỷ niệm",
+      "tags": "Tag (không bắt buộc)",
+      "tagsPlaceholder": "Gõ rồi nhấn Enter",
+      "tagsFull": "Tối đa {{max}} tag",
+      "removeTag": "Bỏ tag {{tag}}",
+      "content": "Câu chuyện",
+      "save": "Lưu kỷ niệm",
+      "saving": "Đang lưu…",
+      "privateNote": "Chỉ mình bạn xem được.",
+      "draftRestored": "Đã mở lại bản nháp bạn viết dở.",
+      "discardDraft": "Bỏ nháp",
+      "badDate": "Chọn một ngày có thật, không muộn hơn hôm nay.",
+      "contentTooLong": "Câu chuyện dài quá mức lưu được. Bạn bớt lại hoặc tách thành hai kỷ niệm nhé.",
+      "keepMine": "Lưu bản đang sửa",
+      "takeLatest": "Mở bản mới nhất"
+    }
+  },
+  "trash": {
+    "title": "Thùng rác",
+    "lead": "Kỷ niệm đã xoá được giữ {{days}} ngày, sau đó bị xoá hẳn cùng ảnh.",
+    "empty": "Thùng rác trống.",
+    "daysLeft": "Còn {{count}} ngày",
+    "restore": "Khôi phục",
+    "destroy": "Xoá hẳn",
+    "confirm": "Xoá hẳn kỷ niệm này? Không thể lấy lại.",
+    "confirmYes": "Xoá hẳn",
+    "moved": "Đã chuyển vào thùng rác.",
+    "undo": "Hoàn tác"
+  },
+  "onThisDay": {
+    "title": "Ngày này năm xưa",
+    "hide": "Ẩn hôm nay",
+    "yearsAgo": "{{count}} năm trước"
+  },
+  "editor": {
+    "toolbar": "Công cụ soạn thảo",
+    "placeholder": "Kể lại câu chuyện của bạn…",
+    "undo": "Hoàn tác",
+    "redo": "Làm lại",
+    "style": "Kiểu đoạn",
+    "paragraph": "Đoạn văn",
+    "heading": "Tiêu đề {{level}}",
+    "font": "Phông chữ",
+    "fontGroups": {
+      "sans": "Không chân",
+      "serif": "Có chân",
+      "handwriting": "Viết tay",
+      "display": "Trang trí",
+      "mono": "Đơn cách"
+    },
+    "size": "Cỡ chữ",
+    "bold": "Đậm",
+    "italic": "Nghiêng",
+    "underline": "Gạch chân",
+    "strike": "Gạch ngang chữ",
+    "textColor": "Màu chữ",
+    "highlight": "Tô nền chữ",
+    "changeCase": "Đổi hoa, thường",
+    "upper": "CHỮ HOA",
+    "lower": "chữ thường",
+    "titleCase": "Viết Hoa Đầu Từ",
+    "alignLeft": "Căn trái",
+    "alignCenter": "Căn giữa",
+    "alignRight": "Căn phải",
+    "alignJustify": "Căn đều",
+    "bulletList": "Danh sách chấm",
+    "orderedList": "Danh sách số",
+    "quote": "Trích dẫn",
+    "code": "Mã trong dòng",
+    "codeBlock": "Khối mã",
+    "link": "Liên kết",
+    "image": "Chèn ảnh",
+    "line": "Đường kẻ ngang",
+    "clear": "Xoá định dạng",
+    "template": "Chèn dàn ý",
+    "templates": {
+      "tech": "Món đồ công nghệ",
+      "lesson": "Bài học",
+      "trip": "Chuyến đi",
+      "sharing": "Chia sẻ"
+    },
+    "uploading": "Đang tải ảnh lên…",
+    "customColor": "Màu khác",
+    "noColor": "Bỏ màu",
+    "linkAddress": "Địa chỉ liên kết",
+    "applyLink": "Áp dụng",
+    "alt": "Mô tả ảnh",
+    "externalImages": "Ảnh từ trang khác không dán kèm được. Bạn lưu ảnh về máy rồi bấm Chèn ảnh nhé."
   }
 }

@@ -17,8 +17,22 @@ const envSchema = z.object({
     GITHUB_CLIENT_ID: z.string().optional(),
     GITHUB_CLIENT_SECRET: z.string().optional(),
     ADMIN_EMAILS: z.string().optional(),
+    CLOUDINARY_CLOUD_NAME: z.string().trim().optional(),
+    // Key chỉ gồm chữ số. Kiểm ở đây để bắt lỗi dán nhầm secret vào ô key: Cloudinary sẽ lặp lại giá trị đó trong thông báo lỗi
+    CLOUDINARY_API_KEY: z
+        .string()
+        .trim()
+        .regex(/^\d+$/, "CLOUDINARY_API_KEY must contain digits only (swapped with CLOUDINARY_API_SECRET?)")
+        .optional(),
+    CLOUDINARY_API_SECRET: z.string().trim().optional(),
+    CLOUDINARY_FOLDER: z
+        .string()
+        .trim()
+        .regex(/^[\w-]+(\/[\w-]+)*$/, "CLOUDINARY_FOLDER must look like memorypreserve/dev")
+        .optional(),
 });
 
+export type CloudinaryConfig = { cloudName: string; apiKey: string; apiSecret: string; folder: string };
 export type OAuthCredentials = { clientId: string; clientSecret: string };
 
 export type Env = {
@@ -34,6 +48,8 @@ export type Env = {
     oauth: { google?: OAuthCredentials; github?: OAuthCredentials };
     /** Email (chữ thường) được nhận quyền ADMIN khi đăng nhập */
     adminEmails: string[];
+    /** Không có = ảnh lưu trên đĩa máy dev (không xảy ra ở production) */
+    cloudinary?: CloudinaryConfig;
 };
 
 type EnvSource = Record<string, string | undefined>;
@@ -50,6 +66,19 @@ function credentials(name: string, clientId: string | undefined, clientSecret: s
         throw new Error(`${name}_CLIENT_ID and ${name}_CLIENT_SECRET must be set together`);
     }
     return { clientId: clientId.trim(), clientSecret: clientSecret.trim() };
+}
+
+/** Ba biến Cloudinary phải có đủ hoặc bỏ trống cả ba. Production bắt buộc có: đĩa VPS nhỏ, không lưu ảnh ở đó (D-015). */
+function cloudinaryConfig(data: z.infer<typeof envSchema>, isProduction: boolean): CloudinaryConfig | undefined {
+    const { CLOUDINARY_CLOUD_NAME: cloudName, CLOUDINARY_API_KEY: apiKey, CLOUDINARY_API_SECRET: apiSecret } = data;
+    if (cloudName && apiKey && apiSecret) {
+        return { cloudName, apiKey, apiSecret, folder: data.CLOUDINARY_FOLDER ?? `memorypreserve/${isProduction ? "prod" : "dev"}` };
+    }
+    if (cloudName || apiKey || apiSecret) {
+        throw new Error("CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET must be set together");
+    }
+    if (isProduction) throw new Error("CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET are required in production");
+    return undefined;
 }
 
 /** Đọc và kiểm biến môi trường. Sai thì ném lỗi ngay lúc khởi động (chỉ nêu tên biến, không in giá trị). */
@@ -78,6 +107,8 @@ export function loadEnv(source: EnvSource = process.env): Env {
     const google = credentials("GOOGLE", parsed.data.GOOGLE_CLIENT_ID, parsed.data.GOOGLE_CLIENT_SECRET);
     const github = credentials("GITHUB", parsed.data.GITHUB_CLIENT_ID, parsed.data.GITHUB_CLIENT_SECRET);
 
+    const cloudinary = cloudinaryConfig(parsed.data, isProduction);
+
     return {
         nodeEnv: NODE_ENV,
         isProduction,
@@ -91,5 +122,6 @@ export function loadEnv(source: EnvSource = process.env): Env {
             .split(",")
             .map(email => email.trim().toLowerCase())
             .filter(Boolean),
+        ...(cloudinary && { cloudinary }),
     };
 }

@@ -33,7 +33,19 @@ describe("/api/me", () => {
         const res = await server.call("GET", "/api/me", { cookie });
         expect(res.status).toBe(200);
         expect(Object.keys(res.body as object).sort()).toEqual(
-            ["accounts", "createdAt", "displayName", "email", "id", "locale", "reduceMotion", "role", "theme"].sort(),
+            [
+                "accounts",
+                "avatarUrl",
+                "createdAt",
+                "displayName",
+                "email",
+                "id",
+                "locale",
+                "reduceMotion",
+                "role",
+                "storage",
+                "theme",
+            ].sort(),
         );
     });
 

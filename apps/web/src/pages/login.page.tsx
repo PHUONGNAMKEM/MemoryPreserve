@@ -13,7 +13,7 @@ export function LoginPage() {
     const { t } = useTranslation();
     useDocumentTitle(t("auth.title"));
     const [params] = useSearchParams();
-    const redirect = safeRedirectPath(params.get("redirect"));
+    const redirect = safeRedirectPath(params.get("redirect") ?? "/wall");
     const error = params.get("error");
     const { data: me } = useMe();
     const { data: providers } = useAuthProviders();

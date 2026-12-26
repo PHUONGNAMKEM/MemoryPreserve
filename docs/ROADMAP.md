@@ -42,7 +42,7 @@ API: `createApp`, `/health`, header bảo mật, `checkOrigin`, lỗi JSON, `loa
 ## Phase 2: Kho kỷ niệm cá nhân (L)
 
 - Media: `StorageDriver` (Cloudinary + Fake), `POST /api/media` (sharp, 3 cỡ, LQIP, hạn mức), `GET /media/:id/:variant` có kiểm quyền (stream ảnh riêng), job dọn ảnh mồ côi.
-- Memory: model + `MemoryMedia`; API danh sách (cursor; lọc danh mục, album, yêu thích, năm; tìm kiếm; sắp xếp), xem, tạo, sửa, yêu thích, xoá mềm, khôi phục, xoá vĩnh viễn; job dọn thùng rác 30 ngày; sanitize (port từ PortfolioAPI, thêm màu chữ).
+- Memory: model (ảnh gắn bằng `Media.memoryId`, D-031); API danh sách (cursor; lọc danh mục, yêu thích, năm; album ở Phase 4; tìm kiếm; sắp xếp), xem, tạo, sửa, yêu thích, xoá mềm, khôi phục, xoá vĩnh viễn; job dọn thùng rác 30 ngày; sanitize (port từ PortfolioAPI, thêm màu chữ).
 - Web: tạo/sửa (cắt 4:5, nén, editor Tiptap port từ portfolio với icon lucide, mẫu nội dung, nháp tự lưu), Tường (lưới 4:5, LQIP, cuộn vô hạn, lọc, tìm, yêu thích), chi tiết `/m/:id`, thùng rác, "Ngày này năm xưa".
 
 **Cổng 2:** [auto] CRUD của chính mình; **IDOR** (user B nhận 404 với memory và media của A); vượt hạn mức → 413 `QUOTA_EXCEEDED`; PNG giả, SVG, GIF → 400; JPEG có GPS → bản lưu không còn EXIF; sanitize gỡ `<script>`, `onerror`, `javascript:`, ảnh ngoài; "da lat" ra "Đà Lạt"; cursor không trùng, không sót; thùng rác khôi phục và tự dọn đúng hạn. [E2E] tạo kỷ niệm → hiện trên Tường → sửa → yêu thích → xoá → khôi phục. [tay] màn 375 px; Lighthouse trang Tường với 50 kỷ niệm.
@@ -84,4 +84,4 @@ Tham khảo mẫu viền và hiệu ứng ở https://uiverse.io (bạn gợi ý
 
 ## Backlog (chưa cam kết)
 
-Menu điều hướng cho màn hình nhỏ · coverage báo cáo bằng `@vitest/coverage-v8` (cần duyệt dependency) · AI hiểu ngữ cảnh làm lớp kiểm duyệt bổ sung · trang hồ sơ công khai của tác giả · PWA đọc offline · thông báo "bài đã được duyệt" · gói khung theo mùa.
+Menu điều hướng cho màn hình nhỏ · gửi lại form khi lần lưu trước đã thành công nhưng mất phản hồi thì báo nhầm `BAD_MEDIA` · giảm chunk JS chính (577 kB) · coverage báo cáo bằng `@vitest/coverage-v8` (cần duyệt dependency) · AI hiểu ngữ cảnh làm lớp kiểm duyệt bổ sung · trang hồ sơ công khai của tác giả · PWA đọc offline · thông báo "bài đã được duyệt" · gói khung theo mùa.

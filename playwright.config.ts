@@ -3,7 +3,10 @@ import { defineConfig, devices } from "@playwright/test";
 /**
  * E2E chạy trên `npm run dev` (web 5173 + api 3003, DB `memory` ở máy, NODE_ENV=development để có dev-login).
  * Ở máy: dùng lại dev server đang chạy nếu có. CI: tự khởi động.
+ * Đặt E2E_BASE_URL để chạy vào một server khác đã bật sẵn.
  */
+const baseURL = process.env.E2E_BASE_URL ?? "http://localhost:5173";
+
 export default defineConfig({
     testDir: "./e2e",
     fullyParallel: false,
@@ -11,7 +14,7 @@ export default defineConfig({
     retries: process.env.CI ? 1 : 0,
     reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
     use: {
-        baseURL: "http://localhost:5173",
+        baseURL,
         trace: "retain-on-failure",
         screenshot: "only-on-failure",
     },
@@ -19,10 +22,12 @@ export default defineConfig({
         { name: "chromium", use: { ...devices["Desktop Chrome"] } },
         { name: "mobile", use: { ...devices["Pixel 7"] } },
     ],
-    webServer: {
-        command: "npm run dev",
-        url: "http://localhost:5173/api/health",
-        reuseExistingServer: !process.env.CI,
-        timeout: 120_000,
-    },
+    webServer: process.env.E2E_BASE_URL
+        ? undefined
+        : {
+              command: "npm run dev",
+              url: `${baseURL}/api/health`,
+              reuseExistingServer: !process.env.CI,
+              timeout: 120_000,
+          },
 });

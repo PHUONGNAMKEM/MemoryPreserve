@@ -1,6 +1,7 @@
 import type { AuthProvidersResponse, DevLoginInput, Me, OAuthProvider, UpdateMeInput } from "@memory/shared";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { ApiError, apiFetch } from "../../lib/api";
+import { clearAllDrafts } from "../../lib/drafts";
 
 export const ME_QUERY_KEY = ["me"] as const;
 
@@ -51,10 +52,20 @@ export function useUnlinkAccount() {
     });
 }
 
-/** Sau khi đăng xuất hoặc xoá tài khoản: bỏ mọi dữ liệu cũ trong bộ nhớ đệm, đánh dấu chưa đăng nhập */
+/** Phiên hết hạn: RequireAuth thấy ngay và chuyển tới trang đăng nhập. Nháp trên máy được giữ. */
+export function markSessionExpired(queryClient: QueryClient) {
+    queryClient.setQueryData(ME_QUERY_KEY, null);
+    queryClient.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== "auth" && queryKey[0] !== ME_QUERY_KEY[0] });
+}
+
+/**
+ * Người dùng chủ động đăng xuất hoặc xoá tài khoản: bỏ mọi dữ liệu cũ, kể cả nháp trên máy.
+ * Gỡ truy vấn "me" trước khi ghi null để RequireAuth không kịp chuyển sang trang đăng nhập: nơi gọi tự về trang chủ.
+ */
 function useSignedOut() {
     const queryClient = useQueryClient();
     return () => {
+        clearAllDrafts();
         queryClient.removeQueries({ predicate: query => query.queryKey[0] !== "auth" });
         queryClient.setQueryData(ME_QUERY_KEY, null);
     };
