@@ -7,20 +7,17 @@ import { RequireAuth } from "../features/auth/require.auth";
 import { AlbumsPage } from "../pages/albums.page";
 import { DonatePage } from "../pages/donate.page";
 import { HomePage } from "../pages/home.page";
-import { InfoPage } from "../pages/info.page";
 import { LoginPage } from "../pages/login.page";
 import { NotFoundPage } from "../pages/not.found.page";
 import { SettingsPage } from "../pages/settings.page";
 import { TrashPage } from "../pages/trash.page";
 import { WallPage } from "../pages/wall.page";
-import { AdminPage, AlbumDetailPage, EditMemoryPage, MemoryDetailPage, NewMemoryPage } from "./lazy.pages";
+import { AdminPage, AlbumDetailPage, EditMemoryPage, InfoPage, MemoryDetailPage, NewMemoryPage } from "./lazy.pages";
+
+const lazyPage = (page: ReactNode) => <Suspense fallback={<PageLoading />}>{page}</Suspense>;
 
 /** Trang riêng của người dùng: phải đăng nhập; trang tải lười thì có chỗ chờ */
-const privatePage = (page: ReactNode) => (
-    <RequireAuth>
-        <Suspense fallback={<PageLoading />}>{page}</Suspense>
-    </RequireAuth>
-);
+const privatePage = (page: ReactNode) => <RequireAuth>{lazyPage(page)}</RequireAuth>;
 
 /** Bảng route dùng chung cho trình duyệt (main.tsx) và test (createMemoryRouter) */
 export const routes: RouteObject[] = [
@@ -31,10 +28,10 @@ export const routes: RouteObject[] = [
         children: [
             { index: true, element: <HomePage /> },
             { path: "donate", element: <DonatePage /> },
-            { path: "rules", element: <InfoPage page="rules" /> },
-            { path: "privacy", element: <InfoPage page="privacy" /> },
-            { path: "terms", element: <InfoPage page="terms" /> },
-            { path: "data-deletion", element: <InfoPage page="dataDeletion" /> },
+            { path: "rules", element: lazyPage(<InfoPage page="rules" />) },
+            { path: "privacy", element: lazyPage(<InfoPage page="privacy" />) },
+            { path: "terms", element: lazyPage(<InfoPage page="terms" />) },
+            { path: "data-deletion", element: lazyPage(<InfoPage page="dataDeletion" />) },
             { path: "login", element: <LoginPage /> },
             { path: "settings", element: privatePage(<SettingsPage />) },
             { path: "admin", element: privatePage(<AdminPage />) },

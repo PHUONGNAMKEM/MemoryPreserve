@@ -1,12 +1,13 @@
 import { createHash, randomBytes } from "node:crypto";
 import type { CookieOptions } from "express";
+import { POLICY } from "@memory/shared";
 import type { User } from "@prisma/client";
 import type { Env } from "../../config/env";
 import type { Db } from "../../lib/db";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-/** Phiên sống 30 ngày, gia hạn trượt mỗi lần dùng */
-export const SESSION_TTL_MS = 30 * DAY_MS;
+/** Gia hạn trượt mỗi lần dùng */
+export const SESSION_TTL_MS = POLICY.sessionDays * DAY_MS;
 /** Chỉ ghi lại lastSeenAt/expiresAt tối đa 1 lần mỗi giờ để đỡ ghi DB */
 const TOUCH_INTERVAL_MS = 60 * 60 * 1000;
 

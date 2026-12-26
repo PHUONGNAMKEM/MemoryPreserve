@@ -1,0 +1,212 @@
+{
+  "rules": [
+    {
+      "heading": "Private memories",
+      "blocks": [
+        "Every memory is private from the moment you create it. Memory does not read, score or moderate your private memories.",
+        "Even so, your private space is not a place for illegal content, above all images of child abuse, or for files used to attack others."
+      ]
+    },
+    {
+      "heading": "When you publish to the community",
+      "blocks": [
+        "Only memories you publish yourself are considered for the community, and each one is reviewed before anyone else sees it. Do not post:",
+        [
+          "Pornography or sexualised nudity.",
+          "Political propaganda, incitement or attacks.",
+          "Scams, investment or loan solicitations, pyramid schemes.",
+          "Violence, gore, or encouragement of self-harm.",
+          "Hatred or insults based on origin, ethnicity, religion, gender or appearance.",
+          "Drugs, gambling, or trade in banned goods.",
+          "Advertising, spam, or repeated posts made to farm attention.",
+          "Other people's personal information: phone numbers, addresses, documents, or photos taken without their consent."
+        ]
+      ]
+    },
+    {
+      "heading": "Other people's photos and words",
+      "blocks": [
+        "Only post photos you took, photos you are allowed to use, or photos under a free licence. If you quote someone, credit them."
+      ]
+    },
+    {
+      "heading": "If you break the rules",
+      "blocks": [
+        "Your post may be rejected or hidden from the community, with a reason. Serious or repeated violations lead to a suspended account. If you think a decision was wrong, use the Contact link at the bottom of the page."
+      ]
+    }
+  ],
+  "privacy": [
+    {
+      "heading": "What Memory stores",
+      "blocks": [
+        [
+          "When you sign in with Google or GitHub: your display name, email, profile picture and account identifier there. Memory never receives your password, contacts, mail or repositories.",
+          "What you create: memories, photos, albums, frame templates and your choices in Settings.",
+          "Sign-in sessions: when each was last used and the type of browser. A session expires after {{sessionDays}} days without use.",
+          "Server logs: IP address, time and requested path, used to find bugs and stop attacks. Logs never contain the content of memories or your search terms, and are kept for at most {{logDays}} days.",
+          "Activity log: signing in, linking or deleting an account, used to investigate security incidents."
+        ],
+        "GPS location and all hidden information in photos are removed as soon as you upload them."
+      ]
+    },
+    {
+      "heading": "What it is used for",
+      "blocks": [
+        "To let you sign in, to store and show your memories, and to keep the system safe. Nothing else.",
+        "Memory does not sell data, show ads, use tracking tools, or train AI on your memories."
+      ]
+    },
+    {
+      "heading": "Who can see your memories",
+      "blocks": [
+        "Only you. The admin page has no way to view anyone's private memories.",
+        "To be clear: memories are not end-to-end encrypted. The person running the server could technically access the database, and does so only when needed to fix an incident or when required by law. Please do not store passwords, one-time codes or card numbers in memories."
+      ]
+    },
+    {
+      "heading": "Services that help run Memory",
+      "blocks": [
+        [
+          "Cloudinary stores the image files. Its servers may be outside Vietnam. Private photos are stored in a mode that requires a signature, and are only shown through Memory's server after checking that you are signed in.",
+          "Google and GitHub confirm who you are when you sign in. They know that you signed in to Memory, but not what you keep here."
+        ],
+        "Data received from Google is used only to sign you in and show your profile. It is never sold or used for advertising. The only part that leaves Memory's server is your profile picture, stored at Cloudinary like other images."
+      ]
+    },
+    {
+      "heading": "Cookies and data on your device",
+      "blocks": [
+        "Memory uses one cookie to keep you signed in and a temporary one during sign-in. Your browser also keeps your theme, language and unsaved drafts. There are no advertising or tracking cookies."
+      ]
+    },
+    {
+      "heading": "How long it is kept",
+      "blocks": [
+        [
+          "Memories: until you delete them. Memories in the trash are deleted for good after {{trashDays}} days.",
+          "Photos uploaded but not used in any memory: deleted after about {{orphanHours}} hours.",
+          "Database backups, used to recover if the server fails: at most {{backupDays}} days, then deleted automatically."
+        ]
+      ]
+    },
+    {
+      "heading": "Your rights",
+      "blocks": [
+        [
+          "View and edit: all your information is available in your account.",
+          "Take it with you: in Settings, choose Download my data to get a ZIP file with every memory and photo.",
+          "Delete: in Settings, choose Delete account.",
+          "Withdraw consent, ask or complain: use the Contact link at the bottom of the page."
+        ]
+      ]
+    },
+    {
+      "heading": "Children",
+      "blocks": ["Memory is for people aged 16 and over. Under 16, you need permission from a parent or guardian first."]
+    },
+    {
+      "heading": "When this policy changes",
+      "blocks": [
+        "The date at the top of this page changes too. Important changes are announced at the top of every page before they take effect."
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "heading": "What Memory is",
+      "blocks": [
+        "Memory is a free personal project that helps you keep your memories. By using it, you agree to these terms, the Rules and the Privacy policy."
+      ]
+    },
+    {
+      "heading": "Your account",
+      "blocks": [
+        "You sign in with your own Google or GitHub account and keep that account safe. Everyone has a photo storage limit, shown in Settings; each photo can be up to {{uploadMax}} MB."
+      ]
+    },
+    {
+      "heading": "Your content stays yours",
+      "blocks": [
+        "You keep all rights to your photos and writing. You only allow Memory to store them, process them (such as resizing photos) and show them back to you.",
+        "When you publish a memory, you allow Memory to show it publicly in the community. You can take it down at any time, and that permission ends when you do."
+      ]
+    },
+    {
+      "heading": "You may not",
+      "blocks": [
+        [
+          "Store or post illegal content, or content that breaks the Rules.",
+          "Try to view other people's data, disrupt the service, or use automated tools for mass uploads.",
+          "Use Memory as file hosting for other websites."
+        ]
+      ]
+    },
+    {
+      "heading": "What Memory can promise",
+      "blocks": [
+        "Memory is built with care and backed up, but it is a free service, so it is not guaranteed to be always available or to never lose data. For photos that matter, keep the originals and download your data now and then.",
+        "To the extent the law allows, Memory is not liable for damage arising from using, or being unable to use, the service."
+      ]
+    },
+    {
+      "heading": "Donations",
+      "blocks": ["Donations are voluntary, do not unlock extra features and are not refundable."]
+    },
+    {
+      "heading": "Ending",
+      "blocks": [
+        "You can delete your account at any time. Memory may suspend accounts that break these terms. If Memory ever has to shut down, it will give at least {{shutdownDays}} days' notice so you can download your data."
+      ]
+    },
+    {
+      "heading": "Governing law",
+      "blocks": ["These terms are governed by the laws of Vietnam."]
+    }
+  ],
+  "dataDeletion": [
+    {
+      "heading": "Delete your account yourself",
+      "blocks": [
+        [
+          "Sign in and open Settings.",
+          "If you want to keep your memories, choose Download my data first.",
+          "Scroll down to Delete account, type the confirmation word and press the delete button."
+        ]
+      ]
+    },
+    {
+      "heading": "What gets deleted",
+      "blocks": [
+        "Your account, memories, albums, frame templates, sessions and links to Google and GitHub are deleted immediately. Image files on Cloudinary are deleted right after, usually within minutes.",
+        "This cannot be undone."
+      ]
+    },
+    {
+      "heading": "What stays for a while",
+      "blocks": [
+        [
+          "Database backups are deleted automatically after at most {{backupDays}} days.",
+          "Server logs are deleted automatically after at most {{logDays}} days.",
+          "The activity log keeps only a random code that once belonged to the account, with no name or email."
+        ]
+      ]
+    },
+    {
+      "heading": "Deleting only some memories",
+      "blocks": [
+        "Move a memory to the trash, then delete it for good from there. If you do nothing else, the trash is emptied after {{trashDays}} days."
+      ]
+    },
+    {
+      "heading": "Removing access at Google and GitHub",
+      "blocks": [
+        "Deleting your Memory account does not remove Memory from the list of connected apps at Google or GitHub. Remove it in your Google account's security section, or under Applications in GitHub settings."
+      ]
+    },
+    {
+      "heading": "If you cannot sign in",
+      "blocks": ["Use the Contact link at the bottom of the page, writing from the email of the account so we can confirm it is you."]
+    }
+  ]
+}

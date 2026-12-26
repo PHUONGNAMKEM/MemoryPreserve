@@ -33,7 +33,6 @@
     "short": "EN"
   },
   "common": {
-    "draftNotice": "Trang này đang được hoàn thiện. Nội dung chính thức sẽ có trước khi Memory ra mắt.",
     "loading": "Đang tải…",
     "save": "Lưu",
     "saved": "Đã lưu",
@@ -71,25 +70,34 @@
         "body": "Bấm ĐĂNG để chia sẻ. Bài được duyệt trước khi lên cộng đồng; ở đó chỉ có thả tim, lưu và chia sẻ."
       }
     },
-    "ctaWall": "Mở Tường của bạn"
+    "ctaWall": "Mở Tường của bạn",
+    "demo": {
+      "title": "Thử đổi khung",
+      "lead": "Bấm một mẫu để xem ngay. Khi có tài khoản, bạn chọn được nhiều mẫu hơn và tự chỉnh màu, hiệu ứng, sticker.",
+      "photo": "Ảnh mẫu",
+      "frame": "Mẫu khung",
+      "caption": "Đà Lạt, sáng sớm",
+      "alt": "Ảnh mẫu trong khung {{frame}}"
+    }
   },
   "pages": {
     "rules": {
-      "title": "Quy tắc cộng đồng",
-      "lead": "Không đăng nội dung khiêu dâm, chính trị, lừa đảo tài chính, bạo lực, thù ghét, ma tuý, cờ bạc, spam, hay thông tin cá nhân của người khác."
+      "title": "Quy tắc sử dụng",
+      "lead": "Memory là chỗ để giữ những điều đẹp. Vài quy tắc ngắn dưới đây giúp nơi này an toàn cho mọi người."
     },
     "privacy": {
       "title": "Chính sách quyền riêng tư",
-      "lead": "Memory chỉ thu thập những gì cần để bạn đăng nhập và lưu kỷ niệm. Bạn có thể tải dữ liệu về hoặc xoá tài khoản bất cứ lúc nào."
+      "lead": "Memory chỉ giữ những gì cần để bạn đăng nhập và lưu kỷ niệm. Trang này nói rõ giữ gì, để làm gì và bao lâu."
     },
     "terms": {
       "title": "Điều khoản sử dụng",
-      "lead": "Bạn giữ quyền với nội dung của mình. Khi đăng lên cộng đồng, bạn đồng ý tuân theo quy tắc cộng đồng."
+      "lead": "Bản ngắn: kỷ niệm là của bạn, Memory miễn phí, và bạn đừng dùng nó để làm hại người khác."
     },
     "dataDeletion": {
       "title": "Xoá dữ liệu",
-      "lead": "Bạn có thể xoá vĩnh viễn tài khoản và toàn bộ dữ liệu bất cứ lúc nào: đăng nhập, vào Cài đặt, chọn Xoá tài khoản. Kỷ niệm, ảnh và thông tin đăng nhập bị xoá ngay, Memory không giữ bản sao."
-    }
+      "lead": "Bạn có thể xoá vĩnh viễn tài khoản và toàn bộ dữ liệu bất cứ lúc nào, không cần hỏi ai."
+    },
+    "updated": "Cập nhật ngày {{date}}"
   },
   "notFound": {
     "title": "Không tìm thấy trang",

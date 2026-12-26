@@ -33,7 +33,6 @@
     "short": "VI"
   },
   "common": {
-    "draftNotice": "This page is a work in progress. The final version will be ready before Memory launches.",
     "loading": "Loading…",
     "save": "Save",
     "saved": "Saved",
@@ -71,25 +70,34 @@
         "body": "Hit POST to share. Posts are reviewed before they go live; there you can only heart, save and share."
       }
     },
-    "ctaWall": "Open your wall"
+    "ctaWall": "Open your wall",
+    "demo": {
+      "title": "Try a frame",
+      "lead": "Pick one to see it right away. With an account you get many more, plus your own colours, effects and stickers.",
+      "photo": "Sample photo",
+      "frame": "Frame",
+      "caption": "Da Lat, early morning",
+      "alt": "Sample photo in the {{frame}} frame"
+    }
   },
   "pages": {
     "rules": {
-      "title": "Community rules",
-      "lead": "No sexual content, politics, financial scams, violence, hate, drugs, gambling, spam, or other people's personal information."
+      "title": "Rules",
+      "lead": "Memory is a place for good things worth keeping. These short rules keep it safe for everyone."
     },
     "privacy": {
       "title": "Privacy policy",
-      "lead": "Memory only collects what it needs to sign you in and keep your memories. You can download your data or delete your account at any time."
+      "lead": "Memory only keeps what it needs for you to sign in and store memories. This page explains what is kept, why and for how long."
     },
     "terms": {
       "title": "Terms of use",
-      "lead": "You keep the rights to your content. When you post to the community, you agree to follow the community rules."
+      "lead": "In short: your memories are yours, Memory is free, and please do not use it to harm others."
     },
     "dataDeletion": {
       "title": "Data deletion",
-      "lead": "You can permanently delete your account and all of your data at any time: sign in, open Settings, choose Delete account. Memories, photos and sign-in details are removed right away; Memory keeps no copy."
-    }
+      "lead": "You can permanently delete your account and all your data at any time, without asking anyone."
+    },
+    "updated": "Updated on {{date}}"
   },
   "notFound": {
     "title": "Page not found",

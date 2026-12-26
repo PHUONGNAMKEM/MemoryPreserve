@@ -17,6 +17,17 @@ export const DEFAULT_THEME: Theme = "night";
 /** Thumbnail trên tường ảnh cắt theo tỉ lệ 4:5 (rộng / cao) */
 export const THUMBNAIL_ASPECT = 4 / 5;
 
+/**
+ * Con số đã hứa công khai trong trang Quyền riêng tư và Điều khoản (đơn vị: ngày).
+ * Đổi ở đây thì phải đổi cả cấu hình thật: sao lưu và xoay vòng log trên VPS (Phase 6).
+ */
+export const POLICY = {
+    sessionDays: 30,
+    logDays: 30,
+    backupDays: 14,
+    shutdownDays: 30,
+} as const;
+
 export const LIMITS = {
     /** Tiêu đề không bắt buộc với kỷ niệm riêng tư */
     titleMax: 120,

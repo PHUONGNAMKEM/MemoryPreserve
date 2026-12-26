@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import en from "./locales/en/common.json";
+import enLegal from "./locales/en/legal.json";
 import vi from "./locales/vi/common.json";
+import viLegal from "./locales/vi/legal.json";
 
 /** Trải phẳng object dịch thành cặp [khoá "a.b.c", giá trị] */
 function flatten(value: unknown, prefix = ""): [string, unknown][] {
@@ -37,5 +39,18 @@ describe("bản dịch", () => {
         for (const [key, value] of flatten(en)) {
             expect(variables(value), key).toEqual(variables(viMap.get(baseKey(key))));
         }
+    });
+});
+
+describe("văn bản pháp lý", () => {
+    it("hai ngôn ngữ cùng bố cục, cùng con số, không có đoạn rỗng", () => {
+        const variables = (text: string) => (text.match(/{{\w+}}/g) ?? []).sort();
+        const [viItems, enItems] = [flatten(viLegal), flatten(enLegal)];
+        expect(enItems.map(([key]) => key)).toEqual(viItems.map(([key]) => key));
+        enItems.forEach(([key, value], index) => {
+            const other = viItems[index]![1];
+            expect(typeof value === "string" && value && typeof other === "string" && other, key).toBeTruthy();
+            expect(variables(value as string), key).toEqual(variables(other as string));
+        });
     });
 });

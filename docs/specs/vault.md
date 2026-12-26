@@ -37,8 +37,8 @@ Trạng thái: ĐÃ DUYỆT 2026-12-27 · viết 2026-12-27 · Nhánh `feat/p4-v
 
 **Trang tĩnh và trang chủ**
 
-- [ ] Ủng hộ, Quy tắc, Quyền riêng tư, Điều khoản, Xoá dữ liệu có nội dung thật vi/en, bạn duyệt trước khi đóng cổng.
-- [ ] Khách ở trang chủ thử đổi khung trên ảnh mẫu, không cần đăng nhập.
+- [ ] (đã viết, chờ duyệt chữ) Ủng hộ, Quy tắc, Quyền riêng tư, Điều khoản, Xoá dữ liệu có nội dung thật vi/en, bạn duyệt trước khi đóng cổng.
+- [x] Khách ở trang chủ thử đổi khung trên ảnh mẫu, không cần đăng nhập.
 
 **Gia cố**
 

@@ -91,14 +91,28 @@ describe("khung ứng dụng", () => {
 describe("các trang", () => {
     it.each([
         ["/donate", "Ủng hộ Memory"],
-        ["/rules", "Quy tắc cộng đồng"],
+        ["/rules", "Quy tắc sử dụng"],
         ["/privacy", "Chính sách quyền riêng tư"],
         ["/terms", "Điều khoản sử dụng"],
         ["/data-deletion", "Xoá dữ liệu"],
-    ])("%s có tiêu đề “%s”", (path, title) => {
+    ])("%s có tiêu đề “%s”", async (path, title) => {
         renderApp(path);
-        expect(screen.getByRole("heading", { level: 1, name: title })).toBeInTheDocument();
+        expect(await screen.findByRole("heading", { level: 1, name: title }, { timeout: 15_000 })).toBeInTheDocument();
+        // Không còn chỗ trống chưa điền số
+        expect(document.body.textContent).not.toMatch(/{{|undefined/);
         expect(document.title).toBe(`${title} · Memory`);
+    });
+
+    it("khách thử đổi khung ở trang chủ", async () => {
+        const user = userEvent.setup();
+        renderApp();
+        expect(screen.getByRole("img", { name: "Ảnh mẫu trong khung Ảnh lấy liền" })).toBeInTheDocument();
+        await user.click(screen.getByRole("radio", { name: "Phim 35mm" }));
+        const photo = screen.getByRole("img", { name: "Ảnh mẫu trong khung Phim 35mm" });
+        expect(photo.closest(".mf")).toHaveAttribute("data-border", "film");
+        const before = photo.getAttribute("src");
+        await user.click(screen.getByRole("radio", { name: "Bài học" }));
+        expect(screen.getByRole("img", { name: "Ảnh mẫu trong khung Phim 35mm" }).getAttribute("src")).not.toBe(before);
     });
 
     it("đường dẫn lạ hiện trang 404 có link về trang chủ", () => {

@@ -1,0 +1,206 @@
+{
+  "rules": [
+    {
+      "heading": "Kỷ niệm riêng tư",
+      "blocks": [
+        "Mọi kỷ niệm đều riêng tư ngay từ lúc tạo. Memory không đọc, không chấm điểm và không kiểm duyệt kỷ niệm riêng tư của bạn.",
+        "Dù vậy, kho riêng cũng không phải chỗ để cất nội dung phạm pháp, nhất là hình ảnh xâm hại trẻ em, hay file dùng để tấn công người khác."
+      ]
+    },
+    {
+      "heading": "Khi đăng lên cộng đồng",
+      "blocks": [
+        "Chỉ những kỷ niệm bạn tự bấm ĐĂNG mới được xét để lên cộng đồng, và phải qua kiểm duyệt trước khi người khác nhìn thấy. Không đăng:",
+        [
+          "Nội dung khiêu dâm, khoả thân gợi dục.",
+          "Tuyên truyền, kích động hoặc công kích về chính trị.",
+          "Lừa đảo, kêu gọi đầu tư, vay mượn, đa cấp.",
+          "Bạo lực, máu me, cổ vũ tự làm hại bản thân.",
+          "Thù ghét, xúc phạm người khác vì vùng miền, dân tộc, tôn giáo, giới tính hay ngoại hình.",
+          "Ma tuý, cờ bạc, mua bán hàng cấm.",
+          "Quảng cáo, spam, nội dung lặp lại để câu tương tác.",
+          "Thông tin cá nhân của người khác: số điện thoại, địa chỉ, giấy tờ, ảnh chụp khi họ chưa đồng ý."
+        ]
+      ]
+    },
+    {
+      "heading": "Ảnh và chữ của người khác",
+      "blocks": ["Chỉ đăng ảnh do bạn chụp, ảnh bạn được phép dùng, hoặc ảnh có giấy phép tự do. Trích lại lời người khác thì ghi nguồn."]
+    },
+    {
+      "heading": "Nếu vi phạm",
+      "blocks": [
+        "Bài có thể bị từ chối hoặc ẩn khỏi cộng đồng, kèm lý do. Vi phạm nặng hoặc nhiều lần thì tài khoản bị khoá. Nếu bạn thấy xử lý chưa đúng, hãy nhắn qua mục Liên hệ ở cuối trang."
+      ]
+    }
+  ],
+  "privacy": [
+    {
+      "heading": "Memory lưu những gì",
+      "blocks": [
+        [
+          "Khi bạn đăng nhập bằng Google hoặc GitHub: tên hiển thị, email, ảnh đại diện và mã định danh tài khoản ở bên đó. Memory không nhận được mật khẩu, danh bạ, thư hay kho mã nguồn của bạn.",
+          "Những gì bạn tự tạo: kỷ niệm, ảnh, album, mẫu khung, và các lựa chọn trong Cài đặt.",
+          "Phiên đăng nhập: thời điểm dùng gần nhất và loại trình duyệt. Mỗi phiên hết hạn sau {{sessionDays}} ngày không dùng.",
+          "Nhật ký máy chủ: địa chỉ IP, thời điểm và đường dẫn được gọi, để tìm lỗi và chặn tấn công. Nhật ký không chứa nội dung kỷ niệm hay từ khoá bạn tìm, và được giữ tối đa {{logDays}} ngày.",
+          "Nhật ký thao tác: đăng nhập, liên kết hoặc xoá tài khoản, để điều tra khi có sự cố bảo mật."
+        ],
+        "Vị trí GPS và mọi thông tin ẩn trong ảnh bị xoá ngay khi tải lên."
+      ]
+    },
+    {
+      "heading": "Dùng để làm gì",
+      "blocks": [
+        "Để bạn đăng nhập, để lưu và hiện lại kỷ niệm của bạn, và để giữ cho hệ thống an toàn. Chỉ vậy thôi.",
+        "Memory không bán dữ liệu, không đặt quảng cáo, không dùng công cụ theo dõi và không dùng kỷ niệm của bạn để huấn luyện AI."
+      ]
+    },
+    {
+      "heading": "Ai xem được kỷ niệm của bạn",
+      "blocks": [
+        "Chỉ mình bạn. Trang quản trị không có chức năng nào để xem kỷ niệm riêng tư của người dùng.",
+        "Nói cho rõ: kỷ niệm không được mã hoá đầu cuối. Người vận hành máy chủ về mặt kỹ thuật có thể truy cập cơ sở dữ liệu, và chỉ làm vậy khi buộc phải sửa sự cố hoặc khi pháp luật yêu cầu. Bạn đừng lưu mật khẩu, mã OTP hay số thẻ trong kỷ niệm."
+      ]
+    },
+    {
+      "heading": "Những bên giúp Memory hoạt động",
+      "blocks": [
+        [
+          "Cloudinary lưu các file ảnh. Máy chủ của họ có thể nằm ngoài Việt Nam. Ảnh riêng tư được lưu ở chế độ cần chữ ký và chỉ hiện ra qua máy chủ của Memory sau khi kiểm tra đăng nhập.",
+          "Google và GitHub xác nhận bạn là ai lúc đăng nhập. Họ biết bạn đăng nhập vào Memory, nhưng không biết bạn lưu gì ở đây."
+        ],
+        "Dữ liệu nhận từ Google chỉ dùng để đăng nhập và hiện hồ sơ của bạn, không bán, không dùng cho quảng cáo. Phần duy nhất rời khỏi máy chủ Memory là ảnh đại diện, được lưu ở Cloudinary như các ảnh khác."
+      ]
+    },
+    {
+      "heading": "Cookie và dữ liệu trên máy bạn",
+      "blocks": [
+        "Memory dùng một cookie để giữ đăng nhập và một cookie tạm trong lúc đăng nhập. Trình duyệt của bạn cũng giữ lựa chọn giao diện, ngôn ngữ và bản nháp đang viết. Không có cookie quảng cáo hay theo dõi."
+      ]
+    },
+    {
+      "heading": "Giữ trong bao lâu",
+      "blocks": [
+        [
+          "Kỷ niệm: tới khi bạn xoá. Kỷ niệm trong thùng rác bị xoá hẳn sau {{trashDays}} ngày.",
+          "Ảnh tải lên mà không dùng trong kỷ niệm nào: xoá sau khoảng {{orphanHours}} giờ.",
+          "Bản sao lưu cơ sở dữ liệu, để khôi phục khi máy chủ hỏng: tối đa {{backupDays}} ngày, sau đó tự xoá."
+        ]
+      ]
+    },
+    {
+      "heading": "Quyền của bạn",
+      "blocks": [
+        [
+          "Xem và sửa: mọi thông tin đều có ngay trong tài khoản của bạn.",
+          "Mang đi: vào Cài đặt, chọn Tải dữ liệu của tôi để nhận một file ZIP có mọi kỷ niệm và ảnh.",
+          "Xoá: vào Cài đặt, chọn Xoá tài khoản.",
+          "Rút lại đồng ý, hỏi hoặc khiếu nại: nhắn qua mục Liên hệ ở cuối trang."
+        ]
+      ]
+    },
+    {
+      "heading": "Trẻ em",
+      "blocks": ["Memory dành cho người từ 16 tuổi. Dưới 16 tuổi thì cần cha mẹ hoặc người giám hộ đồng ý trước khi dùng."]
+    },
+    {
+      "heading": "Khi chính sách thay đổi",
+      "blocks": ["Ngày cập nhật ở đầu trang sẽ đổi theo. Thay đổi quan trọng được báo bằng thông báo ở đầu mọi trang trước khi áp dụng."]
+    }
+  ],
+  "terms": [
+    {
+      "heading": "Memory là gì",
+      "blocks": [
+        "Memory là một dự án cá nhân, miễn phí, giúp bạn lưu giữ kỷ niệm. Khi dùng Memory, bạn đồng ý với các điều khoản này, với Quy tắc và Chính sách quyền riêng tư."
+      ]
+    },
+    {
+      "heading": "Tài khoản",
+      "blocks": [
+        "Bạn đăng nhập bằng tài khoản Google hoặc GitHub của chính mình và giữ an toàn cho tài khoản đó. Mỗi người có một dung lượng ảnh giới hạn, xem trong Cài đặt; mỗi ảnh tối đa {{uploadMax}} MB."
+      ]
+    },
+    {
+      "heading": "Nội dung của bạn vẫn là của bạn",
+      "blocks": [
+        "Bạn giữ mọi quyền với ảnh và bài viết của mình. Bạn chỉ cho phép Memory lưu, xử lý (như đổi kích thước ảnh) và hiện lại chúng cho bạn.",
+        "Khi bạn bấm ĐĂNG, bạn cho phép Memory hiện kỷ niệm đó công khai trong cộng đồng. Bạn gỡ bài lúc nào cũng được, và quyền này hết khi bài được gỡ."
+      ]
+    },
+    {
+      "heading": "Bạn không được",
+      "blocks": [
+        [
+          "Lưu hoặc đăng nội dung phạm pháp, hay vi phạm Quy tắc.",
+          "Tìm cách xem dữ liệu của người khác, làm gián đoạn dịch vụ, hoặc dùng công cụ tự động để tải lên hàng loạt.",
+          "Dùng Memory làm nơi chứa file cho trang web khác."
+        ]
+      ]
+    },
+    {
+      "heading": "Memory cam kết tới đâu",
+      "blocks": [
+        "Memory được làm cẩn thận và có sao lưu, nhưng đây là dịch vụ miễn phí nên không bảo đảm chạy liên tục hay không bao giờ mất dữ liệu. Với những tấm ảnh quan trọng, bạn nên giữ thêm bản gốc và thỉnh thoảng tải dữ liệu về.",
+        "Trong phạm vi pháp luật cho phép, Memory không chịu trách nhiệm cho thiệt hại phát sinh từ việc dùng hoặc không dùng được dịch vụ."
+      ]
+    },
+    {
+      "heading": "Ủng hộ",
+      "blocks": ["Ủng hộ là tự nguyện, không đổi lấy tính năng riêng và không hoàn lại."]
+    },
+    {
+      "heading": "Kết thúc",
+      "blocks": [
+        "Bạn xoá tài khoản lúc nào cũng được. Memory có thể khoá tài khoản vi phạm. Nếu có ngày phải ngừng hoạt động, Memory báo trước ít nhất {{shutdownDays}} ngày để bạn tải dữ liệu về."
+      ]
+    },
+    {
+      "heading": "Luật áp dụng",
+      "blocks": ["Các điều khoản này theo pháp luật Việt Nam."]
+    }
+  ],
+  "dataDeletion": [
+    {
+      "heading": "Tự xoá tài khoản",
+      "blocks": [
+        [
+          "Đăng nhập rồi mở Cài đặt.",
+          "Nếu muốn giữ lại kỷ niệm, chọn Tải dữ liệu của tôi trước.",
+          "Kéo xuống mục Xoá tài khoản, gõ chữ xác nhận rồi bấm Xoá vĩnh viễn."
+        ]
+      ]
+    },
+    {
+      "heading": "Những gì bị xoá",
+      "blocks": [
+        "Tài khoản, kỷ niệm, album, mẫu khung, phiên đăng nhập và liên kết với Google, GitHub bị xoá ngay. File ảnh trên Cloudinary bị xoá ngay sau đó, thường trong vài phút.",
+        "Việc này không hoàn tác được."
+      ]
+    },
+    {
+      "heading": "Những gì còn lại một thời gian",
+      "blocks": [
+        [
+          "Bản sao lưu cơ sở dữ liệu tự xoá sau tối đa {{backupDays}} ngày.",
+          "Nhật ký máy chủ tự xoá sau tối đa {{logDays}} ngày.",
+          "Nhật ký thao tác chỉ còn một mã ngẫu nhiên từng thuộc về tài khoản, không có tên hay email."
+        ]
+      ]
+    },
+    {
+      "heading": "Chỉ xoá một vài kỷ niệm",
+      "blocks": ["Đưa kỷ niệm vào thùng rác, rồi xoá hẳn trong thùng rác. Nếu không làm gì thêm, thùng rác tự xoá sau {{trashDays}} ngày."]
+    },
+    {
+      "heading": "Gỡ quyền ở Google và GitHub",
+      "blocks": [
+        "Xoá tài khoản Memory không tự gỡ Memory khỏi danh sách ứng dụng đã liên kết ở Google hay GitHub. Bạn gỡ trong phần bảo mật của tài khoản Google, hoặc mục Applications trong cài đặt GitHub."
+      ]
+    },
+    {
+      "heading": "Không đăng nhập được",
+      "blocks": ["Nhắn qua mục Liên hệ ở cuối trang, gửi từ chính email của tài khoản để xác nhận đó là bạn."]
+    }
+  ]
+}
