@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 
-export type InfoPageKind = "donate" | "rules" | "privacy" | "terms" | "dataDeletion";
+export type InfoPageKind = "rules" | "privacy" | "terms" | "dataDeletion";
 
-/** Trang thông tin tạm (Phase 0). Nội dung chính thức và mã QR donate làm ở Phase 4. */
+/** Trang thông tin tạm (Phase 0). Nội dung chính thức làm ở Phase 4. */
 export function InfoPage({ page }: { page: InfoPageKind }) {
     const { t } = useTranslation();
     const title = t(`pages.${page}.title`);

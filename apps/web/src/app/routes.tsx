@@ -5,6 +5,7 @@ import { RootLayout } from "../components/layout/root.layout";
 import { RouteError } from "../components/layout/route.error";
 import { RequireAuth } from "../features/auth/require.auth";
 import { AlbumsPage } from "../pages/albums.page";
+import { DonatePage } from "../pages/donate.page";
 import { HomePage } from "../pages/home.page";
 import { InfoPage } from "../pages/info.page";
 import { LoginPage } from "../pages/login.page";
@@ -12,7 +13,7 @@ import { NotFoundPage } from "../pages/not.found.page";
 import { SettingsPage } from "../pages/settings.page";
 import { TrashPage } from "../pages/trash.page";
 import { WallPage } from "../pages/wall.page";
-import { AlbumDetailPage, EditMemoryPage, MemoryDetailPage, NewMemoryPage } from "./lazy.pages";
+import { AdminPage, AlbumDetailPage, EditMemoryPage, MemoryDetailPage, NewMemoryPage } from "./lazy.pages";
 
 /** Trang riêng của người dùng: phải đăng nhập; trang tải lười thì có chỗ chờ */
 const privatePage = (page: ReactNode) => (
@@ -29,13 +30,14 @@ export const routes: RouteObject[] = [
         errorElement: <RouteError />,
         children: [
             { index: true, element: <HomePage /> },
-            { path: "donate", element: <InfoPage page="donate" /> },
+            { path: "donate", element: <DonatePage /> },
             { path: "rules", element: <InfoPage page="rules" /> },
             { path: "privacy", element: <InfoPage page="privacy" /> },
             { path: "terms", element: <InfoPage page="terms" /> },
             { path: "data-deletion", element: <InfoPage page="dataDeletion" /> },
             { path: "login", element: <LoginPage /> },
             { path: "settings", element: privatePage(<SettingsPage />) },
+            { path: "admin", element: privatePage(<AdminPage />) },
             { path: "wall", element: privatePage(<WallPage />) },
             { path: "albums", element: privatePage(<AlbumsPage />) },
             { path: "albums/:id", element: privatePage(<AlbumDetailPage />) },

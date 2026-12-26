@@ -6,6 +6,8 @@ import { lazy } from "react";
  */
 export const NewMemoryPage = lazy(() => import("../pages/memory.form.page").then(module => ({ default: module.NewMemoryPage })));
 export const EditMemoryPage = lazy(() => import("../pages/memory.form.page").then(module => ({ default: module.EditMemoryPage })));
+/** Chỉ chủ trang mới mở */
+export const AdminPage = lazy(() => import("../pages/admin.page").then(module => ({ default: module.AdminPage })));
 /** Kéo thả (dnd-kit) chỉ dùng trong album */
 export const AlbumDetailPage = lazy(() => import("../pages/album.detail.page").then(module => ({ default: module.AlbumDetailPage })));
 export const MemoryDetailPage = lazy(() => import("../pages/memory.detail.page").then(module => ({ default: module.MemoryDetailPage })));

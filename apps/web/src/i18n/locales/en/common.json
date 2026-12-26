@@ -20,7 +20,9 @@
     "dataDeletion": "Data deletion",
     "wall": "Wall",
     "trash": "Trash",
-    "albums": "Albums"
+    "albums": "Albums",
+    "admin": "Admin",
+    "contact": "Contact"
   },
   "theme": {
     "toLight": "Switch to light theme",
@@ -72,10 +74,6 @@
     "ctaWall": "Open your wall"
   },
   "pages": {
-    "donate": {
-      "title": "Support Memory",
-      "lead": "Memory is free for everyone. If you find it useful, you can chip in for server costs with a bank QR code."
-    },
     "rules": {
       "title": "Community rules",
       "lead": "No sexual content, politics, financial scams, violence, hate, drugs, gambling, spam, or other people's personal information."
@@ -606,6 +604,59 @@
       "exported_other": "Downloaded on {{date}} · {{count}} memories",
       "memories": "All memories",
       "noPhoto": "Photo not available"
+    }
+  },
+  "donate": {
+    "title": "Support Memory",
+    "lead": "Memory is free for everyone. If you find it useful, you can help with server costs by bank transfer.",
+    "empty": "Memory is not taking donations right now. Enjoy it freely; telling your friends already helps a lot.",
+    "qrAlt": "Bank transfer QR code",
+    "bank": "Bank",
+    "accountNo": "Account number",
+    "holder": "Account holder",
+    "copy": "Copy account number",
+    "copied": "Account number copied.",
+    "copyFailed": "Your browser blocked copying. Press and hold the number to copy it."
+  },
+  "announcement": {
+    "label": "Announcement",
+    "dismiss": "Dismiss announcement"
+  },
+  "admin": {
+    "title": "Admin",
+    "lead": "Changes here appear on the site for everyone right away. Every save is written to the audit log.",
+    "unchanged": "Nothing to save yet.",
+    "donate": {
+      "title": "Donations",
+      "lead": "Shown on the Support page when there is a QR code or an account number. Empty fields are hidden.",
+      "qrFile": "Choose a QR code image",
+      "qrAdd": "Upload QR code",
+      "qrChange": "Replace QR code",
+      "qrRemove": "Remove QR code",
+      "qrRemoveConfirm": "Remove the QR code from the Support page?",
+      "qrHint": "Replacing or removing takes effect immediately. Scan it yourself after uploading.",
+      "badAccount": "Use only unaccented letters, digits, spaces, dots and hyphens in the account number.",
+      "messageVi": "Message (Vietnamese)",
+      "messageEn": "Message (English; if empty, the Vietnamese one is used)"
+    },
+    "contact": {
+      "title": "Contact",
+      "label": "Email or https link (Facebook, Zalo…)",
+      "hint": "Shown publicly at the bottom of every page. Leave empty to hide it.",
+      "invalid": "Enter an email address or a link starting with https://"
+    },
+    "announcement": {
+      "title": "Announcement",
+      "lead": "A line of text at the top of every page. People can dismiss it; editing the text shows it to everyone again.",
+      "enabled": "Show the announcement",
+      "enHint": "If empty, English readers see the Vietnamese text.",
+      "needText": "Add the Vietnamese text before turning it on."
+    },
+    "quota": {
+      "title": "Storage",
+      "label": "Photo storage per person (MB)",
+      "hint": "Lowering this deletes nothing; people over the limit just cannot upload more.",
+      "invalid": "Enter a whole number from {{min}} to {{max}}."
     }
   }
 }

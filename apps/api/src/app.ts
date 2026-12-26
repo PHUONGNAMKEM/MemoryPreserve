@@ -17,6 +17,7 @@ import { mediaFileRoutes, mediaUploadRoutes } from "./modules/media/media.routes
 import type { StorageDriver } from "./modules/media/storage";
 import { memoryRoutes } from "./modules/memories/memory.routes";
 import { loadSession } from "./modules/session/session.middleware";
+import { adminRoutes, siteRoutes } from "./modules/settings/settings.routes";
 import { usersRoutes } from "./modules/users/users.routes";
 
 export type AppDeps = {
@@ -124,6 +125,8 @@ export function createApp({
     api.use("/frame-textures", frameTextureRoutes({ db, storage }));
     api.use("/memories", memoryRoutes({ db, storage }));
     api.use("/albums", albumRoutes({ db }));
+    api.use("/site", siteRoutes({ db }));
+    api.use("/admin", adminRoutes({ db, storage }));
     app.use("/api", api);
 
     app.use("/media", loadSession(env, db), mediaFileRoutes({ db, storage }));

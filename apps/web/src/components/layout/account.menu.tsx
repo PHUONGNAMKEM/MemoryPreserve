@@ -16,6 +16,8 @@ const MENU_LINKS = [
     { to: "/settings", label: "nav.settings" },
 ] as const;
 
+const ADMIN_LINK = { to: "/admin", label: "nav.admin" } as const;
+
 /** Góc phải header: "Đăng nhập" khi chưa đăng nhập, ảnh đại diện (hoặc chữ cái đầu) + menu khi đã đăng nhập */
 export function AccountMenu() {
     const { t } = useTranslation();
@@ -73,7 +75,7 @@ export function AccountMenu() {
                         {me.email ? <p className="truncate text-xs text-fg-muted">{me.email}</p> : null}
                     </div>
                     <div className="my-1 border-t border-line" />
-                    {MENU_LINKS.map(link => (
+                    {[...MENU_LINKS, ...(me.role === "ADMIN" ? [ADMIN_LINK] : [])].map(link => (
                         <Link
                             key={link.to}
                             to={link.to}

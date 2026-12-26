@@ -27,7 +27,10 @@ export const LIMITS = {
     tagMax: 30,
     /** Độ dài HTML của nội dung (ảnh nằm riêng, không tính) */
     contentMax: 200_000,
+    /** Hạn mức khi admin chưa đặt mức khác */
     defaultQuotaMB: 100,
+    quotaMinMB: 10,
+    quotaMaxMB: 10_000,
     uploadMaxMB: 10,
     trashRetentionDays: 30,
     /** Ảnh không thuộc kỷ niệm nào bị xoá sau chừng này giờ */
@@ -50,4 +53,6 @@ export const LIMITS = {
     /** Số kỷ niệm trong một album, và số kỷ niệm thêm/bớt trong một lần */
     albumItemsMax: 300,
     albumBatchMax: 100,
+    donateMessageMax: 500,
+    announcementMax: 300,
 } as const;

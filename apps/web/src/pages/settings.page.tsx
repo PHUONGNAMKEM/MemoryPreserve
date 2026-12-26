@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router";
 import { buttonStyles } from "../components/ui/button.styles";
 import { inputStyles } from "../components/ui/input.styles";
+import { Section } from "../components/ui/section";
 import { oauthStartUrl, useAuthProviders, useDeleteAccount, useMe, useUnlinkAccount, useUpdateMe } from "../features/auth/auth.api";
 import { usePreferences } from "../features/auth/usePreferences";
 import { DataExportPanel } from "../features/export/data.export";
@@ -42,15 +43,6 @@ export function SettingsPage() {
             </Section>
             <DangerSection />
         </div>
-    );
-}
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-    return (
-        <section className="mt-10 border-t border-line pt-6">
-            <h2 className="text-lg font-semibold">{title}</h2>
-            {children}
-        </section>
     );
 }
 

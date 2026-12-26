@@ -31,9 +31,9 @@ Trạng thái: ĐÃ DUYỆT 2026-12-27 · viết 2026-12-27 · Nhánh `feat/p4-v
 
 **Quản trị**
 
-- [ ] Người thường gọi `/api/admin/*` nhận 404, không thấy mục Quản trị.
-- [ ] Sửa phần ủng hộ (ảnh QR, ngân hàng, số tài khoản, chủ tài khoản, lời nhắn vi/en), kênh liên hệ, hạn mức mặc định, thông báo chung (vi/en, bật/tắt). Mỗi lần sửa ghi `AuditLog`.
-- [ ] Không có API hay màn hình nào cho admin xem kỷ niệm riêng tư.
+- [x] Người thường gọi `/api/admin/*` nhận 404, không thấy mục Quản trị.
+- [x] Sửa phần ủng hộ (ảnh QR, ngân hàng, số tài khoản, chủ tài khoản, lời nhắn vi/en), kênh liên hệ, hạn mức mặc định, thông báo chung (vi/en, bật/tắt). Mỗi lần sửa ghi `AuditLog`.
+- [x] Không có API hay màn hình nào cho admin xem kỷ niệm riêng tư.
 
 **Trang tĩnh và trang chủ**
 

@@ -52,7 +52,8 @@ export const requireUser: RequestHandler = (req: Request, _res: Response, next: 
     next();
 };
 
+/** Khách và người thường đều nhận 404, như thể trang quản trị không tồn tại */
 export const requireAdmin: RequestHandler = (req, _res, next) => {
-    if (currentAuth(req).user.role !== "ADMIN") throw new HttpError(403, "FORBIDDEN", "Admin only");
+    if (req.auth?.user.role !== "ADMIN") throw new HttpError(404, "NOT_FOUND", "Not found");
     next();
 };

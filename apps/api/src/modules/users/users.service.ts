@@ -10,9 +10,10 @@ const PROVIDER_ID: Record<Account["provider"], OAuthProvider> = { GOOGLE: "googl
 const PROVIDER_ENUM: Record<OAuthProvider, Account["provider"]> = { google: "GOOGLE", github: "GITHUB" };
 
 async function toMe(db: Db, user: User): Promise<Me> {
-    const [accounts, avatar] = await Promise.all([
+    const [accounts, avatar, quota] = await Promise.all([
         db.account.findMany({ where: { userId: user.id }, select: { provider: true, email: true }, orderBy: { createdAt: "asc" } }),
         db.media.findFirst({ where: { ownerId: user.id, kind: "AVATAR" }, select: { id: true }, orderBy: { createdAt: "desc" } }),
+        quotaBytes(db, user),
     ]);
     return {
         id: user.id,
@@ -25,7 +26,7 @@ async function toMe(db: Db, user: User): Promise<Me> {
         defaultFrame: readFrame(user.defaultFrame),
         accounts: accounts.map(account => ({ provider: PROVIDER_ID[account.provider], email: account.email })),
         avatarUrl: avatar ? mediaUrl(avatar.id, "lg") : null,
-        storage: { usedBytes: Number(user.storageUsed), quotaBytes: quotaBytes(user) },
+        storage: { usedBytes: Number(user.storageUsed), quotaBytes: quota },
         createdAt: user.createdAt.toISOString(),
     };
 }

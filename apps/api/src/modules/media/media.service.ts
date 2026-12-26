@@ -13,7 +13,15 @@ const DELETE_CONCURRENCY = 8;
 /** Hoa văn chỉ hiện ở viền mỏng nên không cần lớn như ảnh */
 const TEXTURE_MAX_SIDE = 1200;
 
-export const quotaBytes = (user: Pick<User, "storageQuotaMB">) => (user.storageQuotaMB ?? LIMITS.defaultQuotaMB) * MB;
+/** Ảnh đại diện và ảnh của trang không tính vào hạn mức */
+const UNMETERED: readonly Media["kind"][] = ["AVATAR", "SYSTEM"];
+
+/** Hạn mức đặt riêng cho người dùng, không có thì lấy mức chung trong trang Quản trị */
+export async function quotaBytes(db: Pick<Db, "setting">, user: Pick<User, "storageQuotaMB">): Promise<number> {
+    if (user.storageQuotaMB !== null) return user.storageQuotaMB * MB;
+    const setting = await db.setting.findUnique({ where: { key: "defaultQuotaMB" } });
+    return (typeof setting?.value === "number" ? setting.value : LIMITS.defaultQuotaMB) * MB;
+}
 
 export const toMediaInfo = ({ id, width, height, lqip }: MediaInfo): MediaInfo => ({ id, width, height, lqip });
 
@@ -76,10 +84,11 @@ export async function uploadMedia(db: Db, storage: StorageDriver, user: User, ki
 
     const reserved = image.webp.length;
     const storageKey = newStorageKey(user.id);
+    const quota = await quotaBytes(db, user);
     await db.$transaction(async tx => {
         // Kiểm và cộng trong một câu lệnh: nhiều ảnh gửi song song không vượt được hạn mức
         const { count } = await tx.user.updateMany({
-            where: { id: user.id, storageUsed: { lte: quotaBytes(user) - reserved } },
+            where: { id: user.id, storageUsed: { lte: quota - reserved } },
             data: { storageUsed: { increment: reserved } },
         });
         if (count === 0) throw new HttpError(413, "QUOTA_EXCEEDED", "Storage quota exceeded");
@@ -103,6 +112,14 @@ export async function storeAvatar(db: Db, storage: StorageDriver, userId: string
     return store(db, storage, { storageKey, ownerId: userId, kind: "AVATAR" }, image);
 }
 
+/** Ảnh của trang do admin tải lên, ai cũng xem được */
+export async function storeSystemImage(db: Db, storage: StorageDriver, adminId: string, file: Buffer): Promise<Media> {
+    const image = await processImage(file, { maxSide: 1200 });
+    const storageKey = newStorageKey(adminId);
+    await db.storageDeletion.create({ data: { storageKey } });
+    return store(db, storage, { storageKey, ownerId: adminId, kind: "SYSTEM" }, image);
+}
+
 /**
  * Tính lại dung lượng đã dùng từ các ảnh đang có. Server bị tắt giữa lúc tải ảnh thì phần giữ chỗ không ai trả lại,
  * người dùng mất dần hạn mức. Bỏ qua ai có ảnh tải lên sau `idleSince`, vì chỗ giữ của họ còn hiệu lực.
@@ -110,13 +127,13 @@ export async function storeAvatar(db: Db, storage: StorageDriver, userId: string
 export async function reconcileStorageUsed(db: Db, idleSince: Date): Promise<number> {
     const drifted = await db.$queryRaw<{ id: string }[]>`
         SELECT u.id FROM users u
-        LEFT JOIN media m ON m.owner_id = u.id AND m.kind <> 'AVATAR'
+        LEFT JOIN media m ON m.owner_id = u.id AND m.kind NOT IN ('AVATAR', 'SYSTEM')
         GROUP BY u.id, u.storage_used HAVING u.storage_used <> COALESCE(SUM(m.bytes), 0)`;
     let fixed = 0;
     for (const { id } of drifted) {
         fixed += await db.$executeRaw`
             UPDATE users SET storage_used =
-                (SELECT COALESCE(SUM(m.bytes), 0) FROM media m WHERE m.owner_id = ${id} AND m.kind <> 'AVATAR')
+                (SELECT COALESCE(SUM(m.bytes), 0) FROM media m WHERE m.owner_id = ${id} AND m.kind NOT IN ('AVATAR', 'SYSTEM'))
             WHERE id = ${id} AND NOT EXISTS (
                 SELECT 1 FROM storage_deletions d
                 WHERE LEFT(d.storage_key, CHAR_LENGTH(${`u_${id}/`})) = ${`u_${id}/`} AND d.created_at >= ${idleSince})`;
@@ -137,7 +154,7 @@ export async function deleteMediaRows(tx: Tx, media: Removable[]): Promise<void>
 
     const freed = new Map<string, number>();
     for (const { ownerId, kind, bytes } of media) {
-        if (kind !== "AVATAR") freed.set(ownerId, (freed.get(ownerId) ?? 0) + bytes);
+        if (!UNMETERED.includes(kind)) freed.set(ownerId, (freed.get(ownerId) ?? 0) + bytes);
     }
     for (const [id, bytes] of freed) {
         await tx.user.updateMany({ where: { id }, data: { storageUsed: { decrement: bytes } } });

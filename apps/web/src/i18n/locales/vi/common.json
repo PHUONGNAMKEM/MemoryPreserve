@@ -20,7 +20,9 @@
     "dataDeletion": "Xoá dữ liệu",
     "wall": "Tường",
     "trash": "Thùng rác",
-    "albums": "Album"
+    "albums": "Album",
+    "admin": "Quản trị",
+    "contact": "Liên hệ"
   },
   "theme": {
     "toLight": "Chuyển sang giao diện sáng",
@@ -72,10 +74,6 @@
     "ctaWall": "Mở Tường của bạn"
   },
   "pages": {
-    "donate": {
-      "title": "Ủng hộ Memory",
-      "lead": "Memory miễn phí cho mọi người. Nếu thấy hữu ích, bạn có thể góp chi phí máy chủ qua mã QR ngân hàng."
-    },
     "rules": {
       "title": "Quy tắc cộng đồng",
       "lead": "Không đăng nội dung khiêu dâm, chính trị, lừa đảo tài chính, bạo lực, thù ghét, ma tuý, cờ bạc, spam, hay thông tin cá nhân của người khác."
@@ -601,6 +599,59 @@
       "exported": "Tải về ngày {{date}} · {{count}} kỷ niệm",
       "memories": "Toàn bộ kỷ niệm",
       "noPhoto": "Ảnh không tải được"
+    }
+  },
+  "donate": {
+    "title": "Ủng hộ Memory",
+    "lead": "Memory miễn phí cho mọi người. Nếu thấy hữu ích, bạn có thể góp chi phí máy chủ bằng chuyển khoản ngân hàng.",
+    "empty": "Memory hiện chưa nhận ủng hộ. Bạn cứ dùng thoải mái, giới thiệu cho bạn bè là đã giúp nhiều rồi.",
+    "qrAlt": "Mã QR chuyển khoản",
+    "bank": "Ngân hàng",
+    "accountNo": "Số tài khoản",
+    "holder": "Chủ tài khoản",
+    "copy": "Chép số tài khoản",
+    "copied": "Đã chép số tài khoản.",
+    "copyFailed": "Trình duyệt không cho chép. Bạn nhấn giữ vào số để chép nhé."
+  },
+  "announcement": {
+    "label": "Thông báo",
+    "dismiss": "Đóng thông báo"
+  },
+  "admin": {
+    "title": "Quản trị",
+    "lead": "Những gì sửa ở đây hiện ngay trên trang cho mọi người. Mỗi lần lưu đều được ghi vào nhật ký.",
+    "unchanged": "Chưa có gì thay đổi.",
+    "donate": {
+      "title": "Ủng hộ",
+      "lead": "Hiện ở trang Ủng hộ khi có mã QR hoặc số tài khoản. Ô nào bỏ trống thì không hiện.",
+      "qrFile": "Chọn ảnh mã QR",
+      "qrAdd": "Tải mã QR lên",
+      "qrChange": "Đổi mã QR",
+      "qrRemove": "Gỡ mã QR",
+      "qrRemoveConfirm": "Gỡ mã QR khỏi trang Ủng hộ?",
+      "qrHint": "Đổi hoặc gỡ là có hiệu lực ngay. Nhớ tự quét thử sau khi tải lên.",
+      "badAccount": "Số tài khoản chỉ gồm chữ không dấu, số, dấu cách, dấu chấm và gạch ngang.",
+      "messageVi": "Lời nhắn (tiếng Việt)",
+      "messageEn": "Lời nhắn (tiếng Anh, bỏ trống thì dùng bản tiếng Việt)"
+    },
+    "contact": {
+      "title": "Liên hệ",
+      "label": "Email hoặc link https (Facebook, Zalo…)",
+      "hint": "Hiện công khai ở cuối mọi trang. Bỏ trống thì không hiện.",
+      "invalid": "Cần một địa chỉ email hoặc link bắt đầu bằng https://"
+    },
+    "announcement": {
+      "title": "Thông báo chung",
+      "lead": "Dòng chữ ở đầu mọi trang. Người dùng đóng được; sửa nội dung thì hiện lại cho tất cả.",
+      "enabled": "Đang hiện thông báo",
+      "enHint": "Bỏ trống thì người dùng tiếng Anh thấy bản tiếng Việt.",
+      "needText": "Cần có nội dung tiếng Việt trước khi bật."
+    },
+    "quota": {
+      "title": "Dung lượng",
+      "label": "Dung lượng ảnh của mỗi người (MB)",
+      "hint": "Giảm mức này không xoá ảnh của ai; người đã vượt mức chỉ không tải thêm được.",
+      "invalid": "Nhập số nguyên từ {{min}} tới {{max}}."
     }
   }
 }
