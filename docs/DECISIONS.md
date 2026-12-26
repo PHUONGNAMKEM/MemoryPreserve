@@ -3,6 +3,13 @@
 > Quyết định mới thêm lên ĐẦU. Không xoá quyết định cũ: đánh dấu "Bị thay thế bởi D-xxx".
 > D-001 đến D-014 chốt qua 3 vòng phỏng vấn ngày 2026-12-25. D-015 trở đi chốt sau khi duyệt kế hoạch.
 
+## D-036 · 2026-12-27 · Xuất PNG trên trình duyệt bằng `modern-screenshot`
+
+- **Quyết định:** tờ ảnh 360×450 (`ExportStage`) vẽ bằng chính `<FrameShell>`, `renderPng` chụp ở mức 3 lần thành 1080×1350. Tờ ảnh đặt bằng toạ độ và thẻ `<div>`, bỏ bóng đổ của khung, vì Firefox và Safari vẽ lại flex, `margin` mặc định và `box-shadow` không đúng trong ảnh SVG.
+- **Lý do:** chỉ một cách vẽ khung cho trang và ảnh tải về; server ít RAM không phải làm gì. Đo cả 38 mẫu so với ảnh chụp trang: Chromium và Firefox trùng khớp, WebKit lệch nhiều nhất 2,4% số điểm ảnh (nét mảnh).
+- **Phương án đã loại:** vẽ trên server bằng trình duyệt ẩn (nặng cho VPS); tự vẽ lại từng mẫu bằng canvas (hai cách vẽ, dễ lệch nhau).
+- **Trạng thái:** Có hiệu lực
+
 ## D-035 · 2026-12-27 · Deploy một lần, sau khi xong mọi phase
 
 - **Quyết định:** (bạn chốt) làm hết các phase trên máy rồi mới đưa lên VPS. Phần deploy và các mục `[prod]` của Phase 4 chuyển sang Phase 6. Cộng đồng vẫn có công tắc bật/tắt, nên ngày ra mắt có thể mở riêng kho cá nhân trước (D-001, D-025).

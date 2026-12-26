@@ -3,6 +3,15 @@
 > Trước khi sửa một lỗi: tìm ở đây (theo triệu chứng, tên file, từ khoá).
 > Sau khi sửa: thêm mục mới lên ĐẦU, theo mẫu ở cuối file.
 
+## L-013 · 2026-12-27 · Trên Safari khung mất phần lót dưới ảnh (dải trắng của Polaroid)
+
+- **Triệu chứng:** Chrome và Firefox vẽ đúng, Safari/WebKit cho ảnh tràn xuống che mất lớp lót và dòng tên. Phát hiện khi thử xuất PNG trên cả 3 trình duyệt; E2E chỉ chạy Chromium nên Phase 3 không thấy.
+- **Nguyên nhân gốc:** `.mf-mat` có chiều cao từ `aspect-ratio`, ảnh bên trong dùng `height: 100%`. WebKit không coi chiều cao đó là xác định khi có thêm padding.
+- **Cách sửa:** `.mf-mat { height: 125cqi }` (4:5 theo bề rộng khung).
+- **Test chống tái phát:** `e2e/frames.spec.ts` đo chiều cao khung ở Chromium; WebKit kiểm bằng ảnh khi đổi `frames.css` (chưa có trong CI).
+- **Quy tắc rút ra:** đổi CSS của khung thì xem cả trên WebKit, không chỉ Chrome.
+- **Vùng code liên quan:** `features/frames/frames.css`
+
 ## L-012 · 2026-12-27 · Không bấm được "Lưu kỷ niệm", đổi khung mà không thấy gì
 
 - **Triệu chứng:** chọn ảnh xong bấm "Đổi khung" thì trình chỉnh vẽ trên tranh minh hoạ, chọn khung xong form không đổi, nút Lưu mờ mà không nói lý do.
