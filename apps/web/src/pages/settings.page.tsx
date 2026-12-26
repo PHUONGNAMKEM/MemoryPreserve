@@ -33,6 +33,7 @@ export function SettingsPage() {
             <ProfileSection me={me} />
             <AppearanceSection me={me} />
             <AccountsSection me={me} />
+            <StorageSection me={me} />
             <DangerSection />
         </div>
     );
@@ -219,6 +220,28 @@ function AccountsSection({ me }: { me: Me }) {
                     {t("common.genericError")}
                 </p>
             ) : null}
+        </Section>
+    );
+}
+
+const MB = 1024 * 1024;
+
+function StorageSection({ me }: { me: Me }) {
+    const { t, i18n } = useTranslation();
+    const { usedBytes, quotaBytes } = me.storage;
+    const megabytes = (bytes: number) => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(bytes / MB);
+    const percent = quotaBytes > 0 ? Math.min(100, (usedBytes / quotaBytes) * 100) : 100;
+
+    return (
+        <Section title={t("settings.storage.title")}>
+            <p className="mt-1 text-sm text-fg-muted">
+                {t("settings.storage.used", { used: megabytes(usedBytes), quota: megabytes(quotaBytes) })}
+            </p>
+            {/* Con số đã có ở dòng trên, thanh này chỉ để nhìn */}
+            <div aria-hidden="true" className="mt-3 h-2 overflow-hidden rounded-full bg-surface-strong">
+                <div className={`h-full rounded-full ${percent >= 90 ? "bg-heart" : "bg-fg-muted"}`} style={{ width: `${percent}%` }} />
+            </div>
+            <p className="mt-2 text-sm text-fg-muted">{t("settings.storage.hint")}</p>
         </Section>
     );
 }

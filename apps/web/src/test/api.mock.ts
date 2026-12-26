@@ -2,8 +2,8 @@ import type { Me } from "@memory/shared";
 import { vi } from "vitest";
 
 type Reply = { status: number; body?: unknown };
-type Handler = Reply | ((request: { body: unknown }) => Reply);
-export type ApiCall = { method: string; path: string; body: unknown };
+type Handler = Reply | ((request: { body: unknown; search: URLSearchParams }) => Reply);
+export type ApiCall = { method: string; path: string; search: string; body: unknown };
 
 /** Mặc định: chưa đăng nhập, bật Google + GitHub */
 export const DEFAULT_ROUTES: Record<string, Handler> = {
@@ -21,6 +21,8 @@ export function makeMe(overrides: Partial<Me> = {}): Me {
         theme: "night",
         reduceMotion: false,
         accounts: [{ provider: "google", email: "dat@example.com" }],
+        avatarUrl: null,
+        storage: { usedBytes: 0, quotaBytes: 100 * 1024 * 1024 },
         createdAt: "2026-12-25T00:00:00.000Z",
         ...overrides,
     };
@@ -38,11 +40,14 @@ export function mockApi(routes: Record<string, Handler> = {}) {
         vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
             const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
             const method = init?.method ?? "GET";
-            const path = url.split("?")[0] ?? url;
-            const body: unknown = typeof init?.body === "string" ? JSON.parse(init.body) : undefined;
-            calls.push({ method, path, body });
+            const [path = url, search = ""] = url.split("?");
+            const body: unknown = typeof init?.body === "string" ? JSON.parse(init.body) : (init?.body ?? undefined);
+            calls.push({ method, path, search, body });
             const handler = table[`${method} ${path}`];
-            const reply = typeof handler === "function" ? handler({ body }) : (handler ?? { status: 404, body: { code: "NOT_FOUND" } });
+            const reply =
+                typeof handler === "function"
+                    ? handler({ body, search: new URLSearchParams(search) })
+                    : (handler ?? { status: 404, body: { code: "NOT_FOUND" } });
             return new Response(reply.status === 204 ? null : JSON.stringify(reply.body ?? {}), {
                 status: reply.status,
                 headers: { "content-type": "application/json" },

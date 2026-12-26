@@ -9,7 +9,13 @@ function initialOf(name: string) {
     return ([...name.trim()][0] ?? "?").toLocaleUpperCase("vi");
 }
 
-/** Góc phải header: "Đăng nhập" khi chưa đăng nhập, chữ cái đầu + menu khi đã đăng nhập */
+const MENU_LINKS = [
+    { to: "/wall", label: "nav.wall" },
+    { to: "/trash", label: "nav.trash" },
+    { to: "/settings", label: "nav.settings" },
+] as const;
+
+/** Góc phải header: "Đăng nhập" khi chưa đăng nhập, ảnh đại diện (hoặc chữ cái đầu) + menu khi đã đăng nhập */
 export function AccountMenu() {
     const { t } = useTranslation();
     const navigate = useNavigate();
@@ -55,9 +61,9 @@ export function AccountMenu() {
                 aria-expanded={open}
                 aria-controls={menuId}
                 aria-label={t("nav.accountMenu", { name: me.displayName })}
-                className="ml-1 inline-flex size-9 items-center justify-center rounded-full bg-surface-strong text-sm font-semibold text-fg transition hover:bg-line"
+                className="ml-1 inline-flex size-9 items-center justify-center overflow-hidden rounded-full bg-surface-strong text-sm font-semibold text-fg transition hover:bg-line"
             >
-                {initialOf(me.displayName)}
+                {me.avatarUrl ? <img src={me.avatarUrl} alt="" className="size-full object-cover" /> : initialOf(me.displayName)}
             </button>
             {open ? (
                 <div id={menuId} className="absolute right-0 mt-2 w-60 rounded-xl border border-line bg-canvas p-2 shadow-xl">
@@ -66,13 +72,16 @@ export function AccountMenu() {
                         {me.email ? <p className="truncate text-xs text-fg-muted">{me.email}</p> : null}
                     </div>
                     <div className="my-1 border-t border-line" />
-                    <Link
-                        to="/settings"
-                        onClick={() => setOpen(false)}
-                        className="block rounded-lg px-3 py-2 text-sm text-fg-muted transition hover:bg-surface-strong hover:text-fg"
-                    >
-                        {t("nav.settings")}
-                    </Link>
+                    {MENU_LINKS.map(link => (
+                        <Link
+                            key={link.to}
+                            to={link.to}
+                            onClick={() => setOpen(false)}
+                            className="block rounded-lg px-3 py-2 text-sm text-fg-muted transition hover:bg-surface-strong hover:text-fg"
+                        >
+                            {t(link.label)}
+                        </Link>
+                    ))}
                     <button
                         type="button"
                         disabled={logout.isPending}

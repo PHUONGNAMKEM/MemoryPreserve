@@ -6,7 +6,7 @@ import { useMe } from "./auth.api";
 /** Bọc trang cần đăng nhập: chưa đăng nhập thì chuyển tới /login, kèm đường quay lại */
 export function RequireAuth({ children }: { children: ReactNode }) {
     const { t } = useTranslation();
-    const { data: me, isPending, isError } = useMe();
+    const { data: me, isPending, isLoadingError } = useMe();
     const location = useLocation();
 
     if (isPending) {
@@ -16,7 +16,8 @@ export function RequireAuth({ children }: { children: ReactNode }) {
             </p>
         );
     }
-    if (isError) {
+    // Chỉ khi chưa từng tải được: mạng chập chờn lúc tải lại nền không được làm mất form đang viết
+    if (isLoadingError) {
         return (
             <p className="mx-auto max-w-3xl px-4 py-16 text-fg-muted sm:px-6" role="alert">
                 {t("common.genericError")}

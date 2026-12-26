@@ -5,6 +5,7 @@ import lessonScene from "../assets/demo/lesson.svg";
 import techScene from "../assets/demo/tech.svg";
 import travelScene from "../assets/demo/travel.svg";
 import { buttonStyles } from "../components/ui/button.styles";
+import { useMe } from "../features/auth/auth.api";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 
 type DemoFrame = { category: MemoryCategory; scene: string; className: string };
@@ -24,6 +25,7 @@ const FEATURES = ["private", "frames", "community"] as const;
 export function HomePage() {
     const { t } = useTranslation();
     useDocumentTitle(t("brand.tagline"));
+    const { data: me } = useMe();
 
     return (
         <>
@@ -32,10 +34,9 @@ export function HomePage() {
                     <h1 className="text-4xl leading-[1.15] font-semibold tracking-tight text-balance sm:text-5xl">{t("home.title")}</h1>
                     <p className="mt-5 max-w-xl text-lg leading-relaxed text-fg-muted">{t("home.subtitle")}</p>
                     <div className="mt-8 flex flex-wrap items-center gap-3">
-                        <span className={buttonStyles.upcoming} aria-disabled="true">
-                            {t("home.ctaStart")}
-                            <span className="rounded-full bg-surface-strong px-2 py-0.5 text-xs font-medium">{t("common.comingSoon")}</span>
-                        </span>
+                        <Link to={me ? "/wall" : "/login?redirect=%2Fwall"} className={buttonStyles.primary}>
+                            {t(me ? "home.ctaWall" : "home.ctaStart")}
+                        </Link>
                         <Link to="/donate" className={buttonStyles.secondary}>
                             {t("home.ctaDonate")}
                         </Link>
