@@ -9,7 +9,7 @@ import {
     type MediaInfo,
 } from "@memory/shared";
 import { X } from "lucide-react";
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import demoScene from "../../assets/demo/travel.svg";
@@ -18,6 +18,7 @@ import { BorderTab } from "./border.tab";
 import { DecorTab, EffectTab } from "./look.tabs";
 import { FrameShell } from "./memory.frame";
 import { MineTab } from "./mine.tab";
+import { useTextureLibrary, withoutTexture } from "./useTextureLibrary";
 
 const TABS = ["presets", "border", "effects", "decor", "mine"] as const;
 type Tab = (typeof TABS)[number];
@@ -35,10 +36,13 @@ export type FrameEditorProps = {
     error?: string | null;
     onApply: (frame: FrameConfig) => void;
     onClose: () => void;
+    /** Hoa văn đã bị xoá thật trên server, kể cả khi sau đó người dùng bấm Huỷ */
+    onTextureDeleted?: (id: string) => void;
 };
 
 /** Hộp thoại chọn và chỉnh khung. Chỉ báo kết quả qua `onApply`; nơi gọi lo việc lưu. */
-export function FrameEditor({ value, photo, title, date, applyLabel, busy = false, error, onApply, onClose }: FrameEditorProps) {
+export function FrameEditor(props: FrameEditorProps) {
+    const { value, photo, title, date, applyLabel, busy = false, error, onApply, onClose, onTextureDeleted } = props;
     const { t } = useTranslation();
     const id = useId();
     const dialogRef = useRef<HTMLDialogElement>(null);
@@ -46,7 +50,16 @@ export function FrameEditor({ value, photo, title, date, applyLabel, busy = fals
     const [tab, setTab] = useState<Tab>("presets");
     const customized = Object.keys(frame).length > 2; // nhiều hơn { v, preset }
 
-    useEffect(() => {
+    const textures = useTextureLibrary({
+        onUploaded: mediaId => change({ border: { kind: "texture", mediaId } }),
+        onDeleted: mediaId => {
+            setFrame(current => withoutTexture(current, mediaId));
+            onTextureDeleted?.(mediaId);
+        },
+    });
+
+    // Layout effect: phải đóng trước khi React gỡ <dialog>, trình duyệt mới trả tiêu điểm về nút đã mở nó
+    useLayoutEffect(() => {
         const dialog = dialogRef.current;
         dialog?.showModal();
         // Mẫu đang dùng có thể nằm cuối danh sách. (jsdom chưa có scrollIntoView)
@@ -157,7 +170,7 @@ export function FrameEditor({ value, photo, title, date, applyLabel, busy = fals
                             {tab === "presets" ? (
                                 <PresetTab selected={frame.preset} onSelect={preset => setFrame({ v: 1, preset })} photo={image} />
                             ) : tab === "border" ? (
-                                <BorderTab frame={frame} change={change} />
+                                <BorderTab frame={frame} change={change} textures={textures} />
                             ) : tab === "effects" ? (
                                 <EffectTab frame={frame} change={change} />
                             ) : tab === "decor" ? (

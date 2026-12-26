@@ -356,6 +356,25 @@ describe("thêm và sửa kỷ niệm", () => {
         await waitFor(() => expect(localStorage.getItem(draftKey)).toContain('"preset":"neon"'), { timeout: 2000 });
     }, 20_000);
 
+    it("nháp dùng hoa văn đã bị xoá: báo rõ, viền về theo mẫu, bấm Lưu lần nữa là được", async () => {
+        const user = userEvent.setup();
+        const frame = { v: 1, preset: "film", border: { kind: "texture", mediaId: "t".repeat(24) } } as const;
+        const calls = mockApi({
+            ...emptyWall,
+            "GET /api/memories/m1": { status: 200, body: makeDetail({ frame }) },
+            "PATCH /api/memories/m1": ({ body }) =>
+                (body as Pick<MemoryDetail, "frame">).frame?.border
+                    ? { status: 400, body: { code: "BAD_TEXTURE" } }
+                    : { status: 200, body: makeDetail({ frame: { v: 1, preset: "film" } }) },
+        });
+        const router = renderApp("/memories/m1/edit");
+        await user.click(await screen.findByRole("button", { name: "Lưu kỷ niệm" }, SLOW));
+        expect(await screen.findByRole("alert")).toHaveTextContent("viền trở về theo mẫu");
+        await user.click(screen.getByRole("button", { name: "Lưu kỷ niệm" }));
+        await waitFor(() => expect(router.state.location.pathname).toBe("/m/m1"));
+        expect(calls.filter(call => call.method === "PATCH").at(-1)?.body).toMatchObject({ frame: { v: 1, preset: "film" } });
+    }, 20_000);
+
     it("bài vừa được sửa ở máy khác: hỏi trước khi ghi đè; chọn bản mới nhất thì form nạp lại", async () => {
         const user = userEvent.setup();
         let stored = makeDetail();

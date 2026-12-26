@@ -1,6 +1,7 @@
 import { LIMITS, type FrameConfig, type FrameTemplate, type Me, type MediaInfo, type MemoryDetail, type MemoryPage } from "@memory/shared";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { sweepOrphanMedia } from "../src/jobs/cleanup";
+import { assertOwnTexture, deleteTexture } from "../src/modules/frames/frame.service";
 import { createUser, loginAs, startTestServer, testDb, type TestServer } from "./helpers";
 import { fakeStorage, uploadImage } from "./media.helpers";
 
@@ -225,6 +226,42 @@ describe("hoa văn tự tải", () => {
         const before = ((await me.call("GET", "/api/me")).body as Me).storage.usedBytes;
         await expect(texture(me)).rejects.toThrow(/409.*TEXTURE_LIMIT/);
         expect(((await me.call("GET", "/api/me")).body as Me).storage.usedBytes).toBe(before);
+    });
+
+    it("tải nhiều hoa văn cùng lúc cũng không vượt 10, dung lượng vẫn khớp", async () => {
+        const me = await signedIn();
+        for (let i = 0; i < LIMITS.frameTexturesMax - 1; i += 1) await texture(me);
+        const results = await Promise.allSettled([1, 2, 3].map(() => texture(me)));
+        expect(results.filter(({ status }) => status === "fulfilled")).toHaveLength(1);
+        const rows = await testDb.media.findMany({ where: { ownerId: me.user.id } });
+        expect(rows).toHaveLength(LIMITS.frameTexturesMax);
+        const sum = rows.reduce((total, { bytes }) => total + bytes, 0);
+        expect(((await me.call("GET", "/api/me")).body as Me).storage.usedBytes).toBe(sum);
+    });
+
+    it("xoá hoa văn đúng lúc đang lưu khung dùng nó: lệnh xoá chờ lưu xong rồi gỡ viền, không để lại khung trỏ tới ảnh đã mất", async () => {
+        const me = await signedIn();
+        const memory = await createMemory(me);
+        const { id } = await texture(me);
+        let removing: Promise<void> | undefined;
+        await testDb.$transaction(async tx => {
+            await assertOwnTexture(tx, me.user.id, textured(id));
+            removing = deleteTexture(testDb, storage.driver, me.user.id, id);
+            await new Promise(resolve => setTimeout(resolve, 300)); // không có khoá thì lệnh xoá đã chạy xong ở đây
+            await tx.memory.update({ where: { id: memory.id }, data: { frame: textured(id) } });
+        });
+        await removing;
+        expect(await frameOf(me, memory.id)).toEqual({ v: 1, preset: "film", corner: "soft" });
+    });
+
+    it("xoá hoa văn khi kỷ niệm đang ở thùng rác: khôi phục thì viền về theo mẫu", async () => {
+        const me = await signedIn();
+        const { id } = await texture(me);
+        const memory = await createMemory(me, textured(id));
+        await me.call("DELETE", `/api/memories/${memory.id}`);
+        expect((await me.call("DELETE", `/api/frame-textures/${id}`)).status).toBe(204);
+        await me.call("POST", `/api/memories/${memory.id}/restore`);
+        expect(await frameOf(me, memory.id)).toEqual({ v: 1, preset: "film", corner: "soft" });
     });
 
     it("xoá tài khoản: mẫu và hoa văn đi theo", async () => {

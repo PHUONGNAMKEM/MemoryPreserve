@@ -15,6 +15,8 @@ export function MineTab({ frame, onPick, photo }: { frame: FrameConfig; onPick: 
     const { t } = useTranslation();
     const nameId = useId();
     const [name, setName] = useState("");
+    /** Khung lúc bấm đặt hoặc bỏ mặc định: chỉnh tiếp thì chữ "Đã lưu" không còn đúng */
+    const [savedFor, setSavedFor] = useState<FrameConfig | null>(null);
     const templates = useFrameTemplates();
     const create = useCreateTemplate();
     const update = useUpdateTemplate();
@@ -24,11 +26,20 @@ export function MineTab({ frame, onPick, photo }: { frame: FrameConfig; onPick: 
     const items = templates.data?.items ?? [];
     const full = items.length >= LIMITS.frameTemplatesMax;
     const error = create.error ?? update.error ?? remove.error ?? updateMe.error ?? templates.error;
-    const busy = create.isPending || update.isPending || remove.isPending;
+    const busy = create.isPending || update.isPending || remove.isPending || updateMe.isPending;
+
+    /** Lỗi của thao tác trước không được che kết quả của thao tác mới */
+    const clearResults = () => [create, update, remove, updateMe].forEach(mutation => mutation.reset());
+    function setDefault(defaultFrame: FrameConfig | null) {
+        clearResults();
+        setSavedFor(frame);
+        updateMe.mutate({ defaultFrame });
+    }
 
     function save(event: FormEvent) {
         event.preventDefault();
         event.stopPropagation(); // hộp thoại nằm trong form của kỷ niệm: không gửi luôn form ngoài
+        clearResults();
         create.mutate({ name: name.trim(), config: frame }, { onSuccess: () => setName("") });
     }
 
@@ -38,26 +49,16 @@ export function MineTab({ frame, onPick, photo }: { frame: FrameConfig; onPick: 
                 <h3 className="text-sm font-semibold">{t("frames.defaultTitle")}</h3>
                 <p className="mt-1 text-sm text-fg-muted">{t("frames.defaultHint")}</p>
                 <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-                    <button
-                        type="button"
-                        className={buttonStyles.secondary}
-                        disabled={updateMe.isPending}
-                        onClick={() => updateMe.mutate({ defaultFrame: frame })}
-                    >
+                    <button type="button" className={buttonStyles.secondary} disabled={busy} onClick={() => setDefault(frame)}>
                         {t("frames.setDefault")}
                     </button>
                     {me?.defaultFrame ? (
-                        <button
-                            type="button"
-                            className={linkButton}
-                            disabled={updateMe.isPending}
-                            onClick={() => updateMe.mutate({ defaultFrame: null })}
-                        >
+                        <button type="button" className={linkButton} disabled={busy} onClick={() => setDefault(null)}>
                             {t("frames.clearDefault")}
                         </button>
                     ) : null}
                     <span role="status" className="text-sm text-fg-muted">
-                        {updateMe.isSuccess ? t("common.saved") : ""}
+                        {updateMe.isSuccess && savedFor === frame ? t("common.saved") : ""}
                     </span>
                 </div>
             </section>
@@ -97,8 +98,14 @@ export function MineTab({ frame, onPick, photo }: { frame: FrameConfig; onPick: 
                                 photo={photo}
                                 busy={busy}
                                 onPick={() => onPick(template.config)}
-                                onReplace={() => update.mutate({ id: template.id, config: frame })}
-                                onDelete={() => remove.mutate(template.id)}
+                                onReplace={() => {
+                                    clearResults();
+                                    update.mutate({ id: template.id, config: frame });
+                                }}
+                                onDelete={() => {
+                                    clearResults();
+                                    remove.mutate(template.id);
+                                }}
                             />
                         </li>
                     ))}

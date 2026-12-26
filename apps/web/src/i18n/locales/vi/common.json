@@ -267,7 +267,8 @@
       "keepMine": "Lưu bản đang sửa",
       "takeLatest": "Mở bản mới nhất",
       "cropHintSmallest": "Ảnh đang ở mức nhỏ nhất nên chỉ trượt được theo một chiều. Phóng to thêm để kéo cả ngang lẫn dọc.",
-      "recrop": "Cắt lại"
+      "recrop": "Cắt lại",
+      "textureGone": "Hoa văn của khung đã bị xoá nên viền trở về theo mẫu. Bạn bấm Lưu kỷ niệm lần nữa nhé."
     }
   },
   "trash": {

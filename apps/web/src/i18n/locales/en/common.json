@@ -267,7 +267,8 @@
       "keepMine": "Save my version",
       "takeLatest": "Open the latest version",
       "cropHintSmallest": "The photo is at its smallest, so it only slides one way. Zoom in to drag it both ways.",
-      "recrop": "Crop again"
+      "recrop": "Crop again",
+      "textureGone": "The pattern on this frame was deleted, so the border is back to its preset. Please save the memory again."
     }
   },
   "trash": {

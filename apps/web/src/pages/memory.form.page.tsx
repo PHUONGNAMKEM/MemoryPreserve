@@ -1,5 +1,6 @@
 import {
     DEFAULT_CATEGORY,
+    frameTextureId,
     isCalendarDate,
     LIMITS,
     MEMORY_CATEGORIES,
@@ -16,6 +17,7 @@ import { buttonStyles } from "../components/ui/button.styles";
 import { inputStyles } from "../components/ui/input.styles";
 import { useMe } from "../features/auth/auth.api";
 import { FrameEditor } from "../features/frames/frame.editor";
+import { withoutTexture } from "../features/frames/useTextureLibrary";
 import { useMemory, useSaveMemory } from "../features/memories/memories.api";
 import { TagInput } from "../features/memories/tag.input";
 import { ThumbnailPicker } from "../features/memories/thumbnail.picker";
@@ -122,8 +124,11 @@ function MemoryForm({ memory, onReload }: MemoryFormProps) {
             // Dọn nháp kể cả khi người dùng đã rời trang trong lúc lưu, nhưng khi đó không kéo họ quay lại
             clear();
             if (mounted.current) void navigate(`/m/${saved.id}`, { replace: true });
-        } catch {
-            // Lỗi hiện qua save.error
+        } catch (error) {
+            // Lỗi hiện qua save.error. Hoa văn trong nháp cũ đã bị xoá ở nơi khác: đưa viền về theo mẫu để lần lưu sau qua được
+            const texture = frameTextureId(value.frame);
+            if (texture && error instanceof ApiError && error.code === "BAD_TEXTURE")
+                change({ frame: withoutTexture(value.frame, texture) });
         }
     }
 
@@ -133,6 +138,7 @@ function MemoryForm({ memory, onReload }: MemoryFormProps) {
     }
 
     const conflict = save.error instanceof ApiError && save.error.code === "CONFLICT";
+    const textureGone = save.error instanceof ApiError && save.error.code === "BAD_TEXTURE";
 
     return (
         <form onSubmit={submit} noValidate className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
@@ -258,7 +264,11 @@ function MemoryForm({ memory, onReload }: MemoryFormProps) {
 
             {problem === "content" || save.isError ? (
                 <p role="alert" className="mt-6 text-sm text-heart">
-                    {problem === "content" ? t("memories.form.contentTooLong") : errorText(save.error, t)}
+                    {problem === "content"
+                        ? t("memories.form.contentTooLong")
+                        : textureGone
+                          ? t("memories.form.textureGone")
+                          : errorText(save.error, t)}
                 </p>
             ) : null}
             {conflict ? (
@@ -303,6 +313,7 @@ function MemoryForm({ memory, onReload }: MemoryFormProps) {
                         setFraming(false);
                     }}
                     onClose={() => setFraming(false)}
+                    onTextureDeleted={mediaId => change({ frame: withoutTexture(value.frame, mediaId) })}
                 />
             ) : null}
         </form>

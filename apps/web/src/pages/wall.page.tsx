@@ -1,5 +1,5 @@
 import { LIMITS, MEMORY_CATEGORIES, MEMORY_SORTS, type MemoryCategory, type MemorySort } from "@memory/shared";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 import { buttonStyles } from "../components/ui/button.styles";
@@ -54,6 +54,11 @@ export function WallPage() {
     // null = không ở chế độ chọn. Chỉ tính những thẻ đang hiện: thẻ bị bộ lọc ẩn đi thì không đổi khung lén.
     const [picked, setPicked] = useState<ReadonlySet<string> | null>(null);
     const [changed, setChanged] = useState(0);
+    const selectButton = useRef<HTMLButtonElement>(null);
+    // Đổi khung xong thì thanh chọn (có nút vừa bấm) biến mất: đưa tiêu điểm về nút Chọn nhiều
+    useEffect(() => {
+        if (changed) selectButton.current?.focus();
+    }, [changed]);
     const selected = picked ? items.filter(({ id }) => picked.has(id)) : [];
     const full = selected.length >= LIMITS.bulkFrameMax;
     function toggle(id: string, checked: boolean) {
@@ -71,6 +76,7 @@ export function WallPage() {
                 <div className="flex flex-wrap gap-2">
                     {items.length > 0 || picked ? (
                         <button
+                            ref={selectButton}
                             type="button"
                             className={buttonStyles.secondary}
                             onClick={() => {

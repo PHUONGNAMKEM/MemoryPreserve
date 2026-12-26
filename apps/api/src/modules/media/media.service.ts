@@ -20,6 +20,12 @@ export const toMediaInfo = ({ id, width, height, lqip }: MediaInfo): MediaInfo =
 /** Mọi file của một user nằm dưới tiền tố này; `reconcileStorageUsed` dựa vào đó để biết ai đang tải ảnh */
 const newStorageKey = (ownerId: string) => `u_${ownerId}/${randomBytes(16).toString("hex")}`;
 
+async function assertTextureRoom(tx: Tx, ownerId: string): Promise<void> {
+    if ((await tx.media.count({ where: { ownerId, kind: "FRAME_TEXTURE" } })) >= LIMITS.frameTexturesMax) {
+        throw new HttpError(409, "TEXTURE_LIMIT", `At most ${LIMITS.frameTexturesMax} frame textures`);
+    }
+}
+
 /**
  * Đưa file lên storage rồi ghi DB. Khoá phải nằm sẵn trong hàng chờ xoá TRƯỚC khi tải lên và được gỡ ra khi mọi thứ xong:
  * lỗi hay tắt server giữa chừng thì job dọn vẫn biết file nào là rác. `reserved` là dung lượng đã giữ chỗ.
@@ -35,6 +41,11 @@ async function store(
         throw new HttpError(502, "STORAGE_UNAVAILABLE", "Image storage is unavailable", { cause });
     });
     return db.$transaction(async tx => {
+        // Đếm lại sau khi khoá user: lúc giữ chỗ, các ảnh đang tải song song chưa có trong bảng
+        if (kind === "FRAME_TEXTURE") {
+            await tx.$queryRaw`SELECT id FROM users WHERE id = ${ownerId} FOR UPDATE`;
+            await assertTextureRoom(tx, ownerId);
+        }
         const media = await tx.media.create({
             data: {
                 ownerId,
@@ -72,9 +83,7 @@ export async function uploadMedia(db: Db, storage: StorageDriver, user: User, ki
             data: { storageUsed: { increment: reserved } },
         });
         if (count === 0) throw new HttpError(413, "QUOTA_EXCEEDED", "Storage quota exceeded");
-        if (kind === "FRAME_TEXTURE" && (await tx.media.count({ where: { ownerId: user.id, kind } })) >= LIMITS.frameTexturesMax) {
-            throw new HttpError(409, "TEXTURE_LIMIT", `At most ${LIMITS.frameTexturesMax} frame textures`);
-        }
+        if (kind === "FRAME_TEXTURE") await assertTextureRoom(tx, user.id); // báo sớm, khỏi tải lên rồi mới từ chối
         await tx.storageDeletion.create({ data: { storageKey } });
     });
 

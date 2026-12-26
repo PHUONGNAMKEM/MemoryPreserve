@@ -1,13 +1,4 @@
-import {
-    FRAME_CORNERS,
-    FRAME_GLOWS,
-    LIMITS,
-    mediaUrl,
-    resolveFrame,
-    type FrameBorder,
-    type FrameBorderKind,
-    type MediaInfo,
-} from "@memory/shared";
+import { FRAME_CORNERS, FRAME_GLOWS, LIMITS, mediaUrl, resolveFrame, type FrameBorder, type FrameBorderKind } from "@memory/shared";
 import { X } from "lucide-react";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -15,7 +6,7 @@ import { buttonStyles } from "../../components/ui/button.styles";
 import { errorText } from "../../lib/error.text";
 import { ACCEPTED_IMAGES } from "../../lib/image";
 import { Choices, ColorInput, Section, type FrameTabProps } from "./editor.controls";
-import { useDeleteTexture, useFrameTextures, useUploadTexture } from "./frames.api";
+import type { TextureLibrary } from "./useTextureLibrary";
 
 type Gradient = Extract<FrameBorder, { kind: "gradient" }>;
 
@@ -38,12 +29,11 @@ const START: Record<Exclude<FrameBorderKind, "texture">, FrameBorder> = {
     gradient: { kind: "gradient", colors: GRADIENTS[0]!, angle: 100, spin: false },
 };
 
-export function BorderTab({ frame, change }: FrameTabProps) {
+export function BorderTab({ frame, change, textures }: FrameTabProps & { textures: TextureLibrary }) {
     const { t } = useTranslation();
     const { border } = frame;
     const resolved = resolveFrame(frame);
-    const textures = useFrameTextures();
-    const items = textures.data?.items ?? [];
+    const { items } = textures;
     const setBorder = (next: FrameBorder | undefined) => change({ border: next });
 
     // Chưa có hoa văn nào thì chưa chọn được: phần tải lên nằm ngay bên dưới
@@ -76,12 +66,9 @@ export function BorderTab({ frame, change }: FrameTabProps) {
             ) : null}
             {border?.kind === "gradient" ? <GradientFields value={border} onChange={setBorder} /> : null}
             <Textures
-                items={items}
+                library={textures}
                 selected={border?.kind === "texture" ? border.mediaId : null}
                 onSelect={mediaId => setBorder({ kind: "texture", mediaId })}
-                onDeleted={mediaId => {
-                    if (border?.kind === "texture" && border.mediaId === mediaId) setBorder(undefined);
-                }}
             />
             <Choices
                 legend={t("frames.corner")}
@@ -169,24 +156,29 @@ function GradientFields({ value, onChange }: { value: Gradient; onChange: (borde
 }
 
 type TexturesProps = {
-    items: MediaInfo[];
+    library: TextureLibrary;
     selected: string | null;
     onSelect: (id: string) => void;
-    onDeleted: (id: string) => void;
 };
 
 /** Thư viện hoa văn: ảnh của người dùng làm nền cho viền */
-function Textures({ items, selected, onSelect, onDeleted }: TexturesProps) {
+function Textures({ library, selected, onSelect }: TexturesProps) {
     const { t } = useTranslation();
     const inputRef = useRef<HTMLInputElement>(null);
-    const upload = useUploadTexture();
-    const remove = useDeleteTexture();
-    const error = upload.error ?? remove.error;
+    const { items, error, loadError } = library;
 
     return (
         <div>
             <p className="text-sm font-semibold">{t("frames.textures")}</p>
             <p className="mt-1 text-sm text-fg-muted">{t("frames.texturesHint", { max: LIMITS.frameTexturesMax })}</p>
+            {loadError ? (
+                <p role="alert" className="mt-2 text-sm text-heart">
+                    {errorText(loadError, t)}{" "}
+                    <button type="button" onClick={library.reload} className="font-semibold underline underline-offset-4">
+                        {t("common.retry")}
+                    </button>
+                </p>
+            ) : null}
             {items.length > 0 ? (
                 <ul className="mt-3 flex flex-wrap gap-3">
                     {items.map(({ id }, index) => (
@@ -203,10 +195,9 @@ function Textures({ items, selected, onSelect, onDeleted }: TexturesProps) {
                             <button
                                 type="button"
                                 aria-label={t("frames.deleteTexture", { index: index + 1 })}
-                                disabled={remove.isPending}
+                                disabled={library.isRemoving}
                                 onClick={() => {
-                                    if (window.confirm(t("frames.deleteTextureConfirm")))
-                                        remove.mutate(id, { onSuccess: () => onDeleted(id) });
+                                    if (window.confirm(t("frames.deleteTextureConfirm"))) library.remove(id);
                                 }}
                                 className="absolute -top-2 -right-2 rounded-full border border-line bg-canvas p-1 text-fg-muted hover:text-fg"
                             >
@@ -226,17 +217,16 @@ function Textures({ items, selected, onSelect, onDeleted }: TexturesProps) {
                 onChange={event => {
                     const file = event.target.files?.[0];
                     event.target.value = "";
-                    remove.reset();
-                    if (file) upload.mutate(file, { onSuccess: ({ id }) => onSelect(id) });
+                    if (file) library.upload(file);
                 }}
             />
             <button
                 type="button"
-                disabled={upload.isPending || items.length >= LIMITS.frameTexturesMax}
+                disabled={library.isUploading || items.length >= LIMITS.frameTexturesMax}
                 onClick={() => inputRef.current?.click()}
                 className={`${buttonStyles.secondary} mt-3`}
             >
-                {upload.isPending ? t("memories.form.uploading") : t("frames.uploadTexture")}
+                {library.isUploading ? t("memories.form.uploading") : t("frames.uploadTexture")}
             </button>
             {error ? (
                 <p role="alert" className="mt-2 text-sm text-heart">

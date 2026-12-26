@@ -36,6 +36,7 @@ test("chỉnh khung từ đầu tới cuối", async ({ page }, testInfo) => {
     await expect(preview).toHaveAttribute("data-border", "gallery");
     await editor.getByRole("button", { name: "Dùng khung này" }).click();
     await expect(editor).toBeHidden();
+    await expect(page.getByRole("button", { name: "Đổi khung" })).toBeFocused();
     await page.getByRole("button", { name: "Lưu kỷ niệm" }).click();
     await expect(page).toHaveURL(/\/m\/[a-z0-9]+$/);
     await expect(frame).toHaveAttribute("data-border", "gallery");
@@ -75,6 +76,7 @@ test("chỉnh khung từ đầu tới cuối", async ({ page }, testInfo) => {
     await editor.getByText("Hoàng hôn", { exact: true }).click();
     await editor.getByRole("button", { name: "Đổi khung 2 kỷ niệm" }).click();
     await expect(page.getByText("Đã đổi khung cho 2 kỷ niệm.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Chọn nhiều" })).toBeFocused();
     await expect(page.locator('.mf[data-border="sunset"]')).toHaveCount(2);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 
@@ -91,6 +93,7 @@ test("chỉnh khung từ đầu tới cuối", async ({ page }, testInfo) => {
     await expect(preview).toHaveAttribute("data-border", "gallery");
     await page.keyboard.press("Escape");
     await expect(editor).toBeHidden();
+    await expect(page.getByRole("button", { name: "Đổi khung" })).toBeFocused();
     await expect(frame).toHaveAttribute("data-border", "gallery");
     await expect(frame.locator('.mf-p[data-kind="fireflies"]').first()).toBeAttached();
 

@@ -35,6 +35,18 @@ function openEditor(props: Partial<FrameEditorProps> = {}) {
 const preview = () => screen.getByTestId("frame-preview").querySelector(".mf")!;
 const openTab = (user: ReturnType<typeof userEvent.setup>, name: string) => user.click(screen.getByRole("tab", { name }));
 
+/** Giữ các request `method` lại tới khi gọi hàm trả về */
+function holdRequests(method: string) {
+    const send = globalThis.fetch;
+    let release = () => {};
+    const gate = new Promise<void>(resolve => (release = resolve));
+    vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
+        if (init?.method === method) await gate;
+        return send(input, init);
+    });
+    return () => release();
+}
+
 beforeEach(async () => {
     await i18n.changeLanguage("vi");
     mockApi(signedIn);
@@ -124,6 +136,7 @@ describe("Trình chỉnh khung", () => {
         let full = false;
         const calls = mockApi({
             ...signedIn,
+            "PATCH /api/me": { status: 200, body: makeMe() },
             "POST /api/frame-templates": () =>
                 full
                     ? { status: 409, body: { code: "TEMPLATE_LIMIT" } }
@@ -141,6 +154,10 @@ describe("Trình chỉnh khung", () => {
         await waitFor(() => expect(screen.getByLabelText("Tên mẫu")).toHaveValue(""));
         await user.type(screen.getByLabelText("Tên mẫu"), "Nữa{Enter}");
         expect(await screen.findByRole("alert")).toHaveTextContent("Bạn đã lưu đủ số mẫu tối đa");
+        // Thao tác tiếp theo thành công thì câu lỗi cũ phải mất
+        await user.click(screen.getByRole("button", { name: "Đặt khung đang chỉnh làm mặc định" }));
+        expect(await screen.findByText("Đã lưu")).toBeInTheDocument();
+        expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     });
 
     it("mẫu của tôi: bấm để dùng; đặt làm khung mặc định gửi lên tài khoản", async () => {
@@ -177,6 +194,63 @@ describe("Trình chỉnh khung", () => {
         await waitFor(() => expect(preview()).toHaveAttribute("data-border", "thin"));
         expect(await apply(user)).toEqual({ v: 1, preset: "thin" });
     });
+
+    it("đổi tab trong lúc đang xoá hoa văn: viền vẫn về theo mẫu và báo ra ngoài", async () => {
+        const user = userEvent.setup();
+        vi.stubGlobal("confirm", () => true);
+        mockApi({
+            ...signedIn,
+            "GET /api/frame-textures": { status: 200, body: { items: [TEXTURE] } },
+            [`DELETE /api/frame-textures/${TEXTURE.id}`]: { status: 204 },
+        });
+        const release = holdRequests("DELETE");
+        const onTextureDeleted = vi.fn();
+        const { apply } = openEditor({
+            value: { v: 1, preset: "neon", border: { kind: "texture", mediaId: TEXTURE.id } },
+            onTextureDeleted,
+        });
+        await openTab(user, "Viền");
+        await user.click(await screen.findByRole("button", { name: "Xoá hoa văn 1" }));
+        await openTab(user, "Hiệu ứng");
+        release();
+        await waitFor(() => expect(onTextureDeleted).toHaveBeenCalledExactlyOnceWith(TEXTURE.id));
+        expect(await apply(user)).toEqual({ v: 1, preset: "neon" });
+    });
+
+    it("đổi tab trong lúc xoá mà bị lỗi: quay lại vẫn thấy lý do", async () => {
+        const user = userEvent.setup();
+        vi.stubGlobal("confirm", () => true);
+        mockApi({
+            ...signedIn,
+            "GET /api/frame-textures": { status: 200, body: { items: [TEXTURE] } },
+            [`DELETE /api/frame-textures/${TEXTURE.id}`]: { status: 502, body: { code: "STORAGE_UNAVAILABLE" } },
+        });
+        const release = holdRequests("DELETE");
+        openEditor();
+        await openTab(user, "Viền");
+        await user.click(await screen.findByRole("button", { name: "Xoá hoa văn 1" }));
+        await openTab(user, "Mẫu");
+        release();
+        await openTab(user, "Viền");
+        expect(await screen.findByRole("alert")).toHaveTextContent("kho ảnh");
+    });
+
+    it("không tải được danh sách hoa văn: báo lý do và cho thử lại", async () => {
+        const user = userEvent.setup();
+        let down = true;
+        mockApi({
+            ...signedIn,
+            "GET /api/frame-textures": () =>
+                down ? { status: 400, body: { code: "NETWORK" } } : { status: 200, body: { items: [TEXTURE] } },
+        });
+        openEditor();
+        await openTab(user, "Viền");
+        expect(await screen.findByRole("alert", undefined, { timeout: 10_000 })).toHaveTextContent("Không kết nối được");
+        down = false;
+        await user.click(screen.getByRole("button", { name: "Thử lại" }));
+        expect(await screen.findByRole("button", { name: "Dùng hoa văn 1" })).toBeInTheDocument();
+        expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    }, 20_000);
 
     it("bấm Huỷ hộp chọn file không đóng luôn trình chỉnh khung; nhấn Esc thì đóng", async () => {
         const user = userEvent.setup();
