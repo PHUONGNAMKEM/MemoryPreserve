@@ -12,7 +12,12 @@
     "donate": "Donate",
     "rules": "Rules",
     "privacy": "Privacy",
-    "terms": "Terms"
+    "terms": "Terms",
+    "login": "Sign in",
+    "settings": "Settings",
+    "logout": "Sign out",
+    "accountMenu": "{{name}}'s account",
+    "dataDeletion": "Data deletion"
   },
   "theme": {
     "toLight": "Switch to light theme",
@@ -24,7 +29,11 @@
   },
   "common": {
     "comingSoon": "Coming soon",
-    "draftNotice": "This page is a work in progress. The final version will be ready before Memory launches."
+    "draftNotice": "This page is a work in progress. The final version will be ready before Memory launches.",
+    "loading": "Loading…",
+    "save": "Save",
+    "saved": "Saved",
+    "genericError": "Something went wrong. Please try again."
   },
   "categories": {
     "TECH": "Tech gear",
@@ -71,6 +80,10 @@
     "terms": {
       "title": "Terms of use",
       "lead": "You keep the rights to your content. When you post to the community, you agree to follow the community rules."
+    },
+    "dataDeletion": {
+      "title": "Data deletion",
+      "lead": "You can permanently delete your account and all of your data at any time: sign in, open Settings, choose Delete account. Memories, photos and sign-in details are removed right away; Memory keeps no copy."
     }
   },
   "notFound": {
@@ -86,5 +99,74 @@
   "footer": {
     "label": "Footer links",
     "copyright": "© {{year}} Memory"
+  },
+  "providers": {
+    "google": "Google",
+    "github": "GitHub"
+  },
+  "languages": {
+    "vi": "Tiếng Việt",
+    "en": "English"
+  },
+  "auth": {
+    "title": "Sign in",
+    "lead": "Sign in to start keeping memories. Memory only uses your name and verified email.",
+    "continueWith": {
+      "google": "Continue with Google",
+      "github": "Continue with GitHub"
+    },
+    "noProviders": "No sign-in method is enabled yet.",
+    "agree": "By continuing, you agree to the <terms>Terms of use</terms> and <privacy>Privacy policy</privacy>.",
+    "errors": {
+      "cancelled": "You cancelled signing in.",
+      "provider": "Could not sign in with the provider. Please try again.",
+      "banned": "This account has been banned."
+    },
+    "dev": {
+      "title": "Quick sign-in (dev machine only)",
+      "email": "Email",
+      "submit": "Sign in"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "profile": {
+      "title": "Profile",
+      "displayName": "Display name",
+      "email": "Email",
+      "noEmail": "No verified email yet"
+    },
+    "appearance": {
+      "title": "Appearance",
+      "language": "Language",
+      "theme": "Theme",
+      "night": "Night sky",
+      "light": "Light",
+      "reduceMotion": "Reduce motion",
+      "reduceMotionHint": "Turns off the moving stars and animated frame effects."
+    },
+    "accounts": {
+      "title": "Linked accounts",
+      "lead": "Sign in with any linked account.",
+      "linked": "Linked",
+      "notLinked": "Not linked",
+      "link": "Link",
+      "unlink": "Unlink",
+      "lastAccount": "Keep at least one way to sign in.",
+      "linkedOk": "{{provider}} linked.",
+      "errors": {
+        "cancelled": "You cancelled linking.",
+        "provider": "Could not link with the provider. Please try again.",
+        "account_in_use": "This account already belongs to another Memory user.",
+        "already_linked": "You already linked a different account from this provider."
+      }
+    },
+    "danger": {
+      "title": "Delete account",
+      "body": "Permanently delete your account and all of your data. This cannot be undone.",
+      "confirmLabel": "Type {{word}} to confirm",
+      "confirmWord": "DELETE",
+      "submit": "Delete permanently"
+    }
   }
 }

@@ -12,7 +12,12 @@
     "donate": "Ủng hộ",
     "rules": "Quy tắc",
     "privacy": "Quyền riêng tư",
-    "terms": "Điều khoản"
+    "terms": "Điều khoản",
+    "login": "Đăng nhập",
+    "settings": "Cài đặt",
+    "logout": "Đăng xuất",
+    "accountMenu": "Tài khoản của {{name}}",
+    "dataDeletion": "Xoá dữ liệu"
   },
   "theme": {
     "toLight": "Chuyển sang giao diện sáng",
@@ -24,7 +29,11 @@
   },
   "common": {
     "comingSoon": "Sắp ra mắt",
-    "draftNotice": "Trang này đang được hoàn thiện. Nội dung chính thức sẽ có trước khi Memory ra mắt."
+    "draftNotice": "Trang này đang được hoàn thiện. Nội dung chính thức sẽ có trước khi Memory ra mắt.",
+    "loading": "Đang tải…",
+    "save": "Lưu",
+    "saved": "Đã lưu",
+    "genericError": "Có lỗi xảy ra, bạn thử lại nhé."
   },
   "categories": {
     "TECH": "Đồ công nghệ",
@@ -71,6 +80,10 @@
     "terms": {
       "title": "Điều khoản sử dụng",
       "lead": "Bạn giữ quyền với nội dung của mình. Khi đăng lên cộng đồng, bạn đồng ý tuân theo quy tắc cộng đồng."
+    },
+    "dataDeletion": {
+      "title": "Xoá dữ liệu",
+      "lead": "Bạn có thể xoá vĩnh viễn tài khoản và toàn bộ dữ liệu bất cứ lúc nào: đăng nhập, vào Cài đặt, chọn Xoá tài khoản. Kỷ niệm, ảnh và thông tin đăng nhập bị xoá ngay, Memory không giữ bản sao."
     }
   },
   "notFound": {
@@ -86,5 +99,74 @@
   "footer": {
     "label": "Liên kết cuối trang",
     "copyright": "© {{year}} Memory"
+  },
+  "providers": {
+    "google": "Google",
+    "github": "GitHub"
+  },
+  "languages": {
+    "vi": "Tiếng Việt",
+    "en": "English"
+  },
+  "auth": {
+    "title": "Đăng nhập",
+    "lead": "Đăng nhập để bắt đầu lưu kỷ niệm. Memory chỉ dùng tên và email đã xác minh của bạn.",
+    "continueWith": {
+      "google": "Tiếp tục với Google",
+      "github": "Tiếp tục với GitHub"
+    },
+    "noProviders": "Chưa có cách đăng nhập nào được bật.",
+    "agree": "Khi tiếp tục, bạn đồng ý với <terms>Điều khoản sử dụng</terms> và <privacy>Chính sách quyền riêng tư</privacy>.",
+    "errors": {
+      "cancelled": "Bạn đã huỷ đăng nhập.",
+      "provider": "Không đăng nhập được với nhà cung cấp. Bạn thử lại nhé.",
+      "banned": "Tài khoản này đã bị khoá."
+    },
+    "dev": {
+      "title": "Đăng nhập nhanh (chỉ có ở máy dev)",
+      "email": "Email",
+      "submit": "Đăng nhập"
+    }
+  },
+  "settings": {
+    "title": "Cài đặt",
+    "profile": {
+      "title": "Hồ sơ",
+      "displayName": "Tên hiển thị",
+      "email": "Email",
+      "noEmail": "Chưa có email đã xác minh"
+    },
+    "appearance": {
+      "title": "Giao diện",
+      "language": "Ngôn ngữ",
+      "theme": "Chủ đề",
+      "night": "Bầu trời đêm",
+      "light": "Sáng",
+      "reduceMotion": "Giảm hiệu ứng chuyển động",
+      "reduceMotionHint": "Tắt trời sao chuyển động và hiệu ứng động của khung ảnh."
+    },
+    "accounts": {
+      "title": "Tài khoản liên kết",
+      "lead": "Đăng nhập bằng bất kỳ tài khoản nào đã liên kết.",
+      "linked": "Đã liên kết",
+      "notLinked": "Chưa liên kết",
+      "link": "Liên kết",
+      "unlink": "Gỡ liên kết",
+      "lastAccount": "Cần giữ ít nhất một cách đăng nhập.",
+      "linkedOk": "Đã liên kết {{provider}}.",
+      "errors": {
+        "cancelled": "Bạn đã huỷ liên kết.",
+        "provider": "Không liên kết được với nhà cung cấp. Bạn thử lại nhé.",
+        "account_in_use": "Tài khoản này đã gắn với một người dùng Memory khác.",
+        "already_linked": "Bạn đã liên kết một tài khoản khác của nhà cung cấp này."
+      }
+    },
+    "danger": {
+      "title": "Xoá tài khoản",
+      "body": "Xoá vĩnh viễn tài khoản và mọi dữ liệu của bạn. Không thể hoàn tác.",
+      "confirmLabel": "Gõ {{word}} để xác nhận",
+      "confirmWord": "XOA",
+      "submit": "Xoá vĩnh viễn"
+    }
   }
 }

@@ -6,6 +6,7 @@ const LINKS = [
     { to: "/rules", label: "nav.rules" },
     { to: "/privacy", label: "nav.privacy" },
     { to: "/terms", label: "nav.terms" },
+    { to: "/data-deletion", label: "nav.dataDeletion" },
 ] as const;
 
 export function SiteFooter() {

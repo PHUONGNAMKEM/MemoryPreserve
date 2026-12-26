@@ -3,6 +3,13 @@
 > Trước khi sửa một lỗi: tìm ở đây (theo triệu chứng, tên file, từ khoá).
 > Sau khi sửa: thêm mục mới lên ĐẦU, theo mẫu ở cuối file.
 
+## L-004 · 2026-12-25 · Prisma tự ghi collation không phân biệt dấu vào migration
+
+- **Triệu chứng:** DB tạo bằng `utf8mb4_0900_as_ci` (D-028) nhưng file migration Prisma sinh ra có `DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci` cho từng bảng.
+- **Nguyên nhân gốc:** Prisma (MySQL) luôn gắn `utf8mb4_unicode_ci` vào `CREATE TABLE`, bỏ qua collation mặc định của DB. `unicode_ci` coi "ma" = "mà" = "mã".
+- **Cách sửa:** `prisma migrate dev --create-only` → thay `utf8mb4_unicode_ci` bằng `utf8mb4_0900_as_ci` trong `migration.sql` → `prisma migrate dev`. `test/global-setup.ts` kiểm collation của mọi bảng trong DB test và báo lỗi nếu sai.
+- **Quy tắc rút ra:** không áp migration tự sinh mà chưa đọc SQL → đã thêm vào Gotchas trong CLAUDE.md: có.
+
 ## L-003 · 2026-12-25 · Tắt `npm run dev` chạy nền mà cổng 5173/3003 vẫn bận
 
 - **Triệu chứng:** dừng task nền `npm run dev` báo thành công, nhưng `netstat` vẫn thấy `node.exe` nghe ở 5173 và 3003; lần chạy sau báo cổng đã bị chiếm.

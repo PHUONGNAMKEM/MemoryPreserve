@@ -1,42 +1,48 @@
 # Tiến độ
 
-Cập nhật: 2026-12-25 · Branch: `feat/p0-design-cleanup` (chưa commit) · Commit cuối trên `main`: `f1e80d9` (Phase 0)
+Cập nhật: 2026-12-26 · Branch: `feat/p1-auth` (chưa push, commit cuối `f614c73`) · Commit cuối trên `main`: `1a7d8e2` (dọn giao diện D-026)
 
 ## Mục tiêu hiện tại
 
-Phase 0 xong (Cổng 0 [auto] PASS, CI xanh). Đang chỉnh giao diện theo góp ý trước khi sang Phase 1 (database + đăng nhập Google/GitHub).
+Phase 1 (database + đăng nhập Google/GitHub + Cài đặt) xong trên máy. Cổng 1: mọi mục [auto], [E2E], [tay] PASS
+(bạn đã đăng nhập thật Google + GitHub ngày 2026-12-25). Còn duy nhất: CI trên GitHub Actions (chưa push).
 
 ## Đang làm dở
 
-- Task: bỏ phong cách "trông như AI" (D-026).
-- Đã xong trên nhánh `feat/p0-design-cleanup`:
-  - Logo chỉ còn chữ "Memory", favicon chữ M. Tiêu đề trang chủ bỏ gradient, bỏ huy hiệu ✨.
-  - Nút chính nền đặc. Bỏ icon trang trí ở nút, footer, thẻ tính năng, trang thông tin, 404, trang lỗi.
-  - 3 khung mẫu: bạc (động), giấy kem, gỗ óc chó; ảnh minh hoạ SVG tự vẽ (`apps/web/src/assets/demo/`). Theme sáng là giấy phẳng.
-  - Docs: D-026 (thiết kế), D-027 (một GitHub OAuth App), D-028 (collation `utf8mb4_0900_as_ci`), hướng dẫn OAuth viết lại, ROADMAP thêm uiverse.io cho Phase 3.
-  - Kiểm: format, lint, typecheck, 58 test, build PASS; chụp màn hình bản build bằng Edge headless (desktop 1440, 520, 404).
+- Task: đóng Phase 1 theo `docs/specs/auth.md`.
+- Commit trên `feat/p1-auth` (chưa push): `f56d148` spec · `364fab6` thêm prisma/arctic/playwright · `f487a16` API auth ·
+  `dce17ad` web đăng nhập + Cài đặt · `81e6877` E2E + CI MySQL · `f614c73` docs Phase 1.
+- Đã có: Prisma 6.19 + migration `init` (collation as_ci, L-004); phiên trong DB (chỉ lưu sha256), cookie `__Host-memory` / `memory_session`;
+  OAuth Google (state + PKCE) và GitHub (state); liên kết theo email đã xác minh và từ Cài đặt (`mode=link`); `/api/me`; dev-login (chỉ development);
+  `ADMIN_EMAILS`; web: đăng nhập, menu tài khoản, Cài đặt, `/data-deletion`; Playwright desktop + Pixel 7; CI có MySQL 8.0 + job E2E.
+- Kiểm lần cuối (2026-12-25, trước `f614c73`): format:check, lint, typecheck (gồm e2e), build PASS; 134 test (api 87 trên DB thật, web 31, shared 16); E2E 2 passed.
+- Báo cáo cổng: `docs/test-reports/phase-1.md` (local, gitignore): G1-01…G1-23 PASS, G1-24 (CI) CHỜ.
 - **Bước tiếp theo cụ thể:**
-  1. Chờ bạn cho phép commit + push nhánh này (rồi gộp vào `main`).
-  2. Bạn: tạo OAuth Google + GitHub, tạo DB `memory`, `memory_test` (collation as_ci), điền `apps/api/.env` (DATABASE_URL, TEST_DATABASE_URL, GOOGLE__, GITHUB__, ADMIN_EMAILS). Cloudinary đã điền.
-  3. Claude: Phase 1 trên nhánh `feat/p1-auth` (cần đồng ý cài `prisma`, `@prisma/client`, `arctic`, `@playwright/test`).
-- File đang sửa: (không)
+  1. Chờ bạn đồng ý push `feat/p1-auth` → xem CI (job `check` có MySQL, job `e2e`; `upload-artifact@v4` chưa kiểm). CI xanh thì gộp vào `main`.
+  2. Phase 2 (kho kỷ niệm cá nhân): chạy `/feature`, viết `docs/specs/memories.md` trước (Cloudinary, Memory CRUD, editor Tiptap, tường ảnh, avatar).
+     Tách code (lazy) cho editor/admin: build đã cảnh báo chunk JS > 500 kB.
+- File đang sửa (chưa commit, phiên handoff 2026-12-26): `docs/PROGRESS.md`, `docs/ROADMAP.md` + `docs/ARCHITECTURE.md` (bỏ cổng 3003 cứng cho production).
 
 ## Câu hỏi mở / bị chặn
 
-- Node trên máy là 22.14: `npm install` báo EBADENGINE cho vài gói phụ của ESLint (cần ≥ 22.18), chỉ là cảnh báo.
-  Nên cập nhật Node 22 lên bản mới nhất (máy có nvm-windows); khi đó có thể nâng jsdom lên 30+ (L-002).
-- DNS `memory.ifanit.io.vn` → VPS đã có (kiểm bằng nslookup). nginx chưa có server block cho tên này tới Phase 4,
-  nên mở thử lúc này sẽ thấy trang mặc định của nginx hoặc lỗi chứng chỉ: bình thường.
+- Cổng production: 3003 trên VPS đã có app khác dùng. Lúc deploy (Phase 4) chọn cổng trống bằng `ss -tlnp`; máy dev vẫn dùng 3003.
+- `npm audit`: 4 high trong `@prisma/config` (chỉ CLI), cần Prisma 7; giữ Prisma 6 (D-029).
+- Node máy 22.14: cảnh báo EBADENGINE; nâng Node thì nâng được jsdom 30+ (L-002).
+- DNS `memory.ifanit.io.vn` → VPS đã có; nginx chưa có server block tới Phase 4.
 
 ## Lưu ý cho phiên sau
 
-- Hook `.claude/hooks/format.mjs` (Prettier sau mỗi lần sửa file) và `verify.mjs` (typecheck + lint khi kết thúc lượt) đang bật.
-- jsdom ghim ở 29.1.1 vì Node 22.14 (L-002). Dừng dev server chạy nền trên Windows phải kiểm lại cổng (L-003).
-- Không đọc file bằng PowerShell `Get-Content` (L-001).
-- Edge headless không thu cửa sổ hẹp hơn khoảng 500px: ảnh chụp 390px bị cắt mép phải, không phải lỗi bố cục. Kiểm mobile thật bằng Playwright (Phase 1+).
+- Hook `.claude/hooks/format.mjs` và `verify.mjs` đang bật. Chạy lại bộ kiểm tra đầy đủ có thể bị chế độ auto chặn: khi đó xin bạn cho phép.
+- Test API cần `TEST_DATABASE_URL` (tên DB chứa "test"); harness tự `migrate deploy` và chặn bảng sai collation.
+- Migration mới: `--create-only`, sửa collation rồi mới áp (L-004).
+- `npm run test:e2e` dùng lại `npm run dev` đang chạy (của bạn, cổng 3003/5173: không tắt).
+- jsdom ghim 29.1.1 (L-002). Dừng dev server nền trên Windows phải kiểm cổng (L-003). Không đọc file bằng `Get-Content` (L-001).
 
 ## Backlog ngắn
 
-- [ ] G0-13 phần còn lại (console không lỗi, nút sáng/tối, EN) + G0-14 (`curl http://localhost:3003/health`): bạn kiểm tay
-- [ ] Phase 1: Prisma + auth
-- [ ] Menu điều hướng cho màn hình nhỏ (hiện chỉ có ở footer)
+- [ ] Push + CI cho `feat/p1-auth`, gộp vào `main` (chờ bạn đồng ý)
+- [ ] G0-13 phần còn lại + G0-14 (`curl http://localhost:3003/api/health`): bạn kiểm tay nếu chưa
+- [ ] Avatar (tải về, lưu Cloudinary) ở Phase 2 (D-030)
+- [ ] Tách chunk JS (lazy route) khi thêm editor
+- [ ] Menu điều hướng cho màn hình nhỏ
+- [ ] Xem lại Branding Google trước khi Publish app (Phase 4)

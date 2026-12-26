@@ -1,5 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Outlet, ScrollRestoration } from "react-router";
+import { useMe } from "../../features/auth/auth.api";
+import { useApplyAccountPreferences } from "../../features/auth/usePreferences";
 import { useTheme } from "../../features/theme/theme.context";
 import { StarfieldBackground } from "../sky/starfield.background";
 import { SiteFooter } from "./site.footer";
@@ -9,6 +11,8 @@ import { SiteHeader } from "./site.header";
 export function RootLayout() {
     const { t } = useTranslation();
     const { theme } = useTheme();
+    const { data: me } = useMe();
+    useApplyAccountPreferences();
 
     return (
         <div className="flex min-h-dvh flex-col">
@@ -23,7 +27,8 @@ export function RootLayout() {
                 <Outlet />
             </main>
             <SiteFooter />
-            <StarfieldBackground active={theme === "night"} />
+            {/* "Giảm hiệu ứng" trong Cài đặt tắt trời sao chuyển động */}
+            <StarfieldBackground active={theme === "night" && !me?.reduceMotion} />
             <ScrollRestoration />
         </div>
     );

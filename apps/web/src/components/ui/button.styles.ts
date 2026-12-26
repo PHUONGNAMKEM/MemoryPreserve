@@ -1,6 +1,6 @@
 /** Kiểu nút dùng chung (chuỗi class Tailwind). Dùng cho cả <button> và <Link>. */
 const base =
-    "inline-flex items-center justify-center gap-2 rounded-full text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2";
+    "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
 
 export const buttonStyles = {
     /** Nền đặc tương phản cao (chữ sáng trên trời đêm, chữ tối trên giấy). Không gradient, không đổ bóng màu (D-026) */

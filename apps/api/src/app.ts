@@ -4,12 +4,20 @@ import type { Logger } from "pino";
 import { pinoHttp } from "pino-http";
 import { ZodError } from "zod";
 import type { Env } from "./config/env";
+import type { Db } from "./lib/db";
 import { HttpError } from "./lib/http.error";
 import { checkOrigin, securityHeaders } from "./middleware/security";
+import { createOAuthProviders, type OAuthProviders } from "./modules/auth/auth.providers";
+import { authRoutes } from "./modules/auth/auth.routes";
+import { loadSession } from "./modules/session/session.middleware";
+import { usersRoutes } from "./modules/users/users.routes";
 
 export type AppDeps = {
     env: Env;
     logger: Logger;
+    db: Db;
+    /** Mặc định tạo từ env; test tiêm provider giả */
+    providers?: OAuthProviders;
 };
 
 const HEALTH_PATHS = new Set(["/health", "/api/health"]);
@@ -59,7 +67,7 @@ const errorHandler: ErrorRequestHandler = (error: unknown, req, res, next) => {
 };
 
 /** Tạo app Express. Không đọc process.env: mọi cấu hình đi qua `env` để test dễ dựng. */
-export function createApp({ env, logger }: AppDeps) {
+export function createApp({ env, logger, db, providers = createOAuthProviders(env) }: AppDeps) {
     const app = express();
     app.set("trust proxy", 1); // chạy sau nginx: lấy IP thật từ X-Forwarded-For (đúng 1 tầng proxy)
     app.disable("x-powered-by");
@@ -88,6 +96,9 @@ export function createApp({ env, logger }: AppDeps) {
     api.use(checkOrigin(env.appOrigin));
     api.use(express.json({ limit: "1mb" }));
     api.get("/health", health);
+    api.use(loadSession(env, db));
+    api.use("/auth", authRoutes({ env, db, providers }));
+    api.use("/me", usersRoutes({ env, db }));
     app.use("/api", api);
 
     app.use(notFound);
