@@ -19,7 +19,8 @@
     "accountMenu": "Tài khoản của {{name}}",
     "dataDeletion": "Xoá dữ liệu",
     "wall": "Tường",
-    "trash": "Thùng rác"
+    "trash": "Thùng rác",
+    "albums": "Album"
   },
   "theme": {
     "toLight": "Chuyển sang giao diện sáng",
@@ -37,7 +38,8 @@
     "genericError": "Có lỗi xảy ra, bạn thử lại nhé.",
     "retry": "Thử lại",
     "cancel": "Huỷ",
-    "close": "Đóng"
+    "close": "Đóng",
+    "saving": "Đang lưu…"
   },
   "categories": {
     "TECH": "Đồ công nghệ",
@@ -194,7 +196,10 @@
     "BAD_INPUT": "Có thông tin chưa hợp lệ nên chưa lưu được. Bạn kiểm tra lại các ô vừa nhập nhé.",
     "BAD_TEXTURE": "Hoa văn này không còn nữa. Bạn chọn hoa văn khác hoặc kiểu viền khác nhé.",
     "TEMPLATE_LIMIT": "Bạn đã lưu đủ số mẫu tối đa. Xoá bớt một mẫu để lưu mẫu mới.",
-    "TEXTURE_LIMIT": "Bạn đã có đủ số hoa văn tối đa. Xoá bớt một hoa văn để tải cái mới."
+    "TEXTURE_LIMIT": "Bạn đã có đủ số hoa văn tối đa. Xoá bớt một hoa văn để tải cái mới.",
+    "ALBUM_LIMIT": "Bạn đã có đủ số album tối đa. Xoá bớt một album để tạo album mới.",
+    "ALBUM_FULL": "Album này không đủ chỗ cho những kỷ niệm vừa chọn. Bạn chọn ít hơn hoặc tạo album khác nhé.",
+    "ALBUM_CHANGED": "Album vừa được đổi ở nơi khác nên chưa lưu được thứ tự này. Memory đã tải bản mới nhất, bạn xếp lại nhé."
   },
   "wall": {
     "title": "Tường của bạn",
@@ -224,7 +229,7 @@
     "selectAll": "Chọn hết đang hiện",
     "clearSelection": "Bỏ chọn",
     "selectItem": "Chọn {{title}}",
-    "selectLimit": "Mỗi lần đổi được tối đa {{max}} kỷ niệm.",
+    "selectLimit": "Mỗi lần chọn được tối đa {{max}} kỷ niệm.",
     "frameChanged": "Đã đổi khung cho {{count}} kỷ niệm.",
     "bulkGone": "Có kỷ niệm vừa chọn không còn trên Tường nên chưa đổi khung nào. Memory đã bỏ kỷ niệm đó ra, bạn bấm lại nhé."
   },
@@ -521,5 +526,49 @@
     "backToCurrent": "Về khung đang dùng",
     "deleteTemplate": "Xoá mẫu",
     "confirmDeleteTexture": "Xoá hoa văn"
+  },
+  "albums": {
+    "title": "Album",
+    "create": "Tạo album",
+    "emptyTitle": "Chưa có album nào",
+    "emptyBody": "Gom những kỷ niệm cùng một chuyến đi, một món đồ hay một quãng thời gian vào chung một chỗ.",
+    "count": "{{count}} kỷ niệm",
+    "noItems": "Chưa có kỷ niệm",
+    "noItemsHint": "Album còn trống. Bấm “Thêm từ Tường” để chọn kỷ niệm.",
+    "back": "Về danh sách album",
+    "backTo": "Về album “{{title}}”",
+    "open": "Mở album",
+    "edit": "Sửa album",
+    "editTitle": "Sửa album",
+    "delete": "Xoá album",
+    "deleteConfirm": "Xoá album “{{title}}”? Các kỷ niệm trong đó vẫn còn trên Tường.",
+    "name": "Tên album",
+    "namePlaceholder": "Đà Lạt 2024",
+    "description": "Mô tả (không bắt buộc)",
+    "add": "Thêm vào album",
+    "addTo": "Thêm vào “{{title}}”",
+    "addFromWall": "Thêm từ Tường",
+    "addTitle": "Thêm {{count}} kỷ niệm vào album",
+    "newAlbum": "Album mới",
+    "createAndAdd": "Tạo và thêm",
+    "added": "Đã thêm {{count}} kỷ niệm vào album “{{title}}”.",
+    "alreadyIn": "Album “{{title}}” đã có sẵn kỷ niệm này rồi.",
+    "pickFor": "Chọn những kỷ niệm muốn thêm vào album “{{title}}”.",
+    "setCover": "Đặt làm bìa",
+    "setCoverOf": "Đặt {{title}} làm ảnh bìa",
+    "isCover": "Ảnh bìa",
+    "remove": "Bỏ khỏi album",
+    "removeOf": "Bỏ {{title}} khỏi album",
+    "sort": {
+      "start": "Sắp xếp",
+      "done": "Xong",
+      "role": "ảnh kéo được",
+      "hint": "Kéo ảnh để đổi chỗ; trên điện thoại thì giữ ảnh một chút rồi kéo. Thay đổi được lưu ngay.",
+      "instructions": "Nhấn phím cách để nhấc ảnh, dùng phím mũi tên để di chuyển, nhấn phím cách lần nữa để thả, nhấn Esc để huỷ.",
+      "picked": "Đã nhấc {{title}}, đang ở vị trí {{position}} trên {{total}}.",
+      "moved": "{{title}} đang ở vị trí {{position}} trên {{total}}.",
+      "dropped": "Đã đặt {{title}} ở vị trí {{position}} trên {{total}}.",
+      "cancelled": "Đã huỷ, {{title}} về chỗ cũ."
+    }
   }
 }

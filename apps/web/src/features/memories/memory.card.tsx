@@ -11,11 +11,13 @@ const SIZES = "(min-width: 1024px) 260px, (min-width: 640px) 30vw, 45vw";
 type MemoryCardProps = {
     memory: MemoryCardData;
     eager?: boolean;
+    /** Đang xem trong album này: trang chi tiết có đường quay lại album */
+    album?: { id: string; title: string };
     /** Đang chọn nhiều: cả thẻ thành một ô chọn thay cho link */
     selection?: { checked: boolean; disabled: boolean; onChange: (checked: boolean) => void };
 };
 
-export function MemoryCard({ memory, eager, selection }: MemoryCardProps) {
+export function MemoryCard({ memory, eager, album, selection }: MemoryCardProps) {
     const { t, i18n } = useTranslation();
     const title = memory.title ?? t("memories.untitled");
     const date = formatDate(memory.memoryDate, i18n.language === "en" ? "en" : "vi");
@@ -54,6 +56,7 @@ export function MemoryCard({ memory, eager, selection }: MemoryCardProps) {
                         ) : (
                             <Link
                                 to={`/m/${memory.id}`}
+                                state={album ? { album } : undefined}
                                 className="underline-offset-4 outline-none group-hover:underline after:absolute after:inset-0 after:rounded-xl focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-ring"
                             >
                                 {title}

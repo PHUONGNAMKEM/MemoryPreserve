@@ -21,7 +21,7 @@ export function setUnauthorizedHandler(handler: () => void) {
     };
 }
 
-type ApiOptions = { method?: "GET" | "POST" | "PATCH" | "DELETE"; body?: unknown };
+type ApiOptions = { method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; body?: unknown };
 
 /**
  * Gọi API cùng origin (Vite proxy ở dev, nginx ở production). Cookie phiên tự đi kèm;

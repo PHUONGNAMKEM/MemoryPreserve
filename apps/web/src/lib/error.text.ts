@@ -17,6 +17,9 @@ const KNOWN = [
     "BAD_TEXTURE",
     "TEMPLATE_LIMIT",
     "TEXTURE_LIMIT",
+    "ALBUM_LIMIT",
+    "ALBUM_FULL",
+    "ALBUM_CHANGED",
 ] as const;
 type KnownCode = (typeof KNOWN)[number];
 

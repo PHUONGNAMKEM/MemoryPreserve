@@ -1,5 +1,5 @@
 import { LIMITS, MEMORY_CATEGORIES, MEMORY_SORTS, type MemoryCategory, type MemorySort } from "@memory/shared";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 import { buttonStyles } from "../components/ui/button.styles";
@@ -51,14 +51,27 @@ export function WallPage() {
     const memories = useMemories(filters);
     const items = memories.data?.pages.flatMap(page => page.items) ?? [];
     const filtering = Boolean(filters.q || filters.category || filters.favorite || filters.year);
-    // null = không ở chế độ chọn. Chỉ tính những thẻ đang hiện: thẻ bị bộ lọc ẩn đi thì không đổi khung lén.
-    const [picked, setPicked] = useState<ReadonlySet<string> | null>(null);
-    const [changed, setChanged] = useState(0);
+    // Bấm "Thêm từ Tường" ở một album: vào thẳng chế độ chọn
+    const location = useLocation();
+    const addTo = (location.state as { addTo?: { id: string; title: string } } | null)?.addTo;
+    // null = không ở chế độ chọn. Chỉ tính những thẻ đang hiện: thẻ bị bộ lọc ẩn đi thì không đổi lén.
+    const [picked, setPicked] = useState<ReadonlySet<string> | null>(addTo ? new Set() : null);
+    const [target, setTarget] = useState(addTo);
+    const [notice, setNotice] = useState<ReactNode>(null);
+    const navigate = useNavigate();
+    function stopPicking(result: ReactNode) {
+        setPicked(null);
+        setNotice(result);
+        if (!target) return;
+        setTarget(undefined);
+        // Quên album đích, để bấm Back về Tường không tự vào lại chế độ chọn
+        void navigate(location.search, { replace: true, state: null, preventScrollReset: true });
+    }
     const selectButton = useRef<HTMLButtonElement>(null);
-    // Đổi khung xong thì thanh chọn (có nút vừa bấm) biến mất: đưa tiêu điểm về nút Chọn nhiều
+    // Xong việc thì thanh chọn (có nút vừa bấm) biến mất: đưa tiêu điểm về nút Chọn nhiều
     useEffect(() => {
-        if (changed) selectButton.current?.focus();
-    }, [changed]);
+        if (notice) selectButton.current?.focus();
+    }, [notice]);
     const selected = picked ? items.filter(({ id }) => picked.has(id)) : [];
     const full = selected.length >= LIMITS.bulkFrameMax;
     function toggle(id: string, checked: boolean) {
@@ -80,8 +93,9 @@ export function WallPage() {
                             type="button"
                             className={buttonStyles.secondary}
                             onClick={() => {
-                                setPicked(picked ? null : new Set());
-                                setChanged(0);
+                                if (picked) return stopPicking(null);
+                                setPicked(new Set());
+                                setNotice(null);
                             }}
                         >
                             {t(picked ? "wall.selectDone" : "wall.select")}
@@ -95,7 +109,7 @@ export function WallPage() {
 
             <TrashedNotice />
             <p role="status" className="mt-4 text-sm text-fg-muted empty:mt-0">
-                {changed ? t("wall.frameChanged", { count: changed }) : null}
+                {notice ?? (picked && target ? t("albums.pickFor", { title: target.title }) : null)}
             </p>
 
             {empty && !filtering ? (
@@ -159,12 +173,10 @@ export function WallPage() {
                             {picked ? (
                                 <SelectionBar
                                     selected={selected}
+                                    addTo={target}
                                     onSelectAll={() => setPicked(new Set(items.slice(0, LIMITS.bulkFrameMax).map(({ id }) => id)))}
                                     onClear={() => setPicked(new Set())}
-                                    onDone={count => {
-                                        setPicked(null);
-                                        setChanged(count);
-                                    }}
+                                    onDone={stopPicking}
                                 />
                             ) : null}
                         </div>

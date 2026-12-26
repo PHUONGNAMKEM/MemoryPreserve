@@ -19,7 +19,8 @@
     "accountMenu": "{{name}}'s account",
     "dataDeletion": "Data deletion",
     "wall": "Wall",
-    "trash": "Trash"
+    "trash": "Trash",
+    "albums": "Albums"
   },
   "theme": {
     "toLight": "Switch to light theme",
@@ -37,7 +38,8 @@
     "genericError": "Something went wrong. Please try again.",
     "retry": "Try again",
     "cancel": "Cancel",
-    "close": "Close"
+    "close": "Close",
+    "saving": "Saving…"
   },
   "categories": {
     "TECH": "Tech gear",
@@ -194,7 +196,10 @@
     "BAD_INPUT": "Something you entered is not valid, so nothing was saved. Please check the fields and try again.",
     "BAD_TEXTURE": "This pattern is no longer available. Please choose another pattern or border.",
     "TEMPLATE_LIMIT": "You have reached the maximum number of saved frames. Delete one to save another.",
-    "TEXTURE_LIMIT": "You have reached the maximum number of patterns. Delete one to upload another."
+    "TEXTURE_LIMIT": "You have reached the maximum number of patterns. Delete one to upload another.",
+    "ALBUM_LIMIT": "You have reached the maximum number of albums. Delete one to create another.",
+    "ALBUM_FULL": "This album does not have room for the memories you picked. Pick fewer or use another album.",
+    "ALBUM_CHANGED": "This album was changed somewhere else, so this order was not saved. The latest version is loaded, please arrange it again."
   },
   "wall": {
     "title": "Your wall",
@@ -224,7 +229,7 @@
     "selectAll": "Select all shown",
     "clearSelection": "Clear selection",
     "selectItem": "Select {{title}}",
-    "selectLimit": "You can change up to {{max}} memories at a time.",
+    "selectLimit": "You can pick up to {{max}} memories at a time.",
     "frameChanged": "Changed the frame of {{count}} memories.",
     "bulkGone": "Some selected memories are no longer on your wall, so nothing was changed. They have been removed from the selection; please try again."
   },
@@ -521,5 +526,52 @@
     "backToCurrent": "Back to current frame",
     "deleteTemplate": "Delete template",
     "confirmDeleteTexture": "Delete pattern"
+  },
+  "albums": {
+    "title": "Albums",
+    "create": "Create album",
+    "emptyTitle": "No albums yet",
+    "emptyBody": "Gather memories from one trip, one gadget or one chapter of your life in a single place.",
+    "count_one": "{{count}} memory",
+    "count_other": "{{count}} memories",
+    "noItems": "No memories yet",
+    "noItemsHint": "This album is empty. Press “Add from Wall” to pick memories.",
+    "back": "Back to albums",
+    "backTo": "Back to “{{title}}”",
+    "open": "Open album",
+    "edit": "Edit album",
+    "editTitle": "Edit album",
+    "delete": "Delete album",
+    "deleteConfirm": "Delete the album “{{title}}”? Its memories stay on your Wall.",
+    "name": "Album name",
+    "namePlaceholder": "Da Lat 2024",
+    "description": "Description (optional)",
+    "add": "Add to album",
+    "addTo": "Add to “{{title}}”",
+    "addFromWall": "Add from Wall",
+    "addTitle_one": "Add {{count}} memory to an album",
+    "addTitle_other": "Add {{count}} memories to an album",
+    "newAlbum": "New album",
+    "createAndAdd": "Create and add",
+    "added_one": "Added {{count}} memory to “{{title}}”.",
+    "added_other": "Added {{count}} memories to “{{title}}”.",
+    "alreadyIn": "“{{title}}” already has this.",
+    "pickFor": "Pick the memories to add to “{{title}}”.",
+    "setCover": "Set as cover",
+    "setCoverOf": "Set {{title}} as the cover",
+    "isCover": "Cover",
+    "remove": "Remove from album",
+    "removeOf": "Remove {{title}} from the album",
+    "sort": {
+      "start": "Arrange",
+      "done": "Done",
+      "role": "draggable photo",
+      "hint": "Drag photos to reorder them; on a phone, hold a photo briefly first. Changes are saved right away.",
+      "instructions": "Press Space to pick up a photo, use the arrow keys to move it, press Space again to drop it, press Escape to cancel.",
+      "picked": "Picked up {{title}} at position {{position}} of {{total}}.",
+      "moved": "{{title}} is now at position {{position}} of {{total}}.",
+      "dropped": "Dropped {{title}} at position {{position}} of {{total}}.",
+      "cancelled": "Cancelled. {{title}} is back where it was."
+    }
   }
 }

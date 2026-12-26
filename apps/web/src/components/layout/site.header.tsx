@@ -9,6 +9,7 @@ import { AccountMenu } from "./account.menu";
 const NAV_ITEMS = [
     { to: "/", label: "nav.home", end: true },
     { to: "/wall", label: "nav.wall", end: false, private: true },
+    { to: "/albums", label: "nav.albums", end: false, private: true },
     { to: "/donate", label: "nav.donate", end: false },
     { to: "/rules", label: "nav.rules", end: false },
 ] as const;

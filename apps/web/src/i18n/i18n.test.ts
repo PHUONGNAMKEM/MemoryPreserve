@@ -8,11 +8,21 @@ function flatten(value: unknown, prefix = ""): [string, unknown][] {
     return Object.entries(value).flatMap(([key, child]) => flatten(child, prefix ? `${prefix}.${key}` : key));
 }
 
+/** Tiếng Anh có số ít, số nhiều; tiếng Việt chỉ một dạng: "count_one" và "count_other" ứng với "count" */
+const baseKey = (key: string) => key.replace(/_(one|other)$/, "");
+
 describe("bản dịch", () => {
     it("vi và en có cùng bộ khoá", () => {
         const viKeys = flatten(vi).map(([key]) => key);
-        const enKeys = flatten(en).map(([key]) => key);
+        const enKeys = [...new Set(flatten(en).map(([key]) => baseKey(key)))];
         expect(enKeys.sort()).toEqual(viKeys.sort());
+    });
+
+    it("có số ít thì phải có số nhiều", () => {
+        const keys = new Set(flatten(en).map(([key]) => key));
+        for (const key of keys) {
+            if (baseKey(key) !== key) expect(keys.has(`${baseKey(key)}_one`) && keys.has(`${baseKey(key)}_other`), key).toBe(true);
+        }
     });
 
     it("không có chuỗi rỗng", () => {
@@ -23,9 +33,9 @@ describe("bản dịch", () => {
 
     it("biến nội suy giống nhau ở hai ngôn ngữ", () => {
         const variables = (text: unknown) => (typeof text === "string" ? (text.match(/{{\s*\w+\s*}}/g) ?? []).sort() : []);
-        const enMap = new Map(flatten(en));
-        for (const [key, value] of flatten(vi)) {
-            expect(variables(enMap.get(key)), key).toEqual(variables(value));
+        const viMap = new Map(flatten(vi));
+        for (const [key, value] of flatten(en)) {
+            expect(variables(value), key).toEqual(variables(viMap.get(baseKey(key))));
         }
     });
 });

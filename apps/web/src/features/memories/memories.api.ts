@@ -1,4 +1,5 @@
 import type {
+    AlbumDetail,
     BulkFrameInput,
     CreateMemoryInput,
     FrameConfig,
@@ -11,6 +12,7 @@ import type {
 } from "@memory/shared";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { ApiError, apiFetch } from "../../lib/api";
+import { ALBUM_DETAILS_KEY, ALBUMS_KEY } from "../albums/album.keys";
 import { ME_QUERY_KEY } from "../auth/auth.api";
 
 export type MemoryFilters = {
@@ -88,6 +90,8 @@ function useRefresh() {
         void queryClient.invalidateQueries({ queryKey: ALL, predicate: query => !isDetail(query.queryKey) });
         // Trang chi tiết chỉ đánh dấu là cũ: vừa xoá xong mà tải lại ngay thì nhận 404 và nháy "không tìm thấy" trước khi về Tường
         void queryClient.invalidateQueries({ queryKey: ALL, predicate: query => isDetail(query.queryKey), refetchType: "none" });
+        // Kỷ niệm trong album cũng đổi theo: khung, tên, vào hoặc ra khỏi thùng rác
+        void queryClient.invalidateQueries({ queryKey: ALBUMS_KEY });
         void queryClient.invalidateQueries({ queryKey: ME_QUERY_KEY });
     };
 }
@@ -143,12 +147,15 @@ export function useToggleFavorite() {
             data ? { ...data, pages: data.pages.map(page => ({ ...page, items: page.items.map(patch) })) } : data,
         );
         queryClient.setQueryData<MemoryDetail | null>(detailKey(id), memory => (memory ? patch(memory) : memory));
+        queryClient.setQueriesData<AlbumDetail | null>({ queryKey: ALBUM_DETAILS_KEY }, album =>
+            album ? { ...album, items: album.items.map(patch) } : album,
+        );
     };
     return useMutation({
         mutationFn: ({ id, isFavorite }: { id: string; isFavorite: boolean }) =>
             apiFetch<MemoryDetail>(`/api/memories/${id}`, { method: "PATCH", body: { isFavorite } satisfies UpdateMemoryInput }),
         onMutate: async ({ id, isFavorite }) => {
-            await Promise.all([LISTS, detailKey(id)].map(queryKey => queryClient.cancelQueries({ queryKey })));
+            await Promise.all([LISTS, detailKey(id), ALBUM_DETAILS_KEY].map(queryKey => queryClient.cancelQueries({ queryKey })));
             apply(id, isFavorite);
         },
         onError: (_error, { id, isFavorite }) => apply(id, !isFavorite),

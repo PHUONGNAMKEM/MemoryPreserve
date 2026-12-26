@@ -1,9 +1,11 @@
 import { mediaUrl } from "@memory/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { RichContent } from "../components/editor/rich.content";
 import { buttonStyles } from "../components/ui/button.styles";
+import { AddToAlbumDialog } from "../features/albums/add.to.album.dialog";
+import { AddedNotice, type AddedToAlbum } from "../features/albums/added.notice";
 import { FrameEditor } from "../features/frames/frame.editor";
 import { MemoryFrame } from "../features/frames/memory.frame";
 import { FavoriteButton } from "../features/memories/favorite.button";
@@ -22,6 +24,9 @@ export function MemoryDetailPage() {
     const trash = useTrashMemory();
     const setFrame = useSetFrame(id);
     const [framing, setFraming] = useState(false);
+    const [adding, setAdding] = useState(false);
+    const [added, setAdded] = useState<AddedToAlbum | null>(null);
+    const album = (useLocation().state as { album?: { id: string; title: string } } | null)?.album;
     useDocumentTitle(memory ? (memory.title ?? t("memories.untitled")) : "");
 
     if (isPending || isLoadingError) {
@@ -35,8 +40,11 @@ export function MemoryDetailPage() {
 
     return (
         <article className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
-            <Link to="/wall" className="text-sm text-fg-muted underline-offset-4 hover:text-fg hover:underline">
-                {t("memories.backToWall")}
+            <Link
+                to={album ? `/albums/${album.id}` : "/wall"}
+                className="text-sm text-fg-muted underline-offset-4 hover:text-fg hover:underline"
+            >
+                {album ? t("albums.backTo", { title: album.title }) : t("memories.backToWall")}
             </Link>
             <div className="mx-auto mt-6 max-w-md">
                 <MemoryFrame
@@ -81,6 +89,9 @@ export function MemoryDetailPage() {
                     <button type="button" className={buttonStyles.secondary} onClick={() => setFraming(true)}>
                         {t("frames.open")}
                     </button>
+                    <button type="button" className={buttonStyles.secondary} onClick={() => setAdding(true)}>
+                        {t("albums.add")}
+                    </button>
                     {/* Không hỏi lại: còn 30 ngày trong thùng rác và có nút Hoàn tác ngay trên Tường */}
                     <button
                         type="button"
@@ -93,12 +104,25 @@ export function MemoryDetailPage() {
                         {t("memories.delete")}
                     </button>
                 </div>
+                <p role="status" className="mt-3 text-sm text-fg-muted empty:mt-0">
+                    {added ? <AddedNotice result={added} /> : null}
+                </p>
                 {trash.isError ? (
                     <p role="alert" className="mt-3 text-sm text-heart">
                         {errorText(trash.error, t)}
                     </p>
                 ) : null}
             </header>
+            {adding ? (
+                <AddToAlbumDialog
+                    memoryIds={[memory.id]}
+                    onClose={() => setAdding(false)}
+                    onDone={result => {
+                        setAdding(false);
+                        setAdded(result);
+                    }}
+                />
+            ) : null}
             {framing ? (
                 <FrameEditor
                     value={memory.frame}

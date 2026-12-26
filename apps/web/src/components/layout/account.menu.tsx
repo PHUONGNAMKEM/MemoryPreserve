@@ -11,6 +11,7 @@ function initialOf(name: string) {
 
 const MENU_LINKS = [
     { to: "/wall", label: "nav.wall" },
+    { to: "/albums", label: "nav.albums" },
     { to: "/trash", label: "nav.trash" },
     { to: "/settings", label: "nav.settings" },
 ] as const;
