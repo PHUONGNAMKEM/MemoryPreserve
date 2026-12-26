@@ -9,6 +9,10 @@ const proxy = { "/api": apiTarget, "/media": apiTarget };
 
 export default defineConfig({
     plugins: [react(), tailwindcss()],
+    build: {
+        // Phông để riêng thành file: nhúng vào CSS thì ai cũng phải tải, và CSP phải mở thêm data: cho phông
+        assetsInlineLimit: file => (file.endsWith(".woff2") ? false : undefined),
+    },
     server: {
         port: 5173,
         strictPort: true,

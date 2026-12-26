@@ -11,6 +11,16 @@ export class ApiError extends Error {
     }
 }
 
+let onUnauthorized: (() => void) | null = null;
+
+/** Đăng ký việc cần làm khi API báo phiên đã hết (401). Trả về hàm huỷ đăng ký. */
+export function setUnauthorizedHandler(handler: () => void) {
+    onUnauthorized = handler;
+    return () => {
+        if (onUnauthorized === handler) onUnauthorized = null;
+    };
+}
+
 type ApiOptions = { method?: "GET" | "POST" | "PATCH" | "DELETE"; body?: unknown };
 
 /**
@@ -18,16 +28,22 @@ type ApiOptions = { method?: "GET" | "POST" | "PATCH" | "DELETE"; body?: unknown
  * trình duyệt tự gửi header Origin cho request ghi nên qua được checkOrigin.
  */
 export async function apiFetch<T>(path: string, { method = "GET", body }: ApiOptions = {}): Promise<T> {
+    // FormData (gửi ảnh): trình duyệt tự đặt content-type kèm boundary
+    const isForm = body instanceof FormData;
     const response = await fetch(path, {
         method,
         credentials: "same-origin",
-        headers: body === undefined ? { accept: "application/json" } : { accept: "application/json", "content-type": "application/json" },
-        body: body === undefined ? undefined : JSON.stringify(body),
+        headers:
+            body === undefined || isForm
+                ? { accept: "application/json" }
+                : { accept: "application/json", "content-type": "application/json" },
+        body: body === undefined || isForm ? body : JSON.stringify(body),
     });
     if (response.status === 204) return undefined as T;
 
     const data: unknown = await response.json().catch(() => null);
     if (!response.ok) {
+        if (response.status === 401 && path !== "/api/me") onUnauthorized?.();
         const error = (data ?? {}) as { code?: unknown; message?: unknown };
         throw new ApiError(
             response.status,

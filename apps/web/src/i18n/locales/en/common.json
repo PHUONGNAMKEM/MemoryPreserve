@@ -17,7 +17,9 @@
     "settings": "Settings",
     "logout": "Sign out",
     "accountMenu": "{{name}}'s account",
-    "dataDeletion": "Data deletion"
+    "dataDeletion": "Data deletion",
+    "wall": "Wall",
+    "trash": "Trash"
   },
   "theme": {
     "toLight": "Switch to light theme",
@@ -28,12 +30,13 @@
     "short": "VI"
   },
   "common": {
-    "comingSoon": "Coming soon",
     "draftNotice": "This page is a work in progress. The final version will be ready before Memory launches.",
     "loading": "Loading…",
     "save": "Save",
     "saved": "Saved",
-    "genericError": "Something went wrong. Please try again."
+    "genericError": "Something went wrong. Please try again.",
+    "retry": "Try again",
+    "cancel": "Cancel"
   },
   "categories": {
     "TECH": "Tech gear",
@@ -62,7 +65,8 @@
         "title": "A moderated community",
         "body": "Hit POST to share. Posts are reviewed before they go live; there you can only heart, save and share."
       }
-    }
+    },
+    "ctaWall": "Open your wall"
   },
   "pages": {
     "donate": {
@@ -167,6 +171,155 @@
       "confirmLabel": "Type {{word}} to confirm",
       "confirmWord": "DELETE",
       "submit": "Delete permanently"
+    },
+    "storage": {
+      "title": "Photo storage",
+      "used": "{{used}} MB of {{quota}} MB used",
+      "hint": "Photos in the trash still count until they are deleted for good."
     }
+  },
+  "errors": {
+    "BAD_IMAGE": "This image could not be read. Please choose a JPG, PNG or WebP.",
+    "BAD_ASPECT": "The photo is not 4:5. Please choose and crop it again.",
+    "FILE_TOO_LARGE": "This image is too large. Please choose a smaller one.",
+    "QUOTA_EXCEEDED": "You are out of photo storage. Permanently delete some memories in the trash to free up space.",
+    "RATE_LIMITED": "You are uploading a little too fast. Wait a few minutes and try again.",
+    "BAD_MEDIA": "Some photos were uploaded too long ago and are gone. Choose the cover photo again, remove blank photos from the story, then save.",
+    "CONFLICT": "This memory was just edited somewhere else. Saving your version replaces that one; opening the latest version discards your edits here."
+  },
+  "wall": {
+    "title": "Your wall",
+    "add": "Add a memory",
+    "emptyTitle": "Your wall is empty",
+    "emptyBody": "Pick a photo and add a few lines if you like. Only you can see it.",
+    "emptyAction": "Add your first memory",
+    "noMatch": "No memories match.",
+    "clearFilters": "Clear filters",
+    "loadMore": "Load more",
+    "search": "Search memories",
+    "searchPlaceholder": "Search titles, stories, tags",
+    "category": "Category",
+    "allCategories": "All categories",
+    "year": "Year",
+    "allYears": "All years",
+    "sort": "Sort",
+    "sorts": {
+      "newest": "Newest memory date",
+      "oldest": "Oldest memory date",
+      "created": "Recently added"
+    },
+    "favorites": "Favorites"
+  },
+  "memories": {
+    "untitled": "Untitled",
+    "favorite": "Mark as favorite",
+    "unfavorite": "Remove from favorites",
+    "backToWall": "Back to wall",
+    "edit": "Edit",
+    "delete": "Delete",
+    "form": {
+      "newTitle": "Add a memory",
+      "editTitle": "Edit memory",
+      "thumbnail": "Cover photo",
+      "choosePhoto": "Choose a photo",
+      "photoHint": "Or drop one here. JPG, PNG, WebP.",
+      "photoRequired": "A memory needs a cover photo.",
+      "changePhoto": "Change photo",
+      "cropArea": "Crop area, use the arrow keys to move",
+      "cropHint": "Drag the photo to pick the part to keep.",
+      "zoom": "Zoom",
+      "usePhoto": "Use this photo",
+      "uploading": "Uploading photo…",
+      "title": "Title (optional)",
+      "titlePlaceholder": "My first laptop",
+      "category": "Category",
+      "date": "Memory date",
+      "tags": "Tags (optional)",
+      "tagsPlaceholder": "Type and press Enter",
+      "tagsFull": "Up to {{max}} tags",
+      "removeTag": "Remove tag {{tag}}",
+      "content": "Story",
+      "save": "Save memory",
+      "saving": "Saving…",
+      "privateNote": "Only you can see it.",
+      "draftRestored": "Your unfinished draft is back.",
+      "discardDraft": "Discard draft",
+      "badDate": "Choose a real date that is not later than today.",
+      "contentTooLong": "This story is too long to save. Shorten it or split it into two memories.",
+      "keepMine": "Save my version",
+      "takeLatest": "Open the latest version"
+    }
+  },
+  "trash": {
+    "title": "Trash",
+    "lead": "Deleted memories stay here for {{days}} days, then they are removed for good along with their photos.",
+    "empty": "The trash is empty.",
+    "daysLeft": "Days left: {{count}}",
+    "restore": "Restore",
+    "destroy": "Delete forever",
+    "confirm": "Delete this memory forever? It cannot be recovered.",
+    "confirmYes": "Delete forever",
+    "moved": "Moved to the trash.",
+    "undo": "Undo"
+  },
+  "onThisDay": {
+    "title": "On this day",
+    "hide": "Hide for today",
+    "yearsAgo": "{{count}} yr ago"
+  },
+  "editor": {
+    "toolbar": "Editing tools",
+    "placeholder": "Tell your story…",
+    "undo": "Undo",
+    "redo": "Redo",
+    "style": "Paragraph style",
+    "paragraph": "Paragraph",
+    "heading": "Heading {{level}}",
+    "font": "Font",
+    "fontGroups": {
+      "sans": "Sans serif",
+      "serif": "Serif",
+      "handwriting": "Handwriting",
+      "display": "Display",
+      "mono": "Monospace"
+    },
+    "size": "Size",
+    "bold": "Bold",
+    "italic": "Italic",
+    "underline": "Underline",
+    "strike": "Strikethrough",
+    "textColor": "Text color",
+    "highlight": "Highlight",
+    "changeCase": "Change case",
+    "upper": "UPPERCASE",
+    "lower": "lowercase",
+    "titleCase": "Title Case",
+    "alignLeft": "Align left",
+    "alignCenter": "Align center",
+    "alignRight": "Align right",
+    "alignJustify": "Justify",
+    "bulletList": "Bulleted list",
+    "orderedList": "Numbered list",
+    "quote": "Quote",
+    "code": "Inline code",
+    "codeBlock": "Code block",
+    "link": "Link",
+    "image": "Add image",
+    "line": "Horizontal line",
+    "clear": "Clear formatting",
+    "template": "Insert outline",
+    "templates": {
+      "tech": "Tech gear",
+      "lesson": "Lesson",
+      "trip": "Trip",
+      "sharing": "Sharing"
+    },
+    "uploading": "Uploading image…",
+    "customColor": "Other color",
+    "noColor": "No color",
+    "linkAddress": "Link address",
+    "applyLink": "Apply",
+    "alt": "Image description",
+    "externalImages": "Images from other sites cannot be pasted in. Save the image to your device, then use Add image."
   }
 }
