@@ -24,10 +24,14 @@ const SERIALIZABLE = { isolationLevel: "Serializable" } as const;
 const withThumbnail = { media: { where: { kind: "THUMBNAIL" } } } as const satisfies Prisma.MemoryInclude;
 type MemoryWithThumbnail = Memory & { media: Media[] };
 
+/** Danh sách không cần nội dung bài: bỏ hai cột nặng nhất */
+const cardColumns = { omit: { contentHtml: true, searchText: true }, include: withThumbnail } as const;
+type CardRow = Omit<MemoryWithThumbnail, "contentHtml" | "searchText">;
+
 const toDateOnly = (value: Date) => value.toISOString().slice(0, 10);
 const fromDateOnly = (value: string) => new Date(`${value}T00:00:00.000Z`);
 
-function toCard(memory: MemoryWithThumbnail): MemoryCard {
+function toCard(memory: CardRow): MemoryCard {
     const thumbnail = memory.media[0];
     if (!thumbnail) throw new Error(`Memory ${memory.id} has no thumbnail`);
     return {
@@ -219,14 +223,12 @@ export async function listMemories(db: Db, userId: string, query: ListMemoriesQu
         },
         orderBy: [{ [field]: direction }, { id: direction }],
         take: query.limit + 1,
-        // Tường không cần nội dung bài: bỏ hai cột nặng nhất
-        omit: { contentHtml: true, searchText: true },
-        include: withThumbnail,
+        ...cardColumns,
     });
     const page = rows.slice(0, query.limit);
     const last = rows.length > query.limit ? page.at(-1) : undefined;
     return {
-        items: page.map(row => toCard({ ...row, contentHtml: "", searchText: "" })),
+        items: page.map(toCard),
         nextCursor: last ? encodeCursor(last[field] ?? last.createdAt, last.id) : null,
     };
 }
@@ -250,7 +252,14 @@ export async function onThisDay(db: Db, userId: string, date: string): Promise<M
     const memories = await db.memory.findMany({
         where: { id: { in: rows.map(({ id }) => id) }, userId },
         orderBy: [{ memoryDate: "desc" }, { id: "desc" }],
-        include: withThumbnail,
+        ...cardColumns,
     });
     return memories.map(toCard);
+}
+
+/** Thẻ của các kỷ niệm theo đúng thứ tự `ids`; bỏ qua id không phải của user hoặc đang ở thùng rác */
+export async function getCards(db: Db, userId: string, ids: string[]): Promise<MemoryCard[]> {
+    const rows = await db.memory.findMany({ where: { id: { in: ids }, userId, deletedAt: null }, ...cardColumns });
+    const cards = new Map(rows.map(row => [row.id, toCard(row)]));
+    return ids.flatMap(id => cards.get(id) ?? []);
 }

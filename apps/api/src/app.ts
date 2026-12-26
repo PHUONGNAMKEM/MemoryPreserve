@@ -8,6 +8,7 @@ import type { Db } from "./lib/db";
 import { HttpError } from "./lib/http.error";
 import { logRequest } from "./lib/logger";
 import { checkOrigin, securityHeaders } from "./middleware/security";
+import { albumRoutes } from "./modules/albums/album.routes";
 import { createOAuthProviders, type OAuthProviders } from "./modules/auth/auth.providers";
 import { authRoutes } from "./modules/auth/auth.routes";
 import { frameTemplateRoutes, frameTextureRoutes } from "./modules/frames/frame.routes";
@@ -122,6 +123,7 @@ export function createApp({
     api.use("/frame-templates", frameTemplateRoutes({ db }));
     api.use("/frame-textures", frameTextureRoutes({ db, storage }));
     api.use("/memories", memoryRoutes({ db, storage }));
+    api.use("/albums", albumRoutes({ db }));
     app.use("/api", api);
 
     app.use("/media", loadSession(env, db), mediaFileRoutes({ db, storage }));

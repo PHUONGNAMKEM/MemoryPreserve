@@ -44,4 +44,10 @@ export const LIMITS = {
     frameTemplateNameMax: 40,
     /** Số kỷ niệm đổi khung được trong một lần */
     bulkFrameMax: 100,
+    albumsMax: 100,
+    albumTitleMax: 80,
+    albumDescriptionMax: 500,
+    /** Số kỷ niệm trong một album, và số kỷ niệm thêm/bớt trong một lần */
+    albumItemsMax: 300,
+    albumBatchMax: 100,
 } as const;
