@@ -32,6 +32,7 @@ function makeCard(overrides: Partial<MemoryCard> = {}): MemoryCard {
         memoryDate: "2024-07-15",
         isFavorite: false,
         thumbnail: { id: `photo-${id}`, width: 1200, height: 1500, lqip: "data:image/webp;base64,AA==" },
+        frame: null,
         createdAt: "2026-12-26T00:00:00.000Z",
         deletedAt: null,
         ...overrides,

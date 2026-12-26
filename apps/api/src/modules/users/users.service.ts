@@ -3,6 +3,7 @@ import type { Account, User } from "@prisma/client";
 import { writeAudit } from "../../lib/audit";
 import type { Db } from "../../lib/db";
 import { HttpError } from "../../lib/http.error";
+import { assertOwnTexture, readFrame, writeFrame } from "../frames/frame.service";
 import { deleteMediaRows, quotaBytes } from "../media/media.service";
 
 const PROVIDER_ID: Record<Account["provider"], OAuthProvider> = { GOOGLE: "google", GITHUB: "github" };
@@ -21,6 +22,7 @@ async function toMe(db: Db, user: User): Promise<Me> {
         locale: user.locale,
         theme: user.theme,
         reduceMotion: user.reduceMotion,
+        defaultFrame: readFrame(user.defaultFrame),
         accounts: accounts.map(account => ({ provider: PROVIDER_ID[account.provider], email: account.email })),
         avatarUrl: avatar ? mediaUrl(avatar.id, "lg") : null,
         storage: { usedBytes: Number(user.storageUsed), quotaBytes: quotaBytes(user) },
@@ -33,7 +35,14 @@ export async function getMe(db: Db, user: User): Promise<Me> {
 }
 
 export async function updateMe(db: Db, userId: string, input: UpdateMeInput): Promise<Me> {
-    const user = await db.user.update({ where: { id: userId }, data: input });
+    const { defaultFrame, ...rest } = input;
+    const user = await db.$transaction(async tx => {
+        await assertOwnTexture(tx, userId, defaultFrame);
+        return tx.user.update({
+            where: { id: userId },
+            data: { ...rest, ...(defaultFrame !== undefined && { defaultFrame: writeFrame(defaultFrame) }) },
+        });
+    });
     return toMe(db, user);
 }
 
@@ -59,7 +68,7 @@ export async function deleteAccount(db: Db, userId: string): Promise<{ storageKe
         await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`;
         const media = await tx.media.findMany({ where: { ownerId: userId } });
         await deleteMediaRows(tx, media);
-        await tx.user.delete({ where: { id: userId } }); // Memory, Account, Session xoá theo cascade
+        await tx.user.delete({ where: { id: userId } }); // Memory, FrameTemplate, Account, Session xoá theo cascade
         return media.map(({ storageKey }) => storageKey);
     });
     // actorId null vì user không còn; chỉ giữ id để đối chiếu, không giữ email hay tên

@@ -22,7 +22,7 @@ export async function sweepTrash(db: Db, storage: StorageDriver, now = new Date(
     }
 }
 
-/** Ảnh tải lên mà không lưu vào kỷ niệm nào, hoặc đã bị gỡ khỏi bài, quá 24 giờ. Không đụng ảnh đại diện. */
+/** Ảnh tải lên mà không lưu vào kỷ niệm nào, hoặc đã bị gỡ khỏi bài, quá 24 giờ. Không đụng ảnh đại diện và hoa văn khung. */
 export async function sweepOrphanMedia(db: Db, storage: StorageDriver, now = new Date()): Promise<number> {
     const before = new Date(now.getTime() - LIMITS.orphanMediaHours * HOUR_MS);
     let total = 0;
@@ -31,7 +31,7 @@ export async function sweepOrphanMedia(db: Db, storage: StorageDriver, now = new
         const media = await db.$transaction(
             async tx => {
                 const rows = await tx.media.findMany({
-                    where: { memoryId: null, detachedAt: { lt: before }, kind: { not: "AVATAR" } },
+                    where: { memoryId: null, detachedAt: { lt: before }, kind: { in: ["THUMBNAIL", "CONTENT"] } },
                     take: BATCH,
                 });
                 await deleteMediaRows(tx, rows);

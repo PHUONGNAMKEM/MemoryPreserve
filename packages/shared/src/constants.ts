@@ -38,4 +38,10 @@ export const LIMITS = {
     publishDailyLimit: 5,
     frameEffectsMax: 2,
     frameStickersMax: 2,
+    /** Số mẫu khung tự lưu và số hoa văn tự tải của mỗi người */
+    frameTemplatesMax: 20,
+    frameTexturesMax: 10,
+    frameTemplateNameMax: 40,
+    /** Số kỷ niệm đổi khung được trong một lần */
+    bulkFrameMax: 100,
 } as const;

@@ -37,6 +37,7 @@ describe("/api/me", () => {
                 "accounts",
                 "avatarUrl",
                 "createdAt",
+                "defaultFrame",
                 "displayName",
                 "email",
                 "id",

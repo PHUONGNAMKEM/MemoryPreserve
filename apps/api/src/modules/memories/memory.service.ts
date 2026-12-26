@@ -1,5 +1,6 @@
 import {
     toSearchText,
+    type BulkFrameInput,
     type CreateMemoryData,
     type ListMemoriesQuery,
     type MemoryCard,
@@ -11,6 +12,7 @@ import { type Prisma, type Media, type Memory } from "@prisma/client";
 import { z } from "zod";
 import type { Db } from "../../lib/db";
 import { HttpError } from "../../lib/http.error";
+import { assertOwnTexture, readFrame, writeFrame } from "../frames/frame.service";
 import { deleteMediaRows, flushStorageDeletions, toMediaInfo, type Tx } from "../media/media.service";
 import type { StorageDriver } from "../media/storage";
 import { mediaIdsIn, sanitizeContent, toPlainText } from "./sanitize";
@@ -35,6 +37,7 @@ function toCard(memory: MemoryWithThumbnail): MemoryCard {
         memoryDate: toDateOnly(memory.memoryDate),
         isFavorite: memory.isFavorite,
         thumbnail: toMediaInfo(thumbnail),
+        frame: readFrame(memory.frame),
         createdAt: memory.createdAt.toISOString(),
         deletedAt: memory.deletedAt?.toISOString() ?? null,
     };
@@ -63,6 +66,7 @@ async function attachMedia(tx: Tx, userId: string, memoryId: string, kind: "THUM
 export async function createMemory(db: Db, userId: string, input: CreateMemoryData): Promise<MemoryDetail> {
     const contentHtml = sanitizeContent(input.contentHtml);
     return db.$transaction(async tx => {
+        await assertOwnTexture(tx, userId, input.frame);
         const { id } = await tx.memory.create({
             data: {
                 userId,
@@ -72,6 +76,7 @@ export async function createMemory(db: Db, userId: string, input: CreateMemoryDa
                 tags: input.tags,
                 contentHtml,
                 searchText: searchTextOf(input.title, input.tags, contentHtml),
+                frame: writeFrame(input.frame),
             },
         });
         await attachMedia(tx, userId, id, "THUMBNAIL", [input.thumbnailId]);
@@ -88,6 +93,7 @@ export async function getMemory(db: Db, userId: string, id: string): Promise<Mem
 
 export async function updateMemory(db: Db, userId: string, id: string, input: UpdateMemoryData): Promise<MemoryDetail> {
     return db.$transaction(async tx => {
+        await assertOwnTexture(tx, userId, input.frame);
         // Khoá dòng trước khi đọc: hai lần lưu cùng lúc phải nối tiếp nhau, lần sau thấy kết quả của lần trước
         const locked = await tx.$queryRaw<{ id: string }[]>`
             SELECT id FROM memories WHERE id = ${id} AND user_id = ${userId} AND deleted_at IS NULL FOR UPDATE`;
@@ -109,6 +115,7 @@ export async function updateMemory(db: Db, userId: string, id: string, input: Up
                 category: input.category,
                 memoryDate: input.memoryDate === undefined ? undefined : fromDateOnly(input.memoryDate),
                 isFavorite,
+                frame: input.frame === undefined ? undefined : writeFrame(input.frame),
                 searchText: edited
                     ? searchTextOf(
                           input.title === undefined ? current.title : input.title,
@@ -123,6 +130,18 @@ export async function updateMemory(db: Db, userId: string, id: string, input: Up
         if (input.thumbnailId !== undefined) await attachMedia(tx, userId, id, "THUMBNAIL", [input.thumbnailId]);
         if (contentHtml !== undefined) await attachMedia(tx, userId, id, "CONTENT", mediaIdsIn(contentHtml));
         return toDetail(await tx.memory.findUniqueOrThrow({ where: { id }, include: withThumbnail }));
+    });
+}
+
+/** Đổi khung nhiều kỷ niệm: có một id không phải của user (hoặc đang ở thùng rác) thì không đổi gì cả */
+export async function setFrames(db: Db, userId: string, { ids, frame }: BulkFrameInput): Promise<void> {
+    await db.$transaction(async tx => {
+        await assertOwnTexture(tx, userId, frame);
+        const { count } = await tx.memory.updateMany({
+            where: { id: { in: ids }, userId, deletedAt: null },
+            data: { frame: writeFrame(frame) },
+        });
+        if (count !== ids.length) throw notFound();
     });
 }
 

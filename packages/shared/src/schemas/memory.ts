@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { DEFAULT_CATEGORY, LIMITS, MEMORY_CATEGORIES, type MemoryCategory } from "../constants";
+import { frameConfigSchema, type FrameConfig } from "../frames/config";
 import type { MediaInfo } from "./media";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -48,6 +49,8 @@ const fields = {
     memoryDate,
     tags,
     contentHtml: z.string().max(LIMITS.contentMax),
+    /** null = khung mặc định Nét mảnh */
+    frame: frameConfigSchema.nullable(),
 };
 
 /** POST /api/memories */
@@ -58,6 +61,7 @@ export const createMemorySchema = z
         category: fields.category.default(DEFAULT_CATEGORY),
         tags: tags.default([]),
         contentHtml: fields.contentHtml.default(""),
+        frame: fields.frame.default(null),
     })
     .strict();
 export type CreateMemoryInput = z.input<typeof createMemorySchema>;
@@ -107,6 +111,7 @@ export type MemoryCard = {
     memoryDate: string;
     isFavorite: boolean;
     thumbnail: MediaInfo;
+    frame: FrameConfig | null;
     createdAt: string;
     /** Có giá trị khi đang ở thùng rác */
     deletedAt: string | null;
