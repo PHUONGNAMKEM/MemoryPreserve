@@ -66,6 +66,9 @@ jobs:
     env:
       NODE_ENV: development
       APP_URL: http://localhost:5173
+      # Giá trị giả, chỉ để trang đăng nhập hiện nút Google (test không bấm vào). Không phải secret.
+      GOOGLE_CLIENT_ID: ci-placeholder
+      GOOGLE_CLIENT_SECRET: ci-placeholder
     steps:
       - uses: actions/checkout@v7
 
