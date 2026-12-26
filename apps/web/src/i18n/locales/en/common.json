@@ -226,7 +226,7 @@
     "selectItem": "Select {{title}}",
     "selectLimit": "You can change up to {{max}} memories at a time.",
     "frameChanged": "Changed the frame of {{count}} memories.",
-    "bulkGone": "Some selected memories are no longer on your wall, so nothing was changed. Please select again."
+    "bulkGone": "Some selected memories are no longer on your wall, so nothing was changed. They have been removed from the selection; please try again."
   },
   "memories": {
     "untitled": "Untitled",

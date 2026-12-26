@@ -190,7 +190,7 @@ describe("Trình chỉnh khung", () => {
     });
 
     it("đang lưu: khoá nút; lưu lỗi: hiện lý do trong hộp thoại", () => {
-        openEditor({ busy: true, error: new Error("x") });
+        openEditor({ busy: true, error: "Có lỗi xảy ra" });
         expect(screen.getByRole("button", { name: "Đang lưu…" })).toBeDisabled();
         expect(screen.getByRole("alert")).toHaveTextContent("Có lỗi xảy ra");
     });

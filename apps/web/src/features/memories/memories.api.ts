@@ -127,6 +127,10 @@ export function useBulkFrame() {
     return useMutation({
         mutationFn: (input: BulkFrameInput) => apiFetch<void>("/api/memories/frame", { method: "PATCH", body: input }),
         onSuccess: refresh,
+        // Có kỷ niệm đã bị xoá ở nơi khác: tải lại Tường để thấy đúng những gì còn
+        onError: error => {
+            if (error instanceof ApiError && error.status === 404) refresh();
+        },
     });
 }
 

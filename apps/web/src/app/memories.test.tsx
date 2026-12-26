@@ -158,6 +158,39 @@ describe("Tường", () => {
         expect(await screen.findByRole("button", { name: "Bỏ yêu thích" })).toBeInTheDocument();
     });
 
+    it("chọn nhiều: đổi khung một lượt cho đúng các thẻ đã chọn; có thẻ vừa bị xoá ở nơi khác thì bỏ nó ra", async () => {
+        const user = userEvent.setup();
+        let cards = [makeCard(), makeCard({ id: "m2", title: "Laptop" }), makeCard({ id: "m3", title: "Bài học" })];
+        const calls = mockApi({
+            ...emptyWall,
+            "GET /api/memories": () => page(cards),
+            "PATCH /api/memories/frame": ({ body }) => {
+                if (!(body as { ids: string[] }).ids.includes("m2")) return { status: 204 };
+                cards = cards.filter(({ id }) => id !== "m2");
+                return { status: 404, body: { code: "NOT_FOUND" } };
+            },
+        });
+        renderApp("/wall");
+        await user.click(await screen.findByRole("button", { name: "Chọn nhiều" }));
+        expect(screen.queryByRole("link", { name: "Laptop" })).not.toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Đổi khung" })).toBeDisabled();
+        await user.click(screen.getByRole("button", { name: "Chọn hết đang hiện" }));
+        await user.click(screen.getByRole("checkbox", { name: "Chọn Bài học" }));
+        expect(screen.getByText("Đã chọn 2 kỷ niệm")).toBeInTheDocument();
+
+        await user.click(screen.getByRole("button", { name: "Đổi khung" }));
+        const dialog = await screen.findByRole("dialog", undefined, SLOW);
+        await user.click(within(dialog).getByRole("radio", { name: "Tem thư" }));
+        await user.click(within(dialog).getByRole("button", { name: "Đổi khung 2 kỷ niệm" }));
+        expect(await within(dialog).findByRole("alert")).toHaveTextContent("chưa đổi khung nào");
+
+        await user.click(await within(dialog).findByRole("button", { name: "Đổi khung 1 kỷ niệm" }));
+        expect(await screen.findByText("Đã đổi khung cho 1 kỷ niệm.")).toBeInTheDocument();
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+        expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+        expect(calls.filter(call => call.method === "PATCH").at(-1)?.body).toEqual({ ids: ["m1"], frame: { v: 1, preset: "stamp" } });
+    }, 20_000);
+
     it("Ngày này năm xưa: hiện kỷ niệm cũ, bấm Ẩn thì hết ngày mới hiện lại", async () => {
         const user = userEvent.setup();
         const lastYear = `${Number(localToday().slice(0, 4)) - 2}-01-05`;

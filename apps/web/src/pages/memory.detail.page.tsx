@@ -105,7 +105,7 @@ export function MemoryDetailPage() {
                     title={memory.title}
                     date={memory.memoryDate}
                     busy={setFrame.isPending}
-                    error={setFrame.error}
+                    error={setFrame.isError ? errorText(setFrame.error, t) : null}
                     onApply={frame => setFrame.mutate(frame, { onSuccess: () => setFraming(false) })}
                     onClose={() => {
                         setFraming(false);

@@ -226,7 +226,7 @@
     "selectItem": "Chọn {{title}}",
     "selectLimit": "Mỗi lần đổi được tối đa {{max}} kỷ niệm.",
     "frameChanged": "Đã đổi khung cho {{count}} kỷ niệm.",
-    "bulkGone": "Có kỷ niệm vừa chọn không còn trên Tường nên chưa đổi khung nào. Bạn chọn lại nhé."
+    "bulkGone": "Có kỷ niệm vừa chọn không còn trên Tường nên chưa đổi khung nào. Memory đã bỏ kỷ niệm đó ra, bạn bấm lại nhé."
   },
   "memories": {
     "untitled": "Chưa đặt tên",

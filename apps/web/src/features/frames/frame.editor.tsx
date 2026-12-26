@@ -14,7 +14,6 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import demoScene from "../../assets/demo/travel.svg";
 import { buttonStyles } from "../../components/ui/button.styles";
-import { errorText } from "../../lib/error.text";
 import { BorderTab } from "./border.tab";
 import { DecorTab, EffectTab } from "./look.tabs";
 import { FrameShell } from "./memory.frame";
@@ -32,7 +31,8 @@ export type FrameEditorProps = {
     /** Chữ trên nút xác nhận, ví dụ "Đổi khung cho 5 kỷ niệm" */
     applyLabel?: string;
     busy?: boolean;
-    error?: unknown;
+    /** Câu báo lỗi khi lưu */
+    error?: string | null;
     onApply: (frame: FrameConfig) => void;
     onClose: () => void;
 };
@@ -172,7 +172,7 @@ export function FrameEditor({ value, photo, title, date, applyLabel, busy = fals
                 <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-line px-4 py-3 sm:px-6">
                     {error ? (
                         <p role="alert" className="mr-auto text-sm text-heart">
-                            {errorText(error, t)}
+                            {error}
                         </p>
                     ) : null}
                     <button type="button" className={buttonStyles.secondary} disabled={busy} onClick={onClose}>
