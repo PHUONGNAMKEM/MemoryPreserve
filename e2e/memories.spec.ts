@@ -1,26 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
+import { deleteAccount, makePng, signIn } from "./helpers";
 
 // Cổng 2 [E2E]: tạo kỷ niệm (ảnh cắt 4:5, chữ định dạng, ảnh trong bài) → Tường → sửa → yêu thích → tìm → xoá → khôi phục → xoá hẳn.
 // Cuối test tự xoá tài khoản vừa tạo, kéo theo mọi ảnh.
-
-/** Vẽ ảnh PNG ngay trong trình duyệt, khỏi giữ file ảnh mẫu trong repo */
-async function makePng(page: Page, width: number, height: number, color: string) {
-    const base64 = await page.evaluate(
-        ([w, h, fill]) => {
-            const canvas = document.createElement("canvas");
-            canvas.width = w;
-            canvas.height = h;
-            const context = canvas.getContext("2d")!;
-            context.fillStyle = fill;
-            context.fillRect(0, 0, w, h);
-            context.fillStyle = "#ffffff";
-            context.fillRect(w * 0.3, h * 0.3, w * 0.4, h * 0.4);
-            return canvas.toDataURL("image/png").split(",")[1]!;
-        },
-        [width, height, color] as const,
-    );
-    return { name: "anh.png", mimeType: "image/png", buffer: Buffer.from(base64, "base64") };
-}
 
 /** Ảnh đã tải xong thật (không phải ô ảnh hỏng) */
 const naturalSize = (page: Page, selector: string) =>
@@ -35,11 +17,7 @@ test("vòng đời một kỷ niệm", async ({ page }, testInfo) => {
     });
     page.on("pageerror", error => problems.push(String(error)));
 
-    await page.goto("/");
-    await page.getByRole("link", { name: "Bắt đầu lưu kỷ niệm" }).click();
-    await page.getByLabel("Email").fill(email);
-    await page.getByRole("button", { name: "Đăng nhập" }).click();
-    await expect(page).toHaveURL(/\/wall$/);
+    await signIn(page, email);
     await page.getByRole("link", { name: "Thêm kỷ niệm đầu tiên" }).click();
 
     // Ảnh đại diện: ảnh ngang, cắt thành 4:5
@@ -149,11 +127,7 @@ test("vòng đời một kỷ niệm", async ({ page }, testInfo) => {
     await page.getByRole("button", { name: "Xoá hẳn" }).click();
     await expect(page.getByText("Thùng rác trống.")).toBeVisible();
 
-    // Dọn tài khoản test
-    await page.goto("/settings");
-    await page.getByLabel("Gõ XOA để xác nhận").fill("XOA");
-    await page.getByRole("button", { name: "Xoá vĩnh viễn" }).click();
-    await expect(page).toHaveURL(/\/$/);
+    await deleteAccount(page);
 
     expect(problems.filter(text => !text.includes("401"))).toEqual([]);
 });

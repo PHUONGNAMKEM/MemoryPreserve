@@ -1,58 +1,8 @@
-import { readFileSync } from "node:fs";
-import { FRAME_PRESET_IDS, type FrameConfig, type Me, type MemoryCard } from "@memory/shared";
+import { FRAME_PRESET_IDS, FRAME_PRESETS, type FrameConfig } from "@memory/shared";
 import { expect, test, type Page } from "@playwright/test";
+import { card, openWall } from "./frames.mock";
 
-// Cổng 3: vẽ mọi mẫu khung trên Tường với API giả, nên không cần DB hay kho ảnh và ảnh chụp lần nào cũng như nhau.
-
-const SCENES = ["travel", "tech", "lesson"].map(name => readFileSync(`apps/web/src/assets/demo/${name}.svg`));
-
-const me: Me = {
-    id: "u1",
-    displayName: "Khung",
-    email: null,
-    role: "USER",
-    locale: "vi",
-    theme: "night",
-    reduceMotion: false,
-    defaultFrame: null,
-    accounts: [],
-    avatarUrl: null,
-    storage: { usedBytes: 0, quotaBytes: 1 },
-    createdAt: "2026-01-01T00:00:00.000Z",
-};
-
-const card = (index: number, frame: FrameConfig | null, title: string): MemoryCard => ({
-    id: `m${index}`,
-    title,
-    category: "TRAVEL",
-    memoryDate: "2024-07-15",
-    isFavorite: false,
-    thumbnail: { id: `photo${index}`, width: 960, height: 1200, lqip: "data:," },
-    frame,
-    createdAt: "2026-01-01T00:00:00.000Z",
-    deletedAt: null,
-});
-
-async function openWall(page: Page, items: MemoryCard[], overrides: Partial<Me> = {}) {
-    await page.route("**/api/**", route => {
-        const { pathname } = new URL(route.request().url());
-        const body =
-            pathname === "/api/me"
-                ? { ...me, ...overrides }
-                : pathname === "/api/memories"
-                  ? { items, nextCursor: null }
-                  : pathname === "/api/memories/years"
-                    ? { years: [2024] }
-                    : { items: [] };
-        return route.fulfill({ json: body });
-    });
-    await page.route("**/media/**", route => {
-        const index = Number(/photo(\d+)/.exec(route.request().url())?.[1] ?? 0);
-        return route.fulfill({ contentType: "image/svg+xml", body: SCENES[index % SCENES.length] });
-    });
-    await page.goto("/wall");
-    await expect(page.locator(".mf")).toHaveCount(items.length);
-}
+// Cổng 3: vẽ mọi mẫu khung trên Tường với API giả.
 
 const everyPreset = FRAME_PRESET_IDS.map((preset, index) => card(index, { v: 1, preset }, preset));
 
@@ -121,4 +71,35 @@ test("khung ngoài màn hình thì dừng, cuộn tới thì chạy", async ({ p
     await last.scrollIntoViewIfNeeded();
     await expect(last).not.toHaveAttribute("data-paused");
     await expect(page.locator(".mf").first()).toHaveAttribute("data-paused", "");
+});
+
+test("60 khung động, cuộn 10 giây: không tác vụ nào chiếm luồng chính quá 100 ms", async ({ page }, testInfo) => {
+    const animated = FRAME_PRESET_IDS.filter(id => FRAME_PRESETS[id].animated);
+    const items = Array.from({ length: 60 }, (_, index) =>
+        card(index, { v: 1, preset: animated[index % animated.length]! }, `Động ${index}`),
+    );
+    await openWall(page, items);
+    await page.waitForLoadState("networkidle");
+    const { longest, fps } = await page.evaluate(async () => {
+        let longest = 0;
+        let frames = 0;
+        const observer = new PerformanceObserver(list => {
+            for (const entry of list.getEntries()) longest = Math.max(longest, entry.duration);
+        });
+        observer.observe({ type: "longtask" });
+        const bottom = document.documentElement.scrollHeight - innerHeight;
+        const start = performance.now();
+        for (let now = start; now - start < 10_000; now = await new Promise<number>(resolve => requestAnimationFrame(resolve))) {
+            const progress = (now - start) / 10_000;
+            scrollTo(0, bottom * Math.abs(Math.sin(progress * Math.PI * 2))); // xuống, lên, xuống, lên
+            frames++;
+        }
+        observer.disconnect();
+        return { longest, fps: frames / 10 };
+    });
+    // Số khung hình phụ thuộc máy chạy test nên chỉ ghi lại, không đặt ngưỡng
+    testInfo.annotations.push({ type: "perf", description: `fps ${fps.toFixed(0)}, tác vụ dài nhất ${longest.toFixed(0)} ms` });
+    // eslint-disable-next-line no-console -- con số cần đọc được trong log của CI
+    console.log(`[perf ${testInfo.project.name}] ${fps.toFixed(0)} fps, longest task ${longest.toFixed(0)} ms`);
+    expect(longest).toBeLessThan(100);
 });
