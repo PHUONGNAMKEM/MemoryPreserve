@@ -1,27 +1,25 @@
 # Tiến độ
 
-Cập nhật: 2026-12-26 · Branch: `feat/p2-memories` (chưa push, tách từ `feat/p1-auth`) · `main` đang ở `1a7d8e2`
+Cập nhật: 2026-12-27 · Branch: `feat/p3-frames` (chưa push, tách từ `main` `d54ce56`) · Phase 1 và 2 đã gộp vào `main`
 
 ## Mục tiêu hiện tại
 
-Phase 2 (kho kỷ niệm cá nhân) đã code xong trên máy, đã sửa hết góp ý của `reviewer`. Cổng 2 còn chờ: Cloudinary thật, màn 375 px, Lighthouse, CI.
+Phase 3 (hệ thống khung) đã code xong trên máy. Cổng 3 còn chờ: ảnh gốc của khung chụp trên CI Linux (cần push), bạn duyệt bộ mẫu trên Chrome và điện thoại.
 
 ## Đang làm dở
 
-- Spec: `docs/specs/memories.md`. Quyết định: D-031 (lưu ảnh, xung đột khi sửa), D-032 (44 phông). Bài học: L-005 tới L-009.
-- Đã có: tải ảnh (sharp, hạn mức, Cloudinary hoặc đĩa máy ở dev), kỷ niệm (thêm, sửa, yêu thích, tìm bỏ dấu, lọc, thùng rác 30 ngày),
-  trình soạn thảo Tiptap, Tường, chi tiết, "Ngày này năm xưa", nháp tự lưu, avatar, dung lượng trong Cài đặt, job dọn dẹp.
-- Kiểm lần cuối (2026-12-26): format:check, lint, typecheck, build PASS; 256 test PASS; E2E 4/4 PASS trên bản build production, ảnh lưu đĩa máy.
-- Báo cáo cổng: `docs/test-reports/phase-2.md` (local, gitignore).
+- Spec: `docs/specs/frames.md`. Quyết định: D-033. Bài học: L-010 (lỗi kho ảnh, `.env` đổi mà API không nạp lại).
+- Đã có: 38 mẫu khung trong 6 nhóm (có nhóm Ánh sáng: gradient, quầng sáng), trình chỉnh 5 tab trong form và trang chi tiết,
+  viền chuyển màu tự chỉnh, hoa văn tự tải, mẫu của tôi, khung mặc định, "Chọn nhiều" trên Tường để đổi khung một lượt.
+- Sửa thêm của Phase 2: câu báo lỗi nói rõ nguyên nhân, cắt ảnh kéo được cả ngang lẫn dọc, nút "Cắt lại".
+- Báo cáo cổng: `docs/test-reports/phase-3.md` (local, gitignore).
 - **Bước tiếp theo cụ thể:**
-  1. Bạn sửa `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` trong `apps/api/.env` (xem mục bị chặn), rồi thử tải ảnh thật.
-  2. Mở PR `feat/p1-auth` → `main`, xem CI (job `check`, `e2e`), gộp.
-  3. Bạn đồng ý thì push `feat/p2-memories`, mở PR sau khi Phase 1 đã gộp.
-  4. Kiểm tay Cổng 2, xong thì sang Phase 3 (hệ thống khung).
+  1. Bạn đồng ý thì push `feat/p3-frames`, mở PR vào `main`.
+  2. CI chạy xong: tải artifact `frames-baseline`, duyệt 38 ảnh, chép vào `e2e/frames.visual.spec.ts-snapshots/` rồi commit.
+  3. Kiểm tay Cổng 3 (bộ mẫu trên Chrome, điện thoại), gộp, sang Phase 4.
 
 ## Câu hỏi mở / bị chặn
 
-- Cloudinary: `CLOUDINARY_API_KEY` trong `.env` không phải dãy số, có vẻ bị đổi chỗ với secret. API từ chối khởi động tới khi sửa. Nên tạo khoá mới và tắt khoá cũ.
 - Cổng production: lúc deploy (Phase 4) chọn cổng trống bằng `ss -tlnp`; máy dev vẫn dùng 3003.
 - `npm audit`: 4 high trong `@prisma/config` (chỉ CLI), cần Prisma 7; giữ Prisma 6 (D-029).
 - Node máy 22.14: cảnh báo EBADENGINE; nâng Node thì nâng được jsdom 30+ (L-002).
@@ -31,13 +29,14 @@ Phase 2 (kho kỷ niệm cá nhân) đã code xong trên máy, đã sửa hết 
 
 - Hook `.claude/hooks/format.mjs` và `verify.mjs` đang bật.
 - Test API cần `TEST_DATABASE_URL` (tên DB chứa "test"); harness tự `migrate deploy` và chặn bảng sai collation (L-004).
+- E2E chạy trên `npm run dev` sẵn có, tải ảnh thật lên Cloudinary rồi tự xoá. Test hỏng giữa chừng để lại tài khoản `e2e-*@example.com`: xoá trong Cài đặt.
 - E2E trên bản build: chạy API ở cổng khác với các biến `CLOUDINARY_*` để trống (ảnh lưu đĩa máy), `vite preview` với `MEMORY_API_URL`, rồi `E2E_BASE_URL=... npx playwright test`.
 - `npm run dev` của bạn ở 3003/5173: không tắt. Dừng server nền trên Windows phải kiểm cổng (L-003).
 
 ## Backlog ngắn
 
-- [ ] CI cho `feat/p1-auth`, gộp vào `main`
+- [ ] Cổng 2 còn 3 mục kiểm tay: URL ảnh không ký, màn 375 px, Lighthouse trang Tường
 - [ ] G0-13 phần còn lại + G0-14 (`curl http://localhost:3003/api/health`): bạn kiểm tay nếu chưa
-- [ ] Chunk JS chính 577 kB (cảnh báo > 500 kB); trình soạn thảo đã tải lười
+- [ ] Chunk JS chính 608 kB (cảnh báo > 500 kB); trình soạn thảo và trình chỉnh khung đã tải lười
 - [ ] Menu điều hướng cho màn hình nhỏ
 - [ ] Xem lại Branding Google trước khi Publish app (Phase 4)

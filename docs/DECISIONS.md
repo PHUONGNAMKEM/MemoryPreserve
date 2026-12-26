@@ -3,6 +3,18 @@
 > Quyết định mới thêm lên ĐẦU. Không xoá quyết định cũ: đánh dấu "Bị thay thế bởi D-xxx".
 > D-001 đến D-014 chốt qua 3 vòng phỏng vấn ngày 2026-12-25. D-015 trở đi chốt sau khi duyệt kế hoạch.
 
+## D-033 · 2026-12-27 · Khung: 38 mẫu, hạt bằng CSS, thư viện hoa văn, gradient chỉ trong khung
+
+- **Quyết định:**
+  - `FrameConfig` chỉ lưu id mẫu và phần người dùng đã chỉnh; `resolveFrame()` ghép với mẫu lúc vẽ. Không đổi id và không xoá mẫu đã phát hành.
+  - Có nhóm Ánh sáng (gradient, quầng sáng) và viền chuyển màu tự chỉnh. D-026 giữ nguyên cho phần còn lại của giao diện: chữ, logo, nút vẫn màu phẳng.
+  - Hạt hiệu ứng và viền động chỉ dùng CSS `transform`/`opacity`, không có canvas (thay phần "CSS/canvas" của D-006). Thẻ ngoài màn hình thì tạm dừng.
+  - Hoa văn (`FRAME_TEXTURE`) nằm trong thư viện của user, tối đa 10, dùng lại cho nhiều kỷ niệm: ngoại lệ của D-031 (mỗi ảnh thuộc một kỷ niệm). Xoá hoa văn thì gỡ viền đó khỏi kỷ niệm, mẫu đã lưu và khung mặc định trong cùng transaction.
+  - Trình chỉnh dùng `<dialog>` và `<input type="color">` của trình duyệt, không thêm thư viện.
+- **Lý do:** sửa đẹp hơn một mẫu thì kỷ niệm cũ được theo; một cách vẽ cho mọi trang. Đo trên laptop có GPU tích hợp: Tường 60 khung động trộn đủ loại đạt 56 fps, 60 khung cùng có hạt đạt 49 tới 54 fps, không có long task > 100 ms.
+- **Phương án đã loại:** engine canvas (thêm một cách vẽ thứ hai mà chưa cần); chép phần tử từ uiverse.io (chỉ lấy ý tưởng, tự vẽ lại nên không cần `docs/CREDITS.md`).
+- **Trạng thái:** Có hiệu lực
+
 ## D-032 · 2026-12-26 · Phông chữ: chỉ nhận phông đặt dấu tiếng Việt đúng khi nhìn bằng mắt
 
 - **Quyết định:** 44 phông `@fontsource` tự host, danh sách ở `apps/web/src/components/editor/font.list.json`, CSS sinh bằng `npm run fonts -w @memory/web` (chỉ lấy bộ chữ Việt và Latin, nét 400 và 700). Poppins (bạn yêu cầu) không có chữ Việt: chữ có dấu mượn của Be Vietnam Pro, `size-adjust: 103%`.

@@ -49,11 +49,11 @@ API: `createApp`, `/health`, header bảo mật, `checkOrigin`, lỗi JSON, `loa
 
 ## Phase 3: Hệ thống khung (L)
 
-FrameConfig v1, `mergePreset()`, registry mẫu; `<MemoryFrame>`, engine hiệu ứng (CSS + canvas), từ 24 mẫu, trình chỉnh 5 tab, upload hoa văn, API `frame-templates`, khung mặc định, đổi khung hàng loạt.
+Spec: [specs/frames.md](specs/frames.md). Quyết định: D-033. FrameConfig v1 + `resolveFrame()`; 38 mẫu trong 6 nhóm; `<MemoryFrame>`; hạt và viền động bằng CSS; trình chỉnh 5 tab; hoa văn tự tải; mẫu của tôi; khung mặc định; đổi khung hàng loạt.
 
-Tham khảo mẫu viền và hiệu ứng ở https://uiverse.io (bạn gợi ý). Các phần tử trên Uiverse dùng giấy phép MIT: chuyển thể code từ đó thì giữ tên tác giả + link trong comment và ghi vào `docs/CREDITS.md`. Mẫu vẫn phải theo D-006 (viền dày `--frame-w` như nhau) và D-026 (không lạm dụng gradient).
+Ý tưởng một số mẫu từ https://uiverse.io (bạn gợi ý). Hình tự vẽ lại; nếu sau này chuyển thể code từ đó thì giữ tên tác giả + link trong comment và ghi vào `docs/CREDITS.md`.
 
-**Cổng 3:** [auto] schema từ chối mẫu lạ, màu sai, hơn 2 hiệu ứng, hoa văn của người khác; **độ dày viền như nhau ở mọi mẫu** (đo computed style). [visual] Playwright chụp từng mẫu, so ảnh gốc (chạy trên CI Linux). [perf] Tường 60 thẻ khung động cuộn 10 giây không có long task > 100 ms; giảm hiệu ứng thì không tạo canvas. [tay] bạn duyệt bộ mẫu trên Chrome và điện thoại.
+**Cổng 3:** [auto] schema từ chối mẫu lạ, màu sai, hơn 2 hiệu ứng, hoa văn của người khác; **độ dày viền như nhau ở mọi mẫu** (đo trên trình duyệt). [visual] Playwright chụp từng mẫu, so ảnh gốc (chạy trên CI Linux). [perf] Tường 60 thẻ khung động cuộn 10 giây không có long task > 100 ms; giảm hiệu ứng thì không khung nào chuyển động. [tay] bạn duyệt bộ mẫu trên Chrome và điện thoại.
 
 ## Phase 4: Hoàn thiện và RA MẮT v1 (L)
 
@@ -84,4 +84,4 @@ Tham khảo mẫu viền và hiệu ứng ở https://uiverse.io (bạn gợi ý
 
 ## Backlog (chưa cam kết)
 
-Menu điều hướng cho màn hình nhỏ · gửi lại form khi lần lưu trước đã thành công nhưng mất phản hồi thì báo nhầm `BAD_MEDIA` · giảm chunk JS chính (577 kB) · coverage báo cáo bằng `@vitest/coverage-v8` (cần duyệt dependency) · AI hiểu ngữ cảnh làm lớp kiểm duyệt bổ sung · trang hồ sơ công khai của tác giả · PWA đọc offline · thông báo "bài đã được duyệt" · gói khung theo mùa.
+Menu điều hướng cho màn hình nhỏ · gửi lại form khi lần lưu trước đã thành công nhưng mất phản hồi thì báo nhầm `BAD_MEDIA` · giảm chunk JS chính (608 kB) · coverage báo cáo bằng `@vitest/coverage-v8` (cần duyệt dependency) · AI hiểu ngữ cảnh làm lớp kiểm duyệt bổ sung · trang hồ sơ công khai của tác giả · PWA đọc offline · thông báo "bài đã được duyệt" · gói khung theo mùa.
