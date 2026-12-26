@@ -45,6 +45,17 @@ Express 5 (systemd "memory", Node 22)
 | `apps/web`        | `features/auth` (useMe, RequireAuth, usePreferences), `/login`, `/settings`, `/data-deletion`, menu tài khoản; `lib/api.ts` (`ApiError`)       |
 | Test              | API: DB thật `memory_test` (globalSetup kiểm tên + collation, áp migration), provider giả; web: fetch giả (`test/api.mock.ts`); E2E Playwright |
 
+## Hiện có (Phase 2)
+
+| Phần               | Nội dung                                                                                                                                                                               |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Database           | `media`, `memories`, `storage_deletions` (D-031)                                                                                                                                       |
+| `modules/media`    | `POST /api/media`, `GET /media/:id/:variant`; `StorageDriver`: Cloudinary, hoặc đĩa máy khi dev/CI không cấu hình; sharp xử lý lần lượt từng ảnh; hạn mức; avatar tải từ Google/GitHub |
+| `modules/memories` | CRUD, cursor, lọc, tìm bỏ dấu, thùng rác, `/years`, `/on-this-day`, `sanitize.ts`                                                                                                      |
+| `jobs/cleanup.ts`  | Mỗi giờ: thùng rác quá 30 ngày, ảnh rời quá 24 giờ, hàng chờ xoá file                                                                                                                  |
+| `apps/web`         | `/wall`, `/memories/new`, `/memories/:id/edit`, `/m/:id`, `/trash`; `components/editor` (Tiptap, 44 phông D-032); trang có trình soạn thảo hoặc phông tải lười (`app/lazy.pages.ts`)   |
+| Test               | Storage giả trong bộ nhớ (`test/media.helpers.ts`); E2E `memories.spec.ts` chạy trọn vòng đời một kỷ niệm trên desktop và mobile                                                       |
+
 ## Điểm vào
 
 - `apps/api/src/server.ts`: điểm vào production (esbuild → `dist/server.js`). Nạp `.env` nếu có, kiểm env, mở cổng, tắt êm khi nhận SIGTERM.
@@ -68,8 +79,8 @@ Express 5 (systemd "memory", Node 22)
 ## Luồng chính (thiết kế)
 
 1. **Đăng nhập (Arctic, Phase 1):** `/api/auth/:provider/start` tạo `state` + PKCE, lưu cookie 10 phút, chuyển sang Google/GitHub. `/callback` kiểm `state`, đổi code lấy token, lấy hồ sơ, tìm `Account(provider, providerAccountId)`; chưa có thì tạo User. Chỉ tự liên kết vào user cũ khi cả hai email đều đã xác minh và trùng nhau. Tạo phiên trong DB (lưu sha256 của token), đặt cookie `__Host-memory` (HttpOnly, Secure, SameSite=Lax, gia hạn trượt 30 ngày). Quay về trang trước, chỉ nhận đường dẫn nội bộ. Email trong `ADMIN_EMAILS` nhận ADMIN.
-2. **Tạo kỷ niệm (Phase 2):** chọn ảnh → cắt 4:5 → nén WebP ở trình duyệt → `POST /api/media` (kiểm magic bytes, sharp mã hoá lại, trừ hạn mức, upload Cloudinary) → điền tiêu đề, danh mục, ngày, tag, album, khung, nội dung Tiptap (nháp tự lưu) → `POST /api/memories`: zod → sanitize HTML → chỉ nhận ảnh `/media/<id>` của chính user → ghi `MemoryMedia` → tính `contentText`, `searchText`.
-3. **Xem ảnh `/media/:id/:variant`:** được xem khi là chủ ảnh, ảnh thuộc bài cộng đồng đã duyệt, hoặc admin đang duyệt bài chứa ảnh. Ảnh riêng: server stream từ Cloudinary, `Cache-Control: private`. Ảnh cộng đồng: 302 tới URL ký, `public, max-age=3600` (D-015).
+2. **Tạo kỷ niệm (Phase 2):** chọn ảnh → cắt 4:5 → nén WebP ở trình duyệt → `POST /api/media` (kiểm magic bytes, sharp mã hoá lại, trừ hạn mức, upload Cloudinary) → điền tiêu đề, danh mục, ngày, tag, album, khung, nội dung Tiptap (nháp tự lưu) → `POST /api/memories`: zod → sanitize HTML → chỉ nhận ảnh `/media/<id>` của chính user → gắn `Media.memoryId` → tính `searchText`.
+3. **Xem ảnh `/media/:id/:variant`:** được xem khi là chủ ảnh, ảnh thuộc bài cộng đồng đã duyệt, hoặc admin đang duyệt bài chứa ảnh. Ảnh riêng: server stream từ Cloudinary, `Cache-Control: private, no-cache` + ETag (D-031). Ảnh cộng đồng: 302 tới URL ký, `public, max-age=3600` (D-015).
 4. **ĐĂNG (Phase 5):** đồng ý Quy tắc (lưu phiên bản) → kiểm giới hạn ngày → PENDING → pipeline kiểm duyệt → APPROVED / PENDING (chờ admin) / REJECTED (kèm lý do). Sửa bài đã duyệt thì kiểm lại và ẩn khỏi feed tới khi đạt.
 5. **Cộng đồng (Phase 5):** tim bật/tắt idempotent, API chỉ trả `heartCount` cho tác giả. Lưu vào "Đã lưu". Chia sẻ qua Web Share API hoặc copy link.
 
@@ -81,13 +92,13 @@ User          id, displayName, avatarMediaId?, email? (unique), role USER|ADMIN,
               rulesAcceptedVersion?, phoneVerifiedAt?
 Account       userId, provider GOOGLE|GITHUB, providerAccountId, email?, emailVerified      @@unique(provider, providerAccountId)
 Session       id = sha256(token), userId, expiresAt, lastSeenAt, userAgent?
-Media         id (cuid), ownerId, kind THUMBNAIL|CONTENT|FRAME_TEXTURE|SYSTEM, storageKey (public_id Cloudinary),
-              width, height, bytes, lqip, nsfw Json?, attachedAt?
+Media         id (cuid), ownerId, kind THUMBNAIL|CONTENT|AVATAR (sau này FRAME_TEXTURE), storageKey (public_id Cloudinary),
+              width, height, bytes, lqip, memoryId?, detachedAt?, nsfw Json? (Phase 5)
+StorageDeletion storageKey (hàng chờ xoá file, D-031)
 Memory        id (cuid), userId, title?, category TECH|LESSON|SHARING|TRAVEL|MOMENT|OTHER, memoryDate?, thumbnailId,
-              frame Json (FrameConfig v1), contentHtml (đã sanitize), contentText, searchText, tags Json (≤ 10), isFavorite,
+              frame Json (FrameConfig v1), contentHtml (đã sanitize), searchText, tags Json (≤ 10), isFavorite,
               visibility PRIVATE|COMMUNITY, communityStatus NONE|PENDING|APPROVED|REJECTED|HIDDEN, rejectReason?,
               publishedAt?, approvedAt?, heartCount, contentVersion, deletedAt? (thùng rác)
-MemoryMedia   memoryId, mediaId, role
 Album         id, userId, title, description?, coverMemoryId?        AlbumItem   albumId, memoryId, position
 FrameTemplate id, userId, name, config Json
 Heart, Save   userId, memoryId, createdAt (khoá chính đôi)            (Phase 5)
@@ -118,7 +129,7 @@ AuditLog      actorId, action, targetType, targetId, details Json
 - Phiên lưu DB, thu hồi ngay. CSRF: `checkOrigin` + SameSite=Lax.
 - Mọi truy vấn lọc theo chủ sở hữu; test IDOR cho memory, media, album, frame-template. Route admin kiểm role ở server.
 - Input qua zod; sanitize-html ở server + DOMPurify ở client.
-- CSP (nginx): `default-src 'self'; script-src 'self'; img-src 'self' data: blob: https://res.cloudinary.com; object-src 'none'; frame-ancestors 'none'`.
+- CSP (nginx): `default-src 'self'; script-src 'self'; img-src 'self' data: blob: https://res.cloudinary.com; object-src 'none'; frame-ancestors 'none'`. Cần thêm `style-src 'self' 'unsafe-inline'`: nội dung kỷ niệm có màu, phông, cỡ chữ viết trong thuộc tính `style` (server chỉ cho qua các giá trị đã kiểm). `script-src` không nới.
 - Upload: magic bytes, sharp mã hoá lại, `limitInputPixels`, tối đa 10 MB, trừ hạn mức, rate limit.
 - nginx: `limit_req` cho auth, upload, đăng bài; lỗi 429 trả JSON; HSTS, nosniff, Referrer-Policy, Permissions-Policy.
 - Quyền riêng tư: xem/sửa hồ sơ, tải dữ liệu (ZIP), xoá tài khoản vĩnh viễn. Không cookie theo dõi.
@@ -127,5 +138,5 @@ AuditLog      actorId, action, targetType, targetId, details Json
 
 - Web gọi API bằng đường dẫn tương đối `/api/...` (cùng origin); cookie phiên tự gửi kèm.
 - Lỗi API: `{ message, code }`; client hiện chữ theo `code` qua i18n.
-- localStorage: `memory.theme`, `memory.lang`; nháp soạn thảo `draft:<tên>` (Phase 2).
+- localStorage: `memory.theme`, `memory.lang`; nháp `memory.draft.<userId>.<id kỷ niệm | new>` (xoá khi đăng xuất); `memory.onThisDay.hidden`.
 - Env API: `NODE_ENV`, `HOST`, `PORT`, `APP_URL`, `LOG_LEVEL`; Phase 1 thêm DB và OAuth; Phase 2 thêm Cloudinary. Mẫu: `apps/api/.env.example`.

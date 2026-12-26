@@ -3,6 +3,32 @@
 > Quyết định mới thêm lên ĐẦU. Không xoá quyết định cũ: đánh dấu "Bị thay thế bởi D-xxx".
 > D-001 đến D-014 chốt qua 3 vòng phỏng vấn ngày 2026-12-25. D-015 trở đi chốt sau khi duyệt kế hoạch.
 
+## D-032 · 2026-12-26 · Phông chữ: chỉ nhận phông đặt dấu tiếng Việt đúng khi nhìn bằng mắt
+
+- **Quyết định:** 44 phông `@fontsource` tự host, danh sách ở `apps/web/src/components/editor/font.list.json`, CSS sinh bằng `npm run fonts -w @memory/web` (chỉ lấy bộ chữ Việt và Latin, nét 400 và 700). Poppins (bạn yêu cầu) không có chữ Việt: chữ có dấu mượn của Be Vietnam Pro, `size-adjust: 103%`.
+- **Lý do:** gói phông ghi có bộ "vietnamese" chưa chắc dùng được. Vẽ thử "ấ ầ ẩ ẫ Ấ Ỗ" thì nhiều phông đẩy dấu ra ngoài chữ hoặc dính thành cục.
+- **Phương án đã loại (lỗi dấu):** Raleway, Josefin Sans, Patrick Hand, Source Sans 3, Work Sans, EB Garamond, Dancing Script, Great Vibes, Itim, Lobster, Anton, Baloo 2, JetBrains Mono, Sriracha, Pattaya, Philosopher, Cormorant Garamond, Spectral, Fraunces, Exo 2, Plus Jakarta Sans, IBM Plex Sans, IBM Plex Mono, Source Code Pro. Caveat không có chữ Việt.
+- **Thêm phông mới:** chụp ảnh các chữ trên ở cỡ lớn, nét thường và đậm, xem rồi mới thêm.
+- **Trạng thái:** Có hiệu lực
+
+## D-031 · 2026-12-26 · Cách lưu ảnh và kỷ niệm ở Phase 2
+
+- **Quyết định:**
+  - `Media.memoryId` thay cho bảng nối `MemoryMedia`: mỗi ảnh thuộc nhiều nhất một kỷ niệm. `detachedAt` null khi đang gắn; job dọn ảnh rời quá 24 giờ.
+  - Bảng `StorageDeletion` là hàng chờ xoá file. Khoá file được ghi vào đó TRƯỚC khi tải lên và gỡ ra khi lưu xong; xoá ảnh thì ghi cùng transaction. Server sập hay Cloudinary lỗi thì job thử lại, không để file riêng tư sót lại.
+  - Cloudinary chỉ sinh sẵn thumb (480) và md (960); `lg` là bản gốc đã xử lý.
+  - `GET /media/:id/:variant` trả `Cache-Control: private, no-cache` + ETag: trình duyệt hỏi lại mỗi lần (304, không đụng Cloudinary), đăng xuất rồi thì 404.
+  - Không cấu hình Cloudinary ở dev/CI thì ảnh nằm trong `apps/api/.media-dev/`. Production bắt buộc có Cloudinary.
+  - Avatar là Media kiểu `AVATAR`, không tính vào hạn mức.
+  - Yêu thích nằm trong `PATCH`, không có route riêng. Không có cột `contentText` (chưa nơi nào dùng).
+  - Tìm kiếm bỏ dấu cả hai phía: "đà lạt" và "da lat" cho cùng kết quả.
+  - Nháp tự mở lại kèm nút "Bỏ nháp" (không hỏi bằng hộp thoại); đăng xuất hoặc xoá tài khoản thì xoá nháp trên máy.
+  - Sửa cùng một kỷ niệm ở hai nơi: form gửi `baseUpdatedAt`, khác bản trên server thì API trả 409 `CONFLICT` và người dùng chọn giữ bản nào. Bấm yêu thích không đổi `updatedAt` nên không gây báo nhầm.
+  - `User.storageUsed` cộng trừ cùng transaction với `Media`; job dọn dẹp đối chiếu lại với tổng thật để số không lệch dần.
+  - Phiên hết hạn (401) thì về trang đăng nhập kèm đường quay lại, giữ nháp. Chỉ chủ động đăng xuất mới xoá nháp.
+  - Log request chỉ ghi id, method, đường dẫn (không có query, vì query chứa từ khoá tìm kiếm riêng tư).
+- **Trạng thái:** Có hiệu lực
+
 ## D-030 · 2026-12-25 · Phase 1: avatar để Phase 2, nút đăng nhập chỉ có chữ, có chế độ liên kết
 
 - **Quyết định:**

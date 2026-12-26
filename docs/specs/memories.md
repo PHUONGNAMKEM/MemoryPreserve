@@ -49,7 +49,7 @@ Web
 - [ ] Ảnh cắt ra đúng tỉ lệ 0,8 và nén WebP (unit test hàm tính vùng cắt).
 - [ ] Editor: nút đậm, nghiêng, danh sách, màu chữ áp đúng định dạng (Testing Library); HTML hiển thị qua DOMPurify.
 - [ ] Form tạo: thiếu thumbnail → không gửi được, báo lỗi; lỗi `QUOTA_EXCEEDED` hiện thông báo dễ hiểu (vi/en).
-- [ ] Nháp tự lưu localStorage theo user + bài; mở lại trang hỏi khôi phục nháp; lưu xong xoá nháp.
+- [ ] Nháp tự lưu localStorage theo user + bài; mở lại trang thì tự khôi phục kèm nút Bỏ nháp; lưu xong, đăng xuất thì xoá nháp.
 - [ ] Tường: trạng thái rỗng, skeleton, cuộn vô hạn, lọc, tìm (debounce), yêu thích; thẻ dùng LQIP rồi ảnh thật (`srcset` thumb/md).
 - [ ] Banner "Ngày này năm xưa" hiện khi có bài; bấm đóng thì ẩn tới hết ngày.
 - [ ] [E2E] dev-login → tạo kỷ niệm (thumbnail + chữ định dạng + ảnh trong bài) → hiện trên Tường → sửa → yêu thích → xoá → khôi phục → xoá vĩnh viễn.
@@ -118,12 +118,12 @@ Khoá mới (vi + en): `nav.wall`, `memories.*` (form, danh mục, lỗi), `wall
 - Stream qua server tốn băng thông VPS (đã chấp nhận ở D-015); Tường dùng bản `thumb` (~30–60 KB).
 - Tiptap trong jsdom có chỗ thiếu API (`getClientRects`…): test editor ở mức lệnh, phần hiển thị kiểm bằng E2E.
 - sharp trên Windows/VPS cần binary sẵn (`@img/sharp-*`): kiểm `npm ci` trên CI Linux.
-- Phông chữ (đã chốt 2026-12-26): 36 phông `@fontsource`, đều có bộ chữ Việt. Riêng Poppins không có chữ Việt: chữ có dấu mượn từ Be Vietnam Pro.
+- Phông chữ (đã chốt 2026-12-26): 44 phông `@fontsource`, đã xem bằng mắt là đặt dấu đúng; bỏ 13 phông trong danh sách đầu vì dấu lệch (D-032). Riêng Poppins không có chữ Việt: chữ có dấu mượn từ Be Vietnam Pro.
 
 ## Kế hoạch các bước (mỗi bước một commit)
 
 1. `chore`: thêm thư viện (sau khi bạn đồng ý), spec này.
-2. `feat(api)`: migration Media/Memory/MemoryMedia, StorageDriver (Cloudinary, local, fake), `POST /api/media`, `GET /media/:id/:variant`, hạn mức, rate limit + test.
+2. `feat(api)`: migration Media/Memory/StorageDeletion, StorageDriver (Cloudinary, local, fake), `POST /api/media`, `GET /media/:id/:variant`, hạn mức, rate limit + test.
 3. `feat(api)`: avatar khi đăng nhập + `avatarUrl` trong `/api/me` + test.
 4. `feat(api)`: schema chung, sanitize, Memory CRUD, cursor, tìm kiếm, thùng rác, on-this-day, dọn dẹp khi xoá tài khoản + test (gồm IDOR).
 5. `feat(api)`: job dọn ảnh mồ côi và thùng rác + test.
