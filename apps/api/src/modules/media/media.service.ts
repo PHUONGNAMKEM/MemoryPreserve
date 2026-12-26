@@ -15,48 +15,84 @@ export const quotaBytes = (user: Pick<User, "storageQuotaMB">) => (user.storageQ
 
 export const toMediaInfo = ({ id, width, height, lqip }: MediaInfo): MediaInfo => ({ id, width, height, lqip });
 
+/** Mọi file của một user nằm dưới tiền tố này; `reconcileStorageUsed` dựa vào đó để biết ai đang tải ảnh */
+const newStorageKey = (ownerId: string) => `u_${ownerId}/${randomBytes(16).toString("hex")}`;
+
 /**
- * Đưa file lên storage rồi ghi DB. Khoá được ghi vào hàng chờ xoá TRƯỚC khi tải lên và gỡ ra khi mọi thứ xong:
- * lỗi hay tắt server giữa chừng thì job dọn vẫn biết file nào là rác.
+ * Đưa file lên storage rồi ghi DB. Khoá phải nằm sẵn trong hàng chờ xoá TRƯỚC khi tải lên và được gỡ ra khi mọi thứ xong:
+ * lỗi hay tắt server giữa chừng thì job dọn vẫn biết file nào là rác. `reserved` là dung lượng đã giữ chỗ.
  */
-async function store(db: Db, storage: StorageDriver, ownerId: string, kind: Media["kind"], image: ProcessedImage): Promise<Media> {
-    const storageKey = `u_${ownerId}/${randomBytes(16).toString("hex")}`;
-    await db.storageDeletion.create({ data: { storageKey } });
+async function store(
+    db: Db,
+    storage: StorageDriver,
+    target: { storageKey: string; ownerId: string; kind: Media["kind"]; reserved?: number },
+    image: ProcessedImage,
+): Promise<Media> {
+    const { storageKey, ownerId, kind, reserved } = target;
     const { bytes } = await storage.put(storageKey, image.webp);
-    const [media] = await db.$transaction([
-        db.media.create({ data: { ownerId, kind, storageKey, width: image.width, height: image.height, bytes, lqip: image.lqip } }),
-        db.storageDeletion.delete({ where: { storageKey } }),
-    ]);
-    return media;
+    return db.$transaction(async tx => {
+        const media = await tx.media.create({
+            data: { ownerId, kind, storageKey, width: image.width, height: image.height, bytes, lqip: image.lqip },
+        });
+        await tx.storageDeletion.delete({ where: { storageKey } });
+        // Phần chênh là các cỡ nhỏ, chỉ biết sau khi storage tạo xong
+        if (reserved !== undefined)
+            await tx.user.update({ where: { id: ownerId }, data: { storageUsed: { increment: bytes - reserved } } });
+        return media;
+    });
 }
 
 /** Ảnh người dùng tải lên: kiểm, mã hoá lại, giữ chỗ trong hạn mức rồi mới đưa lên storage */
 export async function uploadMedia(db: Db, storage: StorageDriver, user: User, kind: UploadKind, file: Buffer): Promise<MediaInfo> {
     const image = await processImage(file, { requireThumbnailAspect: kind === "THUMBNAIL" });
 
-    // Kiểm và cộng trong một câu lệnh: nhiều ảnh gửi song song không vượt được hạn mức
     const reserved = image.webp.length;
-    const { count } = await db.user.updateMany({
-        where: { id: user.id, storageUsed: { lte: quotaBytes(user) - reserved } },
-        data: { storageUsed: { increment: reserved } },
+    const storageKey = newStorageKey(user.id);
+    await db.$transaction(async tx => {
+        // Kiểm và cộng trong một câu lệnh: nhiều ảnh gửi song song không vượt được hạn mức
+        const { count } = await tx.user.updateMany({
+            where: { id: user.id, storageUsed: { lte: quotaBytes(user) - reserved } },
+            data: { storageUsed: { increment: reserved } },
+        });
+        if (count === 0) throw new HttpError(413, "QUOTA_EXCEEDED", "Storage quota exceeded");
+        await tx.storageDeletion.create({ data: { storageKey } });
     });
-    if (count === 0) throw new HttpError(413, "QUOTA_EXCEEDED", "Storage quota exceeded");
 
-    let media: Media;
     try {
-        media = await store(db, storage, user.id, kind, image);
+        return toMediaInfo(await store(db, storage, { storageKey, ownerId: user.id, kind, reserved }, image));
     } catch (error) {
         await db.user.updateMany({ where: { id: user.id }, data: { storageUsed: { decrement: reserved } } });
         throw error;
     }
-    // Phần chênh là các cỡ nhỏ, chỉ biết sau khi storage tạo xong
-    await db.user.updateMany({ where: { id: user.id }, data: { storageUsed: { increment: media.bytes - reserved } } });
-    return toMediaInfo(media);
 }
 
 /** Ảnh đại diện: không tính hạn mức */
 export async function storeAvatar(db: Db, storage: StorageDriver, userId: string, file: Buffer): Promise<Media> {
-    return store(db, storage, userId, "AVATAR", await processImage(file, { maxSide: 256 }));
+    const image = await processImage(file, { maxSide: 256 });
+    const storageKey = newStorageKey(userId);
+    await db.storageDeletion.create({ data: { storageKey } });
+    return store(db, storage, { storageKey, ownerId: userId, kind: "AVATAR" }, image);
+}
+
+/**
+ * Tính lại dung lượng đã dùng từ các ảnh đang có. Server bị tắt giữa lúc tải ảnh thì phần giữ chỗ không ai trả lại,
+ * người dùng mất dần hạn mức. Bỏ qua ai có ảnh tải lên sau `idleSince`, vì chỗ giữ của họ còn hiệu lực.
+ */
+export async function reconcileStorageUsed(db: Db, idleSince: Date): Promise<number> {
+    const drifted = await db.$queryRaw<{ id: string }[]>`
+        SELECT u.id FROM users u
+        LEFT JOIN media m ON m.owner_id = u.id AND m.kind <> 'AVATAR'
+        GROUP BY u.id, u.storage_used HAVING u.storage_used <> COALESCE(SUM(m.bytes), 0)`;
+    let fixed = 0;
+    for (const { id } of drifted) {
+        fixed += await db.$executeRaw`
+            UPDATE users SET storage_used =
+                (SELECT COALESCE(SUM(m.bytes), 0) FROM media m WHERE m.owner_id = ${id} AND m.kind <> 'AVATAR')
+            WHERE id = ${id} AND NOT EXISTS (
+                SELECT 1 FROM storage_deletions d
+                WHERE LEFT(d.storage_key, CHAR_LENGTH(${`u_${id}/`})) = ${`u_${id}/`} AND d.created_at >= ${idleSince})`;
+    }
+    return fixed;
 }
 
 type Removable = Pick<Media, "id" | "ownerId" | "kind" | "storageKey" | "bytes">;

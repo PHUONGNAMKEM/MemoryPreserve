@@ -55,6 +55,8 @@ export async function unlinkAccount(db: Db, userId: string, provider: OAuthProvi
  */
 export async function deleteAccount(db: Db, userId: string): Promise<{ storageKeys: string[] }> {
     const storageKeys = await db.$transaction(async tx => {
+        // Khoá user trước: ảnh đang tải lên dở phải chờ, rồi không ghi được DB nữa nên file của nó vẫn nằm trong hàng chờ xoá
+        await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`;
         const media = await tx.media.findMany({ where: { ownerId: userId } });
         await deleteMediaRows(tx, media);
         await tx.user.delete({ where: { id: userId } }); // Memory, Account, Session xoá theo cascade

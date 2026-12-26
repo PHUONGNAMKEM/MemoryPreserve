@@ -88,26 +88,40 @@ export async function getMemory(db: Db, userId: string, id: string): Promise<Mem
 
 export async function updateMemory(db: Db, userId: string, id: string, input: UpdateMemoryData): Promise<MemoryDetail> {
     return db.$transaction(async tx => {
-        const current = await tx.memory.findFirst({ where: { id, userId, deletedAt: null } });
-        if (!current) throw notFound();
+        // Khoá dòng trước khi đọc: hai lần lưu cùng lúc phải nối tiếp nhau, lần sau thấy kết quả của lần trước
+        const locked = await tx.$queryRaw<{ id: string }[]>`
+            SELECT id FROM memories WHERE id = ${id} AND user_id = ${userId} AND deleted_at IS NULL FOR UPDATE`;
+        if (locked.length === 0) throw notFound();
+        const current = await tx.memory.findUniqueOrThrow({ where: { id } });
+        if (input.baseUpdatedAt !== undefined && Date.parse(input.baseUpdatedAt) !== current.updatedAt.getTime()) {
+            throw new HttpError(409, "CONFLICT", "Memory was changed since it was opened");
+        }
 
-        const title = input.title === undefined ? current.title : input.title;
-        const tags = input.tags ?? tagsOf(current);
-        const contentHtml = input.contentHtml === undefined ? current.contentHtml : sanitizeContent(input.contentHtml);
+        const contentHtml = input.contentHtml === undefined ? undefined : sanitizeContent(input.contentHtml);
+        const { baseUpdatedAt: _base, isFavorite, ...edits } = input;
+        const edited = Object.keys(edits).length > 0;
         await tx.memory.update({
             where: { id },
             data: {
-                title,
-                tags,
+                title: input.title,
+                tags: input.tags,
                 contentHtml,
                 category: input.category,
                 memoryDate: input.memoryDate === undefined ? undefined : fromDateOnly(input.memoryDate),
-                isFavorite: input.isFavorite,
-                searchText: searchTextOf(title, tags, contentHtml),
+                isFavorite,
+                searchText: edited
+                    ? searchTextOf(
+                          input.title === undefined ? current.title : input.title,
+                          input.tags ?? tagsOf(current),
+                          contentHtml ?? current.contentHtml,
+                      )
+                    : undefined,
+                // Bấm tim không tính là sửa bài: form đang mở ở nơi khác vẫn lưu được
+                updatedAt: edited ? undefined : current.updatedAt,
             },
         });
         if (input.thumbnailId !== undefined) await attachMedia(tx, userId, id, "THUMBNAIL", [input.thumbnailId]);
-        if (input.contentHtml !== undefined) await attachMedia(tx, userId, id, "CONTENT", mediaIdsIn(contentHtml));
+        if (contentHtml !== undefined) await attachMedia(tx, userId, id, "CONTENT", mediaIdsIn(contentHtml));
         return toDetail(await tx.memory.findUniqueOrThrow({ where: { id }, include: withThumbnail }));
     });
 }

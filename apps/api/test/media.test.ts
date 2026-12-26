@@ -9,6 +9,7 @@ import { downloadAvatar } from "../src/modules/media/avatar";
 import { redactCredentials } from "../src/modules/media/cloudinary.driver";
 import { MAX_INPUT_PIXELS, sniffImage } from "../src/modules/media/image";
 import { createLocalDriver } from "../src/modules/media/local.driver";
+import { reconcileStorageUsed } from "../src/modules/media/media.service";
 import { createUser, fakeProvider, loginAs, oauthLogin, startTestServer, testDb, type TestServer } from "./helpers";
 import { fakeStorage, makeImage, uploadForm, uploadImage } from "./media.helpers";
 
@@ -189,6 +190,25 @@ describe("POST /api/media", () => {
     });
 });
 
+describe("đối chiếu dung lượng", () => {
+    it("trả lại chỗ giữ bị bỏ quên khi server tắt giữa chừng; đang có ảnh tải lên thì chưa đụng", async () => {
+        const { user, cookie } = await signedIn();
+        await uploadImage(server, cookie);
+        const { storageUsed: real } = await testDb.user.findUniqueOrThrow({ where: { id: user.id } });
+        await testDb.user.update({ where: { id: user.id }, data: { storageUsed: { increment: 5000 } } });
+        const used = async () => (await testDb.user.findUniqueOrThrow({ where: { id: user.id } })).storageUsed;
+        const hourAgo = new Date(Date.now() - 60 * 60 * 1000);
+
+        const uploading = await testDb.storageDeletion.create({ data: { storageKey: `u_${user.id}/dang-tai` } });
+        await reconcileStorageUsed(testDb, hourAgo);
+        expect(await used()).toBe(real + 5000n);
+
+        await testDb.storageDeletion.delete({ where: { storageKey: uploading.storageKey } });
+        await reconcileStorageUsed(testDb, hourAgo);
+        expect(await used()).toBe(real);
+    });
+});
+
 describe("bộ giới hạn tần suất", () => {
     it("cửa sổ trượt: hết hạn thì được gửi tiếp", () => {
         let time = 0;
@@ -284,6 +304,14 @@ describe("ảnh đại diện", () => {
         storage.state.failing = true;
         const second = await oauthLogin(server, google, "google", profile);
         expect((await meOf(second.session)).avatarUrl).toBeNull();
+    });
+
+    it("nhà cung cấp trả ảnh chậm thì không giữ chân đăng nhập", async () => {
+        fetchImpl.mockImplementation(() => new Promise(() => {}));
+        const started = Date.now();
+        const { session } = await oauthLogin(server, google, "google", profile);
+        expect(session).toBeDefined();
+        expect(Date.now() - started).toBeLessThan(4500);
     });
 
     it.each([

@@ -1,7 +1,7 @@
 import { LIMITS } from "@memory/shared";
 import type { Logger } from "pino";
 import type { Db } from "../lib/db";
-import { deleteMediaRows, flushStorageDeletions } from "../modules/media/media.service";
+import { deleteMediaRows, flushStorageDeletions, reconcileStorageUsed } from "../modules/media/media.service";
 import type { StorageDriver } from "../modules/media/storage";
 import { destroyMemories } from "../modules/memories/memory.service";
 import { deleteExpiredSessions } from "../modules/session/session.service";
@@ -53,6 +53,7 @@ export async function runCleanup(db: Db, storage: StorageDriver, logger: Logger)
         orphanMedia: () => sweepOrphanMedia(db, storage),
         // Chờ 1 giờ để không đụng ảnh đang tải lên dở
         storageRetries: () => flushStorageDeletions(db, storage, { olderThan: new Date(Date.now() - HOUR_MS) }),
+        storageUsed: () => reconcileStorageUsed(db, new Date(Date.now() - HOUR_MS)),
     };
     for (const [task, run] of Object.entries(tasks)) {
         try {

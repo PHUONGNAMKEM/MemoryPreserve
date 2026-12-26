@@ -85,7 +85,7 @@ export function fakeProvider(id: OAuthProvider) {
 export async function startTestServer(
     envOverrides: Record<string, string> = {},
     providers: OAuthProviders = {},
-    deps: Pick<AppDeps, "storage" | "fetchImpl"> = {},
+    deps: Partial<Pick<AppDeps, "storage" | "fetchImpl" | "logger">> = {},
 ) {
     const env = loadEnv({ NODE_ENV: "test", APP_URL: TEST_ORIGIN, DATABASE_URL: TEST_DATABASE_URL, LOG_LEVEL: "silent", ...envOverrides });
     const app = createApp({ env, logger: createLogger(env.logLevel), db: testDb, providers, storage: fakeStorage().driver, ...deps });

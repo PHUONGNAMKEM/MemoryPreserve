@@ -16,7 +16,8 @@ const calendarDate = z.string().refine(isCalendarDate, "Invalid date");
 /** Cho phép tới ngày mai theo giờ UTC: người ở múi giờ sớm hơn máy chủ vẫn chọn được "hôm nay" của họ */
 const memoryDate = calendarDate.refine(value => Date.parse(value) <= Date.now() + DAY_MS, "Date is in the future");
 
-const ONE_LINE = /^[^\p{Cc}]*$/u;
+/** Không xuống dòng, không ký tự điều khiển, không nửa emoji (Cs: chuỗi bị cắt giữa một ký tự ghép) */
+const ONE_LINE = /^[^\p{Cc}\p{Cs}]*$/u;
 
 const title = z
     .string()
@@ -62,9 +63,12 @@ export const createMemorySchema = z
 export type CreateMemoryInput = z.input<typeof createMemorySchema>;
 export type CreateMemoryData = z.output<typeof createMemorySchema>;
 
-/** PATCH /api/memories/:id: trường nào gửi lên thì sửa trường đó */
+/**
+ * PATCH /api/memories/:id: trường nào gửi lên thì sửa trường đó.
+ * `baseUpdatedAt`: `updatedAt` của bản mà người dùng đang sửa; đã có bản mới hơn thì API trả 409 CONFLICT thay vì ghi đè.
+ */
 export const updateMemorySchema = z
-    .object({ ...fields, isFavorite: z.boolean() })
+    .object({ ...fields, isFavorite: z.boolean(), baseUpdatedAt: z.iso.datetime() })
     .partial()
     .strict();
 export type UpdateMemoryInput = z.input<typeof updateMemorySchema>;

@@ -1,6 +1,7 @@
 import { LIMITS, type MemoryCard, type MemoryDetail, type MemoryPage } from "@memory/shared";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { sweepOrphanMedia, sweepTrash } from "../src/jobs/cleanup";
+import { createLogger } from "../src/lib/logger";
 import { flushStorageDeletions } from "../src/modules/media/media.service";
 import { mediaIdsIn, sanitizeContent, toPlainText } from "../src/modules/memories/sanitize";
 import { createUser, loginAs, startTestServer, testDb, type TestServer } from "./helpers";
@@ -244,6 +245,50 @@ describe("sửa kỷ niệm", () => {
     });
 });
 
+describe("nhiều nơi cùng sửa", () => {
+    const patch = (cookie: string, id: string, body: object) => server.call("PATCH", `/api/memories/${id}`, { cookie, body });
+
+    it("bản đang sửa đã cũ → 409 CONFLICT, không ghi đè; bấm tim không làm bản đang sửa thành cũ", async () => {
+        const { cookie } = await signedIn();
+        const opened = await create(cookie, { title: "Gốc" });
+        expect((await patch(cookie, opened.id, { isFavorite: true })).body).toMatchObject({ updatedAt: opened.updatedAt });
+
+        const phone = await patch(cookie, opened.id, { title: "Từ điện thoại", baseUpdatedAt: opened.updatedAt });
+        expect(phone.status).toBe(200);
+        const laptop = await patch(cookie, opened.id, { title: "Từ laptop", baseUpdatedAt: opened.updatedAt });
+        expect(laptop).toMatchObject({ status: 409, body: { code: "CONFLICT" } });
+        expect((await server.call("GET", `/api/memories/${opened.id}`, { cookie })).body).toEqual(phone.body);
+
+        const { updatedAt } = phone.body as MemoryDetail;
+        expect((await patch(cookie, opened.id, { title: "Từ laptop", baseUpdatedAt: updatedAt })).status).toBe(200);
+    });
+
+    it("lưu bài và bấm tim cùng lúc: không bên nào mất", async () => {
+        const { cookie } = await signedIn();
+        const { id } = await create(cookie);
+        for (let round = 1; round <= 8; round += 1) {
+            const contentHtml = `<p>Lần ${round}</p>`;
+            const isFavorite = round % 2 === 1;
+            const results = await Promise.all([
+                patch(cookie, id, { contentHtml }),
+                patch(cookie, id, { isFavorite }),
+                patch(cookie, id, { title: `Tên ${round}` }),
+            ]);
+            expect(results.map(({ status }) => status)).toEqual([200, 200, 200]);
+            const { body } = await server.call("GET", `/api/memories/${id}`, { cookie });
+            expect(body).toMatchObject({ contentHtml, isFavorite, title: `Tên ${round}` });
+            expect((await list(cookie, `?q=${encodeURIComponent(`tên ${round} lần ${round}`)}`)).items).toHaveLength(1);
+        }
+    });
+
+    it("tag có nửa emoji → 400, không phải 500", async () => {
+        const { cookie } = await signedIn();
+        const { id } = await create(cookie);
+        expect((await patch(cookie, id, { tags: ["vui \ud83d"] })).status).toBe(400);
+        expect((await patch(cookie, id, { tags: ["vui \ud83d\ude00"] })).status).toBe(200);
+    });
+});
+
 describe("danh sách, tìm, lọc", () => {
     it.each(["newest", "oldest", "created"])("phân trang sort=%s không trùng, không sót dù nhiều bài cùng ngày", async sort => {
         const { user, cookie } = await signedIn();
@@ -415,6 +460,20 @@ describe("job dọn dẹp", () => {
 });
 
 describe("quyền riêng tư", () => {
+    it("log không chứa chữ người dùng tìm kiếm", async () => {
+        const lines: string[] = [];
+        const logger = createLogger("info", { write: line => void lines.push(line) });
+        const logged = await startTestServer({}, {}, { logger });
+        const { cookie } = await signedIn();
+        const headers = { referer: "http://localhost:5173/wall?q=bi-mat" };
+        await logged.call("GET", "/api/memories?q=bi-mat", { cookie, headers });
+        await logged.close();
+        const log = lines.join("");
+        expect(log).toContain('"path":"/api/memories"');
+        expect(log).not.toContain("bi-mat");
+        expect(log).not.toContain("memory_session");
+    });
+
     it("IDOR: B nhận 404 ở mọi thao tác trên kỷ niệm của A, dữ liệu của A không đổi", async () => {
         const a = await signedIn();
         const b = await signedIn();

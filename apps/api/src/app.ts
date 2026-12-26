@@ -6,6 +6,7 @@ import { ZodError } from "zod";
 import type { Env } from "./config/env";
 import type { Db } from "./lib/db";
 import { HttpError } from "./lib/http.error";
+import { logRequest } from "./lib/logger";
 import { checkOrigin, securityHeaders } from "./middleware/security";
 import { createOAuthProviders, type OAuthProviders } from "./modules/auth/auth.providers";
 import { authRoutes } from "./modules/auth/auth.routes";
@@ -91,6 +92,7 @@ export function createApp({
         pinoHttp({
             logger,
             genReqId: () => randomUUID(),
+            serializers: { req: logRequest },
             autoLogging: { ignore: req => HEALTH_PATHS.has(req.url ?? "") },
             customLogLevel: (_req, res, error) => {
                 if (error || res.statusCode >= 500) return "error";
