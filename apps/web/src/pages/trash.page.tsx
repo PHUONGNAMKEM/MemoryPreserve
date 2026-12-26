@@ -2,7 +2,7 @@ import { LIMITS, type MemoryCard } from "@memory/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { buttonStyles } from "../components/ui/button.styles";
-import { FramedPhoto } from "../features/memories/framed.photo";
+import { MemoryFrame } from "../features/frames/memory.frame";
 import { useDestroyMemory, useMemories, useRestoreMemory } from "../features/memories/memories.api";
 import { LoadMore, MemoryGrid, MemoryGridSkeleton } from "../features/memories/memory.grid";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
@@ -64,7 +64,14 @@ function TrashItem({ memory }: { memory: MemoryCard }) {
     return (
         <article aria-label={title}>
             <div className="opacity-70">
-                <FramedPhoto photo={memory.thumbnail} alt="" sizes="(min-width: 1024px) 260px, (min-width: 640px) 30vw, 45vw" />
+                <MemoryFrame
+                    frame={memory.frame}
+                    title={memory.title}
+                    date={memory.memoryDate}
+                    photo={memory.thumbnail}
+                    alt=""
+                    sizes="(min-width: 1024px) 260px, (min-width: 640px) 30vw, 45vw"
+                />
             </div>
             <h2 className="mt-3 line-clamp-2 text-sm font-semibold">{title}</h2>
             <p className="mt-0.5 text-xs text-fg-muted">{t("trash.daysLeft", { count: left })}</p>

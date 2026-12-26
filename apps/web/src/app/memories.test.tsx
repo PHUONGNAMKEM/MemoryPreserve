@@ -277,6 +277,7 @@ describe("thêm và sửa kỷ niệm", () => {
             memoryDate: "2024-07-15",
             tags: ["Đà Lạt", "mưa"],
             contentHtml: "<p>Mưa cả tuần mà vui.</p>",
+            frame: null,
             thumbnailId: "photo-m1",
             baseUpdatedAt: "2026-12-26T00:00:00.000Z",
         });

@@ -102,8 +102,8 @@ test("vòng đời một kỷ niệm", async ({ page }, testInfo) => {
     await expect(strong).toHaveText("Mưa cả tuần mà vẫn vui");
     await expect(strong).toHaveCSS("font-family", /Poppins/);
     await expect(strong).toHaveCSS("color", "rgb(47, 158, 68)");
-    await expect(page.locator(".frame-thin img")).toHaveCSS("opacity", "1");
-    const cover = await naturalSize(page, ".frame-thin img");
+    await expect(page.locator(".mf-photo img")).toHaveCSS("opacity", "1");
+    const cover = await naturalSize(page, ".mf-photo img");
     expect(cover.width / cover.height).toBeCloseTo(0.8, 2);
     await expect(page.locator(".rich-text img")).toHaveCount(2);
     await expect(page.locator(".rich-text")).toContainText("Hẹn năm sau");

@@ -40,15 +40,17 @@ const presets = {
     double: { group: "minimal", corner: "square", mat: "preset" },
     shadow: { group: "minimal", corner: "rounded" },
     stitch: { group: "minimal", corner: "rounded" },
+    tilt: { group: "minimal" },
     // Ánh sáng: gradient và quầng sáng
     sunset: { group: "light", corner: "soft", glow: "strong" },
     neon: { group: "light", corner: "soft", glow: "strong" },
     lagoon: { group: "light", corner: "soft", glow: "soft" },
     spectrum: { group: "light", animated: true, glow: "soft" },
     comet: { group: "light", animated: true },
-    corners: { group: "light", corner: "soft" },
+    corners: { group: "light", corner: "soft", glow: "soft" },
     beam: { group: "light", animated: true, corner: "square" },
     eclipse: { group: "light", corner: "soft", glow: "soft" },
+    ember: { group: "light", mat: "preset" },
     // Chất liệu
     silver: { group: "material", animated: true },
     brass: { group: "material", animated: true, corner: "square", mat: "preset" },

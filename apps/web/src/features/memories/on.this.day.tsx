@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { localToday } from "../../lib/date";
-import { FramedPhoto } from "./framed.photo";
+import { MemoryFrame } from "../frames/memory.frame";
 import { useOnThisDay } from "./memories.api";
 
 const STORAGE_KEY = "memory.onThisDay.hidden";
@@ -51,7 +51,14 @@ export function OnThisDay() {
                 {items.map(memory => (
                     <li key={memory.id} className="w-32 shrink-0 sm:w-36">
                         <Link to={`/m/${memory.id}`} className="block rounded-xl">
-                            <FramedPhoto photo={memory.thumbnail} alt="" sizes="150px" />
+                            <MemoryFrame
+                                frame={memory.frame}
+                                title={memory.title}
+                                date={memory.memoryDate}
+                                photo={memory.thumbnail}
+                                alt=""
+                                sizes="150px"
+                            />
                             <p className="mt-2 truncate text-sm font-medium">{memory.title ?? t("memories.untitled")}</p>
                             <p className="text-xs text-fg-muted">
                                 {t("onThisDay.yearsAgo", { count: Number(today.slice(0, 4)) - Number(memory.memoryDate.slice(0, 4)) })}

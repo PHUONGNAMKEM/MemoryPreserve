@@ -2,8 +2,8 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router";
 import { RichContent } from "../components/editor/rich.content";
 import { buttonStyles } from "../components/ui/button.styles";
+import { MemoryFrame } from "../features/frames/memory.frame";
 import { FavoriteButton } from "../features/memories/favorite.button";
-import { FramedPhoto } from "../features/memories/framed.photo";
 import { useMemory, useTrashMemory } from "../features/memories/memories.api";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { formatDate } from "../lib/date";
@@ -34,7 +34,16 @@ export function MemoryDetailPage() {
                 {t("memories.backToWall")}
             </Link>
             <div className="mx-auto mt-6 max-w-md">
-                <FramedPhoto photo={memory.thumbnail} alt={memory.title ?? ""} sizes="(min-width: 480px) 448px, 92vw" eager />
+                <MemoryFrame
+                    frame={memory.frame}
+                    title={memory.title}
+                    date={memory.memoryDate}
+                    detail
+                    photo={memory.thumbnail}
+                    alt={memory.title ?? ""}
+                    sizes="(min-width: 480px) 448px, 92vw"
+                    eager
+                />
             </div>
 
             <header className="mt-8 text-center">

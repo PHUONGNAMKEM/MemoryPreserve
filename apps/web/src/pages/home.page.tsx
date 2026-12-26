@@ -1,4 +1,4 @@
-import type { MemoryCategory } from "@memory/shared";
+import type { FramePresetId, MemoryCategory } from "@memory/shared";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import lessonScene from "../assets/demo/lesson.svg";
@@ -6,18 +6,16 @@ import techScene from "../assets/demo/tech.svg";
 import travelScene from "../assets/demo/travel.svg";
 import { buttonStyles } from "../components/ui/button.styles";
 import { useMe } from "../features/auth/auth.api";
+import { FrameShell } from "../features/frames/memory.frame";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 
-type DemoFrame = { category: MemoryCategory; scene: string; className: string };
+type DemoFrame = { category: MemoryCategory; scene: string; preset: FramePresetId };
 
-/**
- * Ba khung mẫu xem trước hệ thống khung (Phase 3 làm thật). Viền dày đều nhau ở mọi mẫu.
- * Ảnh minh hoạ tự vẽ (assets/demo), không dùng ảnh có bản quyền.
- */
+/** Ba mẫu thật trong hệ thống khung. Ảnh minh hoạ tự vẽ (assets/demo), không dùng ảnh có bản quyền. */
 const DEMO_FRAMES: DemoFrame[] = [
-    { category: "TECH", scene: techScene, className: "frame-demo frame-demo--silver" },
-    { category: "TRAVEL", scene: travelScene, className: "frame-demo frame-demo--paper" },
-    { category: "LESSON", scene: lessonScene, className: "frame-demo frame-demo--walnut" },
+    { category: "TECH", scene: techScene, preset: "silver" },
+    { category: "TRAVEL", scene: travelScene, preset: "gallery" },
+    { category: "LESSON", scene: lessonScene, preset: "walnut" },
 ];
 
 const FEATURES = ["private", "frames", "community"] as const;
@@ -44,13 +42,11 @@ export function HomePage() {
                 </div>
 
                 <div aria-hidden="true" className="grid grid-cols-3 items-start gap-3 sm:gap-5">
-                    {DEMO_FRAMES.map(({ category, scene, className }, index) => (
+                    {DEMO_FRAMES.map(({ category, scene, preset }, index) => (
                         <figure key={category} className={index === 1 ? "translate-y-6" : undefined}>
-                            <div className={className}>
-                                <div className="frame-demo__photo">
-                                    <img src={scene} alt="" className="size-full object-cover" />
-                                </div>
-                            </div>
+                            <FrameShell frame={{ v: 1, preset }}>
+                                <img src={scene} alt="" />
+                            </FrameShell>
                             <figcaption className="mt-3 text-center text-xs text-fg-muted">{t(`categories.${category}`)}</figcaption>
                         </figure>
                     ))}

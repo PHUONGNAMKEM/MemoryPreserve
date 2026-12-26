@@ -3,6 +3,7 @@ import {
     isCalendarDate,
     LIMITS,
     MEMORY_CATEGORIES,
+    type FrameConfig,
     type MediaInfo,
     type MemoryCategory,
     type MemoryDetail,
@@ -31,6 +32,7 @@ type FormValues = {
     memoryDate: string;
     tags: string[];
     contentHtml: string;
+    frame: FrameConfig | null;
     /** Bản trên server mà người dùng đang sửa. Nằm trong nháp, nên nháp cũ không lặng lẽ đè lên bản mới. */
     baseUpdatedAt: string | null;
 };
@@ -81,6 +83,7 @@ function MemoryForm({ memory, onReload }: MemoryFormProps) {
         memoryDate: memory?.memoryDate ?? localToday(),
         tags: memory?.tags ?? [],
         contentHtml: memory?.contentHtml ?? "",
+        frame: memory ? memory.frame : (me?.defaultFrame ?? null),
         baseUpdatedAt: memory?.updatedAt ?? null,
     }));
     const { value, change, restored, flush, clear, discard } = useDraft<FormValues>(`${me?.id ?? ""}.${memory?.id ?? "new"}`, initial);
@@ -156,6 +159,9 @@ function MemoryForm({ memory, onReload }: MemoryFormProps) {
                 <div className="mx-auto w-full max-w-80 md:mx-0">
                     <ThumbnailPicker
                         value={value.thumbnail}
+                        frame={value.frame}
+                        title={value.title}
+                        date={value.memoryDate}
                         onChange={thumbnail => {
                             change({ thumbnail });
                             setProblem(null);

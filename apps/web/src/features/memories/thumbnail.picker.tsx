@@ -1,4 +1,4 @@
-import { THUMBNAIL_ASPECT, type MediaInfo } from "@memory/shared";
+import { THUMBNAIL_ASPECT, type FrameConfig, type MediaInfo } from "@memory/shared";
 import { useEffect, useId, useRef, useState, type DragEvent } from "react";
 import Cropper from "react-easy-crop";
 import "react-easy-crop/react-easy-crop.css";
@@ -6,10 +6,14 @@ import { useTranslation } from "react-i18next";
 import { buttonStyles } from "../../components/ui/button.styles";
 import { errorText } from "../../lib/error.text";
 import { ACCEPTED_IMAGES, assertUsableImage, uploadThumbnail, type CropArea } from "../../lib/image";
-import { FramedPhoto } from "./framed.photo";
+import { MemoryFrame } from "../frames/memory.frame";
 
 type ThumbnailPickerProps = {
     value: MediaInfo | null;
+    /** Khung và chữ để xem trước */
+    frame: FrameConfig | null;
+    title: string;
+    date: string;
     onChange: (thumbnail: MediaInfo) => void;
     /** Đang cắt hoặc tải lên: form chưa nên cho lưu */
     onBusyChange: (busy: boolean) => void;
@@ -29,7 +33,7 @@ const MAX_ZOOM = 4;
 const START_VIEW: CropView = { crop: { x: 0, y: 0 }, zoom: 1.2 };
 
 /** Chọn ảnh → kéo và phóng để cắt 4:5 ngay trên máy → chỉ tải phần đã cắt lên */
-export function ThumbnailPicker({ value, onChange, onBusyChange, formError }: ThumbnailPickerProps) {
+export function ThumbnailPicker({ value, frame, title, date, onChange, onBusyChange, formError }: ThumbnailPickerProps) {
     const { t } = useTranslation();
     const inputId = useId();
     const errorId = useId();
@@ -110,7 +114,16 @@ export function ThumbnailPicker({ value, onChange, onBusyChange, formError }: Th
                 <CropStep key={picked.url} url={picked.url} view={picked.view} uploading={uploading} onConfirm={confirm} onCancel={close} />
             ) : value ? (
                 <>
-                    <FramedPhoto key={value.id} photo={value} alt={t("memories.form.thumbnail")} sizes="320px" eager />
+                    <MemoryFrame
+                        key={value.id}
+                        frame={frame}
+                        title={title}
+                        date={date}
+                        photo={value}
+                        alt={t("memories.form.thumbnail")}
+                        sizes="320px"
+                        eager
+                    />
                     <div className="mt-4 flex flex-wrap gap-2">
                         {original ? (
                             <button

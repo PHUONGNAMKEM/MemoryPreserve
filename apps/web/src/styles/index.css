@@ -22,7 +22,7 @@
     --mem-on-accent: #0b1020;
     --mem-heart: #fb7185;
     --mem-ring: #c4b5fd;
-    /* Khung mặc định "Nét mảnh" */
+    /* Khung mặc định "Nét mảnh". Các mẫu khác: features/frames/frames.css */
     --mem-frame: #d9dfec;
 }
 
@@ -106,84 +106,5 @@
         z-index: -1;
         pointer-events: none;
         opacity: 0.7;
-    }
-
-    /* Khung mặc định của kỷ niệm. Viền = padding cố định --frame-w, như mọi khung khác (D-006) */
-    .frame-thin {
-        border-radius: 12px;
-        padding: var(--frame-w);
-        background-color: var(--mem-frame);
-        box-shadow: 0 18px 36px -24px rgb(0 0 0 / 0.6);
-    }
-
-    .frame-thin__photo {
-        aspect-ratio: 4 / 5;
-        overflow: hidden;
-        border-radius: calc(12px - var(--frame-w));
-        background-color: var(--mem-canvas);
-        background-size: cover;
-    }
-
-    /* Khung mẫu ở trang chủ: xem trước hệ thống khung (Phase 3 làm thật). Viền = padding cố định --frame-w */
-    .frame-demo {
-        border-radius: 12px;
-        padding: var(--frame-w);
-        box-shadow: 0 22px 45px -24px rgb(0 0 0 / 0.65);
-    }
-
-    /* Bạc, có vệt sáng chạy quanh viền: mẫu khung động duy nhất ở trang chủ */
-    .frame-demo--silver {
-        background: conic-gradient(
-            from var(--frame-angle),
-            #b8bdc9,
-            #f4f6fa 12%,
-            #8a90a0 30%,
-            #b8bdc9 50%,
-            #f4f6fa 62%,
-            #8a90a0 80%,
-            #b8bdc9
-        );
-        animation: frame-spin 8s linear infinite;
-    }
-
-    /* Giấy kem: khung tối giản kiểu phòng tranh */
-    .frame-demo--paper {
-        background: #efe6d6;
-        box-shadow:
-            0 0 0 1px rgb(0 0 0 / 0.06),
-            0 22px 45px -24px rgb(0 0 0 / 0.55);
-    }
-
-    /* Gỗ óc chó, đường chỉ vàng sát mép ảnh */
-    .frame-demo--walnut {
-        background: #5a3b2a;
-    }
-
-    .frame-demo--walnut .frame-demo__photo {
-        box-shadow: 0 0 0 1.5px #c9a46b;
-    }
-
-    .frame-demo__photo {
-        aspect-ratio: 4 / 5;
-        overflow: hidden;
-        border-radius: calc(12px - var(--frame-w));
-    }
-}
-
-@property --frame-angle {
-    syntax: "<angle>";
-    inherits: false;
-    initial-value: 0deg;
-}
-
-@keyframes frame-spin {
-    to {
-        --frame-angle: 360deg;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .frame-demo--silver {
-        animation: none;
     }
 }
