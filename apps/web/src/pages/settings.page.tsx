@@ -15,6 +15,7 @@ import { buttonStyles } from "../components/ui/button.styles";
 import { inputStyles } from "../components/ui/input.styles";
 import { oauthStartUrl, useAuthProviders, useDeleteAccount, useMe, useUnlinkAccount, useUpdateMe } from "../features/auth/auth.api";
 import { usePreferences } from "../features/auth/usePreferences";
+import { DataExportPanel } from "../features/export/data.export";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { errorText } from "../lib/error.text";
 
@@ -35,6 +36,10 @@ export function SettingsPage() {
             <AppearanceSection me={me} />
             <AccountsSection me={me} />
             <StorageSection me={me} />
+            <Section title={t("dataExport.title")}>
+                <p className="mt-1 text-sm text-fg-muted">{t("dataExport.lead")}</p>
+                <DataExportPanel />
+            </Section>
             <DangerSection />
         </div>
     );

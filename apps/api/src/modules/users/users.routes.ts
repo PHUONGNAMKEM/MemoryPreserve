@@ -6,6 +6,7 @@ import type { Db } from "../../lib/db";
 import { flushStorageDeletions } from "../media/media.service";
 import type { StorageDriver } from "../media/storage";
 import { clearSessionCookie, currentAuth, requireUser } from "../session/session.middleware";
+import { exportData } from "./export.service";
 import { deleteAccount, getMe, unlinkAccount, updateMe } from "./users.service";
 
 /** /api/me: mọi thao tác chỉ dùng user lấy từ phiên, không bao giờ nhận userId từ client (chống IDOR) */
@@ -15,6 +16,10 @@ export function usersRoutes({ env, db, storage }: { env: Env; db: Db; storage: S
 
     router.get("/", async (req, res) => {
         res.json(await getMe(db, currentAuth(req).user));
+    });
+
+    router.get("/export", async (req, res) => {
+        res.json(await exportData(db, currentAuth(req).user));
     });
 
     router.patch("/", async (req, res) => {

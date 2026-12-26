@@ -11,23 +11,23 @@ Trạng thái: ĐÃ DUYỆT 2026-12-27 · viết 2026-12-27 · Nhánh `feat/p4-v
 
 **Album**
 
-- [ ] Tạo, đổi tên, sửa mô tả, chọn ảnh bìa, xoá. Xoá album không xoá kỷ niệm.
-- [ ] Trên Tường "Chọn nhiều" rồi thêm vào album có sẵn hoặc album mới; thêm trùng không tạo bản thứ hai.
-- [ ] Kéo thả để sắp xếp bằng chuột, chạm và bàn phím; tải lại trang vẫn đúng thứ tự.
-- [ ] Kỷ niệm vào thùng rác thì ẩn khỏi album, khôi phục thì trở lại đúng chỗ. Ảnh bìa bị xoá thì lấy kỷ niệm đầu tiên.
-- [ ] IDOR: B nhận 404 với album của A; không thêm được kỷ niệm của A vào album của B.
+- [x] Tạo, đổi tên, sửa mô tả, chọn ảnh bìa, xoá. Xoá album không xoá kỷ niệm.
+- [x] Trên Tường "Chọn nhiều" rồi thêm vào album có sẵn hoặc album mới; thêm trùng không tạo bản thứ hai.
+- [x] Kéo thả để sắp xếp bằng chuột, chạm và bàn phím; tải lại trang vẫn đúng thứ tự.
+- [x] Kỷ niệm vào thùng rác thì ẩn khỏi album, khôi phục thì trở lại đúng chỗ. Ảnh bìa bị xoá thì lấy kỷ niệm đầu tiên.
+- [x] IDOR: B nhận 404 với album của A; không thêm được kỷ niệm của A vào album của B.
 
 **Xuất PNG**
 
-- [ ] Ảnh 1080×1350, giống khung trên trang ở cả 38 mẫu (so ảnh), chữ Việt đúng phông.
-- [ ] Chọn nền (đêm, giấy, trong suốt) và có ghi tên kỷ niệm hay không. Không tự chèn logo hay tên trang.
-- [ ] Trình duyệt không xuất được thì báo rõ, không tải về ảnh trắng.
+- [x] Ảnh 1080×1350, giống khung trên trang ở cả 38 mẫu (so ảnh), chữ Việt đúng phông.
+- [x] Chọn nền (đêm, giấy, trong suốt) và có ghi tên kỷ niệm hay không. Không tự chèn logo hay tên trang.
+- [x] Trình duyệt không xuất được thì báo rõ, không tải về ảnh trắng.
 
 **Tải dữ liệu**
 
-- [ ] ZIP gồm `memories.json`, trang `index.html` mở xem được khi không có mạng, và mọi ảnh (cả thùng rác, album, mẫu khung).
-- [ ] Có thanh tiến độ, huỷ được. Một ảnh lỗi thì vẫn xong và ghi rõ ảnh nào thiếu.
-- [ ] Chỉ có dữ liệu của chính mình.
+- [x] ZIP gồm `memories.json`, trang `index.html` mở xem được khi không có mạng, và mọi ảnh (cả thùng rác, album, mẫu khung).
+- [x] Có thanh tiến độ, huỷ được. Một ảnh lỗi thì vẫn xong và ghi rõ ảnh nào thiếu.
+- [x] Chỉ có dữ liệu của chính mình.
 
 **Quản trị**
 

@@ -2,6 +2,7 @@ import {
     toSearchText,
     type BulkFrameInput,
     type CreateMemoryData,
+    type ExportedMemory,
     type ListMemoriesQuery,
     type MemoryCard,
     type MemoryDetail,
@@ -47,7 +48,7 @@ function toCard(memory: CardRow): MemoryCard {
     };
 }
 
-const tagsOf = (memory: Memory) => z.array(z.string()).parse(memory.tags);
+const tagsOf = (memory: Pick<Memory, "tags">) => z.array(z.string()).parse(memory.tags);
 
 function toDetail(memory: MemoryWithThumbnail): MemoryDetail {
     return { ...toCard(memory), tags: tagsOf(memory), contentHtml: memory.contentHtml, updatedAt: memory.updatedAt.toISOString() };
@@ -176,6 +177,28 @@ export async function destroyMemories(db: Db, storage: StorageDriver, where: Pri
 /** Chỉ xoá hẳn được kỷ niệm đang ở thùng rác, để không mất dữ liệu vì một lần bấm nhầm */
 export async function destroyMemory(db: Db, storage: StorageDriver, userId: string, id: string): Promise<void> {
     if ((await destroyMemories(db, storage, { id, userId, deletedAt: { not: null } })) === 0) throw notFound();
+}
+
+/** Mọi kỷ niệm kể cả thùng rác, cho phần tải dữ liệu */
+export async function exportMemories(db: Db, userId: string): Promise<ExportedMemory[]> {
+    const rows = await db.memory.findMany({
+        where: { userId },
+        orderBy: [{ memoryDate: "desc" }, { id: "desc" }],
+        omit: { searchText: true },
+    });
+    return rows.map(row => ({
+        id: row.id,
+        title: row.title,
+        category: row.category,
+        memoryDate: toDateOnly(row.memoryDate),
+        tags: tagsOf(row),
+        contentHtml: row.contentHtml,
+        isFavorite: row.isFavorite,
+        frame: readFrame(row.frame),
+        createdAt: row.createdAt.toISOString(),
+        updatedAt: row.updatedAt.toISOString(),
+        deletedAt: row.deletedAt?.toISOString() ?? null,
+    }));
 }
 
 type SortField = "memoryDate" | "createdAt" | "deletedAt";

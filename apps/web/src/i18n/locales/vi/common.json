@@ -586,5 +586,21 @@
     "working": "Đang vẽ…",
     "done": "Xong rồi, ảnh nằm trong thư mục tải về.",
     "failed": "Trình duyệt này chưa vẽ được ảnh nên chưa có gì được tải về. Bạn thử lại, hoặc mở Memory bằng Chrome hay Firefox nhé."
+  },
+  "dataExport": {
+    "title": "Tải dữ liệu của tôi",
+    "lead": "Một file ZIP có mọi kỷ niệm (cả thùng rác), album, mẫu khung và ảnh. Giải nén rồi mở index.html là xem được, không cần mạng.",
+    "start": "Tải về",
+    "preparing": "Đang gom dữ liệu…",
+    "working": "Đang đóng gói dữ liệu",
+    "progress": "Đã tải {{done}} trên {{total}} ảnh. Giữ trang này mở tới khi xong.",
+    "done": "Xong rồi, file ZIP nằm trong thư mục tải về.",
+    "missing": "{{count}} ảnh không tải được nên không có trong file:",
+    "page": {
+      "title": "Kỷ niệm của {{name}}",
+      "exported": "Tải về ngày {{date}} · {{count}} kỷ niệm",
+      "memories": "Toàn bộ kỷ niệm",
+      "noPhoto": "Ảnh không tải được"
+    }
   }
 }

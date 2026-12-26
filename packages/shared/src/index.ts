@@ -5,6 +5,7 @@ export * from "./frames/resolve";
 export * from "./redirect";
 export * from "./schemas/account";
 export * from "./schemas/album";
+export * from "./schemas/export";
 export * from "./schemas/frame";
 export * from "./schemas/media";
 export * from "./schemas/memory";

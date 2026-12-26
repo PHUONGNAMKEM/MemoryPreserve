@@ -589,5 +589,23 @@
     "working": "Drawing…",
     "done": "Done. The image is in your downloads folder.",
     "failed": "This browser could not draw the image, so nothing was downloaded. Try again, or open Memory in Chrome or Firefox."
+  },
+  "dataExport": {
+    "title": "Download my data",
+    "lead": "One ZIP file with every memory (including the trash), albums, frame templates and photos. Unzip it and open index.html to browse, no internet needed.",
+    "start": "Download",
+    "preparing": "Gathering your data…",
+    "working": "Packing your data",
+    "progress": "{{done}} of {{total}} photos downloaded. Keep this page open until it finishes.",
+    "done": "Done. The ZIP file is in your downloads folder.",
+    "missing_one": "{{count}} photo could not be downloaded and is not in the file:",
+    "missing_other": "{{count}} photos could not be downloaded and are not in the file:",
+    "page": {
+      "title": "Memories of {{name}}",
+      "exported_one": "Downloaded on {{date}} · {{count}} memory",
+      "exported_other": "Downloaded on {{date}} · {{count}} memories",
+      "memories": "All memories",
+      "noPhoto": "Photo not available"
+    }
   }
 }
