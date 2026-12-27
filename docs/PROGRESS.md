@@ -1,11 +1,11 @@
 # Tiến độ
 
-Cập nhật: 2026-12-27 · Branch: `feat/p4-vault` (chỉ ở máy, CHƯA push) · Phase 1, 2, 3 đã gộp vào `main` (`2452e38`)
+Cập nhật: 2026-12-27 · Branch: `feat/p4-vault` (đã push, chưa có PR) · Phase 1, 2, 3 đã gộp vào `main` (`2452e38`)
 
 ## Mục tiêu hiện tại
 
-- **Phase 4** (spec `docs/specs/vault.md`): code xong và đã commit ở máy. Cổng 4: 9 mục đạt, còn 2 mục chờ người dùng (CI cần push, nội dung pháp lý cần đọc).
-- **Phase 5** (cộng đồng): đã chạy thử mô hình lọc ảnh, spec `docs/specs/community.md` **đang chờ duyệt**, chưa viết code. Người dùng muốn xong Phase 5 thì sang Phase 6 luôn.
+- **Phase 4** (spec `docs/specs/vault.md`): code xong, đã push. Cổng 4: 9 mục đạt, còn 2 mục chờ (CI chạy khi có PR vào `main`, nội dung pháp lý cần người dùng đọc).
+- **Phase 5** (cộng đồng): người dùng quyết **để sau** (2026-12-27). Đã chạy thử mô hình lọc ảnh và viết spec `docs/specs/community.md` (chưa commit, chỉ ở máy, **chưa duyệt**), chưa viết code.
 - Deploy để sau khi xong mọi phase (D-035).
 
 ## Đã xong trong Phase 4
@@ -35,19 +35,19 @@ Không tắt GPU thì `/wall` chỉ được 62–73, vì Chrome hồ sơ trắn
 ## Chờ người dùng
 
 1. **Đọc và duyệt nội dung pháp lý.** Các cam kết: sao lưu xoá sau 14 ngày và có bản trên máy riêng của người vận hành, log máy chủ 30 ngày, nhật ký thao tác 365 ngày (mới thêm, có job tự xoá), báo trước 30 ngày khi đóng trang, từ 16 tuổi, theo luật Việt Nam.
-2. **Cho phép push `feat/p4-vault`** để CI chạy (mục "CI xanh"). CI có thể báo ảnh gốc khung khác vì đã sửa lỗi Safari (L-013).
+2. **Mở PR `feat/p4-vault` → `main`** trên GitHub (máy không có `gh` nên Claude không mở được). CI chỉ chạy khi có PR. CI có thể báo ảnh gốc khung khác vì đã sửa lỗi Safari (L-013): khi đó lấy ảnh mới từ artifact `frames-baseline`, người dùng xem lại rồi commit.
 3. Xem lại vài trang ở điện thoại thật (G2-13).
 4. Điền kênh liên hệ và thông tin ủng hộ trong trang Quản trị (phải có kênh liên hệ trước khi mở trang).
 
 ## Bước tiếp theo
 
-1. Người dùng cho push: đẩy `feat/p4-vault`, mở PR, xem CI, đóng Cổng 4.
-2. Người dùng duyệt `docs/specs/community.md` (4 quyết định và 3 thư viện ở trong đó): tách nhánh `feat/p5-community`, làm 10 bước, chạy `/gate 5`.
-3. Xong Phase 5 thì sang Phase 6: người dùng tự chạy lệnh trên VPS.
+1. Có PR: xem CI, sửa nếu đỏ, điền G4-03 vào `docs/test-reports/phase-4.md`. Người dùng duyệt nội dung pháp lý xong thì đóng Cổng 4 và gộp PR.
+2. Khi người dùng bảo làm Phase 5: hỏi duyệt `docs/specs/community.md` (4 quyết định, 3 thư viện TensorFlow.js, file mô hình 4 MB trong repo), rồi tách nhánh `feat/p5-community`.
+3. Xong Phase 5 thì sang Phase 6 luôn: người dùng tự chạy lệnh trên VPS.
 
 ## Người dùng đã chốt
 
-- Đã duyệt kế hoạch Phase 4, các thư viện trong bảng của spec, và commit từng bước ở máy trên `feat/p4-vault`. **Chưa duyệt push.**
+- Đã duyệt kế hoạch Phase 4, các thư viện trong bảng của spec, và commit từng bước ở máy trên `feat/p4-vault`. Đã duyệt push nhánh này (2026-12-27).
 - Đã xem 38 mẫu khung: ổn (đóng G3-11, G3-12).
 - Xong tất cả các phase rồi mới deploy lên VPS (D-035). Quy tắc popup (D-034).
 
