@@ -62,6 +62,7 @@ export type AdminSettings = SiteSettings & { donateQr: MediaInfo | null };
 export type SiteInfo = {
     /** null = chưa đặt mã QR lẫn số tài khoản */
     donate: (SiteSettings["donate"] & { qr: MediaInfo | null }) | null;
+    /** Link bấm được (mailto: hoặc https:) */
     contact: string | null;
     announcement: { vi: string; en: string } | null;
 };

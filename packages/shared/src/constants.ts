@@ -6,6 +6,10 @@ export const MEMORY_CATEGORIES = ["TECH", "LESSON", "SHARING", "TRAVEL", "MOMENT
 export type MemoryCategory = (typeof MEMORY_CATEGORIES)[number];
 export const DEFAULT_CATEGORY: MemoryCategory = "OTHER";
 
+/** newest/oldest theo ngày kỷ niệm; created theo lúc lưu vào Memory */
+export const MEMORY_SORTS = ["newest", "oldest", "created"] as const;
+export type MemorySort = (typeof MEMORY_SORTS)[number];
+
 export const LOCALES = ["vi", "en"] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = "vi";
@@ -24,6 +28,7 @@ export const THUMBNAIL_ASPECT = 4 / 5;
 export const POLICY = {
     sessionDays: 30,
     logDays: 30,
+    auditDays: 365,
     backupDays: 14,
     shutdownDays: 30,
 } as const;
@@ -67,3 +72,17 @@ export const LIMITS = {
     donateMessageMax: 500,
     announcementMax: 300,
 } as const;
+
+/** Nhà cung cấp đăng nhập (D-005: chỉ Google và GitHub). Viết thường trong URL: /api/auth/google/start */
+export const OAUTH_PROVIDERS = ["google", "github"] as const;
+export type OAuthProvider = (typeof OAUTH_PROVIDERS)[number];
+
+export const DISPLAY_NAME_MAX = 50;
+
+/** Mã lỗi đăng nhập gắn vào /login?error=... */
+export const LOGIN_ERRORS = ["cancelled", "provider", "banned"] as const;
+export type LoginError = (typeof LOGIN_ERRORS)[number];
+
+/** Mã lỗi liên kết tài khoản gắn vào /settings?error=... */
+export const LINK_ERRORS = ["cancelled", "provider", "account_in_use", "already_linked"] as const;
+export type LinkError = (typeof LINK_ERRORS)[number];
