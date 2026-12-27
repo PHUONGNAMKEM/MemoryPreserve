@@ -59,7 +59,7 @@ export function AddToAlbumDialog({ memoryIds, onClose, onDone }: AddToAlbumDialo
                                     }}
                                     className="flex w-full items-baseline justify-between gap-4 rounded-lg px-3 py-2.5 text-left transition hover:bg-surface-strong disabled:opacity-50"
                                 >
-                                    <span className="min-w-0 truncate font-medium">{album.title}</span>
+                                    <span className="min-w-0 truncate font-semibold">{album.title}</span>
                                     <span className="shrink-0 text-sm text-fg-muted">{t("albums.count", { count: album.count })}</span>
                                 </button>
                             </li>
@@ -83,7 +83,7 @@ export function AddToAlbumDialog({ memoryIds, onClose, onDone }: AddToAlbumDialo
                         );
                     }}
                 >
-                    <label className="block text-sm font-medium" htmlFor={`${id}-new`}>
+                    <label className="block text-sm font-semibold" htmlFor={`${id}-new`}>
                         {t("albums.newAlbum")}
                     </label>
                     <div className="mt-1.5 flex gap-2">

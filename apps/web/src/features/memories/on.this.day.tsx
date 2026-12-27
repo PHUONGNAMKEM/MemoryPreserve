@@ -59,7 +59,7 @@ export function OnThisDay() {
                                 alt=""
                                 sizes="150px"
                             />
-                            <p className="mt-2 truncate text-sm font-medium">{memory.title ?? t("memories.untitled")}</p>
+                            <p className="mt-2 truncate text-sm font-semibold">{memory.title ?? t("memories.untitled")}</p>
                             <p className="text-xs text-fg-muted">
                                 {t("onThisDay.yearsAgo", { count: Number(today.slice(0, 4)) - Number(memory.memoryDate.slice(0, 4)) })}
                             </p>

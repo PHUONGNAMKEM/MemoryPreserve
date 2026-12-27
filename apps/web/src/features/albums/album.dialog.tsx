@@ -102,7 +102,7 @@ function AlbumForm({ heading, submitLabel, draftKey, saved, busy, error, onSubmi
                 <h2 id={id} className="text-xl font-semibold">
                     {heading}
                 </h2>
-                <label className="mt-5 block text-sm font-medium">
+                <label className="mt-5 block text-sm font-semibold">
                     {t("albums.name")}
                     <input
                         type="text"
@@ -116,7 +116,7 @@ function AlbumForm({ heading, submitLabel, draftKey, saved, busy, error, onSubmi
                         className={`${inputStyles} mt-1.5 font-normal`}
                     />
                 </label>
-                <label className="mt-4 block text-sm font-medium">
+                <label className="mt-4 block text-sm font-semibold">
                     {t("albums.description")}
                     <textarea
                         rows={3}

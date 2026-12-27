@@ -4,20 +4,22 @@ import { Link } from "react-router";
 import { formatDate } from "../../lib/date";
 import { MemoryFrame } from "../frames/memory.frame";
 import { FavoriteButton } from "./favorite.button";
+import type { PhotoLoading } from "../frames/usePhotoOrder";
 
 /** Khớp với lưới trên Tường: 2 cột, 3 cột, 4 cột */
 const SIZES = "(min-width: 1024px) 260px, (min-width: 640px) 30vw, 45vw";
 
 type MemoryCardProps = {
     memory: MemoryCardData;
-    eager?: boolean;
+    /** Từ `usePhotoOrder` */
+    photoLoading?: PhotoLoading;
     /** Đang xem trong album này: trang chi tiết có đường quay lại album */
     album?: { id: string; title: string };
     /** Đang chọn nhiều: cả thẻ thành một ô chọn thay cho link */
     selection?: { checked: boolean; disabled: boolean; onChange: (checked: boolean) => void };
 };
 
-export function MemoryCard({ memory, eager, album, selection }: MemoryCardProps) {
+export function MemoryCard({ memory, photoLoading, album, selection }: MemoryCardProps) {
     const { t, i18n } = useTranslation();
     const title = memory.title ?? t("memories.untitled");
     const date = formatDate(memory.memoryDate, i18n.language === "en" ? "en" : "vi");
@@ -32,7 +34,7 @@ export function MemoryCard({ memory, eager, album, selection }: MemoryCardProps)
                     date={memory.memoryDate}
                     alt=""
                     sizes={SIZES}
-                    eager={eager}
+                    {...photoLoading}
                 />
             </div>
             <div className="mt-3 flex items-start justify-between gap-1">

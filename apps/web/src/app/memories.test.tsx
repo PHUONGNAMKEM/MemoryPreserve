@@ -83,6 +83,18 @@ describe("Tường", () => {
         expect(screen.getByRole("heading", { name: "Chưa đặt tên" })).toBeInTheDocument();
     });
 
+    it("ảnh dưới màn hình chờ ảnh đầu trang xong mới tải, kể cả khi ảnh đầu bị hỏng", async () => {
+        const cards = Array.from({ length: 6 }, (_, index) => makeCard({ id: `m${index}`, title: `Ảnh ${index}` }));
+        mockApi({ ...emptyWall, "GET /api/memories": page(cards) });
+        renderApp("/wall");
+        await screen.findByRole("link", { name: "Ảnh 5" }, SLOW);
+        const photos = [...document.querySelectorAll<HTMLImageElement>(".mf-photo img")];
+        const loading = () => photos.map(photo => photo.hasAttribute("src"));
+        expect(loading()).toEqual([true, true, false, false, false, false]);
+        fireEvent.error(photos[1]!);
+        expect(loading()).toEqual([true, true, true, true, true, true]);
+    });
+
     it("lọc theo danh mục và yêu thích: ghi vào địa chỉ trang và gửi lên API", async () => {
         const user = userEvent.setup();
         const calls = mockApi({ ...emptyWall, "GET /api/memories": page([makeCard()]) });

@@ -9,6 +9,7 @@ import { MemoryCard } from "../features/memories/memory.card";
 import { LoadMore, MemoryGrid, MemoryGridSkeleton } from "../features/memories/memory.grid";
 import { OnThisDay } from "../features/memories/on.this.day";
 import { SelectionBar } from "../features/memories/selection.bar";
+import { usePhotoOrder } from "../features/frames/usePhotoOrder";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { errorText } from "../lib/error.text";
 
@@ -49,6 +50,7 @@ export function WallPage() {
     useDocumentTitle(t("wall.title"));
     const { filters, set, clear } = useWallFilters();
     const memories = useMemories(filters);
+    const photoOrder = usePhotoOrder();
     const items = memories.data?.pages.flatMap(page => page.items) ?? [];
     const filtering = Boolean(filters.q || filters.category || filters.favorite || filters.year);
     // Bấm "Thêm từ Tường" ở một album: vào thẳng chế độ chọn
@@ -151,7 +153,7 @@ export function WallPage() {
                                     <li key={memory.id}>
                                         <MemoryCard
                                             memory={memory}
-                                            eager={index < 4}
+                                            photoLoading={photoOrder(index)}
                                             selection={
                                                 picked
                                                     ? {

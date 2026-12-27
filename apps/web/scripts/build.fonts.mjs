@@ -16,7 +16,7 @@ const fonts = JSON.parse(readFileSync(path.join(editorDir, "font.list.json"), "u
 const SUBSETS = ["vietnamese", "latin"];
 const WEIGHTS = [400, 700];
 /** Phông giao diện, nạp trong main.tsx nên trình soạn thảo không nạp lại */
-const UI_FONT = { name: "Be Vietnam Pro", id: "be-vietnam-pro", weights: [400, 500, 600, 700] };
+const UI_FONT = { name: "Be Vietnam Pro", id: "be-vietnam-pro", weights: [400, 600, 700] };
 /**
  * Poppins không có chữ Việt. Mượn của Be Vietnam Pro (dáng gần nhất); size-adjust cho chiều cao chữ bằng nhau.
  * Nếu không mượn, trình duyệt tự lấy phông hệ thống cho riêng chữ có dấu, nhìn rất lệch.

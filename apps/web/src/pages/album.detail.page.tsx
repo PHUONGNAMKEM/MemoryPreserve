@@ -8,6 +8,7 @@ import { AlbumSorter } from "../features/albums/album.sorter";
 import { useAlbum, useDeleteAlbum } from "../features/albums/albums.api";
 import { MemoryCard } from "../features/memories/memory.card";
 import { MemoryGrid, MemoryGridSkeleton } from "../features/memories/memory.grid";
+import { usePhotoOrder } from "../features/frames/usePhotoOrder";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { errorText } from "../lib/error.text";
 import { NotFoundPage } from "./not.found.page";
@@ -19,6 +20,7 @@ export function AlbumDetailPage() {
     const { id = "" } = useParams();
     const { data: album, isPending, isLoadingError, error } = useAlbum(id);
     const remove = useDeleteAlbum();
+    const photoOrder = usePhotoOrder();
     const [arranging, setArranging] = useState(false);
     const [popup, setPopup] = useState<"edit" | "delete" | null>(null);
     useDocumentTitle(album?.title ?? "");
@@ -90,7 +92,11 @@ export function AlbumDetailPage() {
                         <MemoryGrid>
                             {album.items.map((memory, index) => (
                                 <li key={memory.id}>
-                                    <MemoryCard memory={memory} eager={index < 4} album={{ id: album.id, title: album.title }} />
+                                    <MemoryCard
+                                        memory={memory}
+                                        photoLoading={photoOrder(index)}
+                                        album={{ id: album.id, title: album.title }}
+                                    />
                                 </li>
                             ))}
                         </MemoryGrid>

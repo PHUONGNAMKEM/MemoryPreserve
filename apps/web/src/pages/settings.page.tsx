@@ -186,7 +186,7 @@ function AccountsSection({ me }: { me: Me }) {
                     return (
                         <li key={provider} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
                             <div className="min-w-0">
-                                <p className="text-sm font-medium">{t(`providers.${provider}`)}</p>
+                                <p className="text-sm font-semibold">{t(`providers.${provider}`)}</p>
                                 <p className="truncate text-sm text-fg-muted">
                                     {account ? (account.email ?? t("settings.accounts.linked")) : t("settings.accounts.notLinked")}
                                 </p>
