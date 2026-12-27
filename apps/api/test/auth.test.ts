@@ -198,9 +198,28 @@ describe("cookie và phiên", () => {
         const cookie = await loginAs(await createUser());
         const soon = new Date(Date.now() + 60_000);
         await testDb.session.updateMany({ data: { lastSeenAt: new Date(Date.now() - 2 * 60 * 60 * 1000), expiresAt: soon } });
-        expect((await server.call("GET", "/api/me", { cookie })).status).toBe(200);
+        const renewed = await server.call("GET", "/api/me", { cookie });
+        expect(renewed.status).toBe(200);
         const session = await testDb.session.findFirstOrThrow();
         expect(session.expiresAt.getTime()).toBeGreaterThan(Date.now() + 29 * 24 * 60 * 60 * 1000);
+
+        // Trình duyệt cũng phải được gia hạn, không thì cookie vẫn mất đúng 30 ngày sau lúc đăng nhập
+        expect(cookiePair(renewed.headers, "memory_session")).toBe(cookie);
+        expect(setCookieLine(renewed.headers, "memory_session")).toContain("Max-Age=2592000");
+        expect((await server.call("GET", "/api/me", { cookie })).headers.getSetCookie()).toEqual([]);
+    });
+
+    it("tải ảnh không gia hạn phiên và không gửi cookie, vì ảnh của trang được cache công khai", async () => {
+        const { server } = await setup();
+        const cookie = await loginAs(await createUser());
+        const lastSeenAt = new Date(Date.now() - 2 * 60 * 60 * 1000);
+        await testDb.session.updateMany({ data: { lastSeenAt } });
+        const res = await server.call("GET", "/media/khong-co/md", { cookie });
+        expect(res.status).toBe(404);
+        expect(res.headers.getSetCookie()).toEqual([]);
+        expect((await server.call("GET", "/media/khong-co/md", { cookie: "memory_session=sai" })).headers.getSetCookie()).toEqual([]);
+        const session = await testDb.session.findFirstOrThrow();
+        expect(Math.abs(session.lastSeenAt.getTime() - lastSeenAt.getTime())).toBeLessThan(1000);
     });
 
     it("user bị khoá: phiên bị từ chối và xoá; đăng nhập lại về /login?error=banned", async () => {

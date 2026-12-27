@@ -1,10 +1,10 @@
-import { pipeline } from "node:stream/promises";
 import { LIMITS, MEDIA_VARIANTS, UPLOAD_KINDS } from "@memory/shared";
 import { Router, type RequestHandler } from "express";
 import { z } from "zod";
 import type { Db } from "../../lib/db";
 import { HttpError } from "../../lib/http.error";
 import { createRateLimiter } from "../../lib/rate.limiter";
+import { sendStream } from "../../lib/send.stream";
 import { currentAuth, requireUser } from "../session/session.middleware";
 import { uploadMedia } from "./media.service";
 import { receiveImage } from "./receive.image";
@@ -79,13 +79,8 @@ export function mediaFileRoutes({ db, storage }: Deps) {
 
         res.set({ "Content-Type": "image/webp", "Cross-Origin-Resource-Policy": "same-origin" });
         if (file.length) res.set("Content-Length", String(file.length));
-        try {
-            await pipeline(file.body, res);
-        } catch (error) {
-            // Đã gửi một phần nên chỉ còn cách ngắt kết nối. Người dùng đóng tab giữa chừng thì không phải lỗi.
-            if (!abort.signal.aborted) req.log.warn({ err: error, mediaId: media.id }, "Image stream interrupted");
-            res.destroy();
-        }
+        const error = await sendStream(file.body, res);
+        if (error) req.log.warn({ err: error, mediaId: media.id }, "Image stream interrupted");
     });
     return router;
 }

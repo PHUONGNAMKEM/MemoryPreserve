@@ -1,4 +1,4 @@
-import { LIMITS } from "@memory/shared";
+import { LIMITS, POLICY } from "@memory/shared";
 import type { Logger } from "pino";
 import type { Db } from "../lib/db";
 import { deleteMediaRows, flushStorageDeletions, reconcileStorageUsed } from "../modules/media/media.service";
@@ -45,10 +45,17 @@ export async function sweepOrphanMedia(db: Db, storage: StorageDriver, now = new
     }
 }
 
+/** Nhật ký thao tác quá thời hạn đã hứa trong trang Quyền riêng tư */
+export async function sweepAuditLogs(db: Db, now = new Date()): Promise<number> {
+    const before = new Date(now.getTime() - POLICY.auditDays * DAY_MS);
+    return (await db.auditLog.deleteMany({ where: { createdAt: { lt: before } } })).count;
+}
+
 /** Chạy mọi việc dọn dẹp. Việc nào lỗi thì ghi log rồi làm tiếp việc sau. */
 export async function runCleanup(db: Db, storage: StorageDriver, logger: Logger): Promise<void> {
     const tasks: Record<string, () => Promise<unknown>> = {
         expiredSessions: () => deleteExpiredSessions(db),
+        auditLogs: () => sweepAuditLogs(db),
         trash: () => sweepTrash(db, storage),
         orphanMedia: () => sweepOrphanMedia(db, storage),
         // Chờ 1 giờ để không đụng ảnh đang tải lên dở

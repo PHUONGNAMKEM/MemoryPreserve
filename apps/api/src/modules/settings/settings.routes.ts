@@ -1,5 +1,6 @@
 import { updateSiteSettingsSchema } from "@memory/shared";
 import { Router } from "express";
+import type { Env } from "../../config/env";
 import type { Db } from "../../lib/db";
 import { HttpError } from "../../lib/http.error";
 import { receiveImage } from "../media/receive.image";
@@ -17,9 +18,9 @@ export function siteRoutes({ db }: { db: Db }) {
 }
 
 /** /api/admin: chỉ admin, người khác nhận 404. Không route nào ở đây đọc kỷ niệm hay ảnh riêng của người dùng. */
-export function adminRoutes({ db, storage }: { db: Db; storage: StorageDriver }) {
+export function adminRoutes({ env, db, storage }: { env: Env; db: Db; storage: StorageDriver }) {
     const router = Router();
-    router.use(requireAdmin);
+    router.use(requireAdmin(env));
 
     router.get("/settings", async (_req, res) => {
         res.json(await getAdminSettings(db));

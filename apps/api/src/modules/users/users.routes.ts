@@ -1,8 +1,10 @@
+import { Readable } from "node:stream";
 import { deleteMeSchema, OAUTH_PROVIDERS, updateMeSchema } from "@memory/shared";
 import { Router } from "express";
 import { z } from "zod";
 import type { Env } from "../../config/env";
 import type { Db } from "../../lib/db";
+import { sendStream } from "../../lib/send.stream";
 import { flushStorageDeletions } from "../media/media.service";
 import type { StorageDriver } from "../media/storage";
 import { clearSessionCookie, currentAuth, requireUser } from "../session/session.middleware";
@@ -19,7 +21,12 @@ export function usersRoutes({ env, db, storage }: { env: Env; db: Db; storage: S
     });
 
     router.get("/export", async (req, res) => {
-        res.json(await exportData(db, currentAuth(req).user));
+        const chunks = exportData(db, currentAuth(req).user);
+        const first = await chunks.next();
+        res.type("json").write(first.value);
+        // Đứt giữa chừng thì trình duyệt báo lỗi mạng và người dùng bấm tải lại
+        const error = await sendStream(Readable.from(chunks), res);
+        if (error) req.log.error({ err: error }, "Data export interrupted");
     });
 
     router.patch("/", async (req, res) => {

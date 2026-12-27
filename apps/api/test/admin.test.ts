@@ -11,11 +11,11 @@ let adminCookie: string;
 let userCookie: string;
 
 beforeAll(async () => {
-    server = await startTestServer({}, {}, { storage: storage.driver });
+    server = await startTestServer({ ADMIN_EMAILS: "admin@example.com" }, {}, { storage: storage.driver });
 });
 afterAll(() => server.close());
 beforeEach(async () => {
-    admin = await createUser({ role: "ADMIN" });
+    admin = await createUser({ role: "ADMIN", email: "admin@example.com" });
     adminCookie = await loginAs(admin);
     userCookie = await loginAs(await createUser());
 });
@@ -48,6 +48,12 @@ describe("quyền", () => {
             expect(res).toMatchObject({ status: 404, body: { code: "NOT_FOUND" } });
         }
         expect(await testDb.setting.count()).toBe(0);
+    });
+
+    it("đã gỡ khỏi ADMIN_EMAILS thì phiên cũ mất quyền ngay, không chờ đăng nhập lại", async () => {
+        const former = await loginAs(await createUser({ role: "ADMIN", email: "former@example.com" }));
+        expect((await server.call("GET", "/api/admin/settings", { cookie: former })).status).toBe(404);
+        expect((await server.call("GET", "/api/admin/settings", { cookie: adminCookie })).status).toBe(200);
     });
 
     it("admin không xem được ảnh và kỷ niệm riêng của người khác", async () => {

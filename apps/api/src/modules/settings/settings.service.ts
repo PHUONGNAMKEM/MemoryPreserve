@@ -1,4 +1,5 @@
 import {
+    contactHref,
     DEFAULT_SITE_SETTINGS,
     siteSettingsSchema,
     type AdminSettings,
@@ -45,7 +46,7 @@ export async function getSiteInfo(db: Reader): Promise<SiteInfo> {
     const { donate, contact, announcement, donateQr } = await getAdminSettings(db);
     return {
         donate: donateQr || donate.accountNo ? { ...donate, qr: donateQr } : null,
-        contact: contact || null,
+        contact: contactHref(contact),
         announcement: announcement.enabled ? { vi: announcement.vi, en: announcement.en } : null,
     };
 }

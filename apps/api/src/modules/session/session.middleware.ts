@@ -23,8 +23,11 @@ export function clearSessionCookie(res: Response, env: Env) {
     res.clearCookie(sessionCookieName(env), options);
 }
 
-/** Đọc cookie phiên, gắn req.auth nếu hợp lệ. Cookie hỏng hoặc hết hạn thì xoá cookie, không báo lỗi. */
-export function loadSession(env: Env, db: Db): RequestHandler {
+/**
+ * Đọc cookie phiên, gắn req.auth nếu hợp lệ. Cookie hỏng hoặc hết hạn thì xoá cookie, không báo lỗi.
+ * `readOnly`: không gia hạn và không gửi Set-Cookie, cho nơi có phản hồi được cache công khai (/media).
+ */
+export function loadSession(env: Env, db: Db, { readOnly = false }: { readOnly?: boolean } = {}): RequestHandler {
     const cookieName = sessionCookieName(env);
     return async (req, res, next) => {
         const token = readCookie(req, cookieName);
@@ -32,10 +35,11 @@ export function loadSession(env: Env, db: Db): RequestHandler {
             next();
             return;
         }
-        const session = await validateSession(db, token);
+        const session = await validateSession(db, token, { renew: !readOnly });
         if (session) {
-            req.auth = session;
-        } else {
+            req.auth = { sessionId: session.sessionId, user: session.user };
+            if (session.renewed) res.cookie(cookieName, token, sessionCookieOptions(env));
+        } else if (!readOnly) {
             clearSessionCookie(res, env);
         }
         next();
@@ -52,8 +56,16 @@ export const requireUser: RequestHandler = (req: Request, _res: Response, next: 
     next();
 };
 
-/** Khách và người thường đều nhận 404, như thể trang quản trị không tồn tại */
-export const requireAdmin: RequestHandler = (req, _res, next) => {
-    if (req.auth?.user.role !== "ADMIN") throw new HttpError(404, "NOT_FOUND", "Not found");
-    next();
-};
+/**
+ * Khách và người thường đều nhận 404, như thể trang quản trị không tồn tại.
+ * Xét cả ADMIN_EMAILS: `role` chỉ cập nhật lúc đăng nhập, mà phiên cũ có thể sống thêm nhiều ngày sau khi gỡ quyền.
+ */
+export function requireAdmin(env: Env): RequestHandler {
+    return (req, _res, next) => {
+        const user = req.auth?.user;
+        if (user?.role !== "ADMIN" || !user.email || !env.adminEmails.includes(user.email)) {
+            throw new HttpError(404, "NOT_FOUND", "Not found");
+        }
+        next();
+    };
+}

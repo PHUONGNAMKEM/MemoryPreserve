@@ -1,4 +1,6 @@
+import { POLICY } from "@memory/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { sweepAuditLogs } from "../src/jobs/cleanup";
 import { createUser, loginAs, startTestServer, testDb, type TestServer } from "./helpers";
 
 let server: TestServer;
@@ -149,5 +151,21 @@ describe("xoá tài khoản", () => {
         const log = await testDb.auditLog.findFirstOrThrow({ where: { action: "user.delete" } });
         expect(log.targetId).toBe(user.id);
         expect(JSON.stringify(log)).not.toContain("gone@example.com");
+    });
+});
+
+describe("nhật ký thao tác", () => {
+    it("tự xoá sau đúng số ngày đã hứa trong trang Quyền riêng tư", async () => {
+        const now = new Date("2030-06-01T00:00:00Z"); // xa các dòng do test khác ghi, để dòng "còn hạn" không bị lẫn
+        const daysAgo = (days: number) => new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
+        const log = (targetId: string, createdAt: Date) =>
+            testDb.auditLog.create({ data: { action: "test.sweep", targetType: "user", targetId, createdAt } });
+        await log("too-old", daysAgo(POLICY.auditDays + 1));
+        await log("still-kept", daysAgo(POLICY.auditDays - 1));
+
+        await sweepAuditLogs(testDb, now);
+
+        const left = await testDb.auditLog.findMany({ where: { action: "test.sweep" } });
+        expect(left.map(({ targetId }) => targetId)).toEqual(["still-kept"]);
     });
 });

@@ -179,14 +179,29 @@ export async function destroyMemory(db: Db, storage: StorageDriver, userId: stri
     if ((await destroyMemories(db, storage, { id, userId, deletedAt: { not: null } })) === 0) throw notFound();
 }
 
-/** Mọi kỷ niệm kể cả thùng rác, cho phần tải dữ liệu */
-export async function exportMemories(db: Db, userId: string): Promise<ExportedMemory[]> {
-    const rows = await db.memory.findMany({
+/** Mỗi bài dài tới 200 KB: đọc hết một lượt có thể làm tràn RAM của VPS */
+const EXPORT_BATCH = 50;
+
+/** Mọi kỷ niệm kể cả thùng rác, mới nhất trước, cho phần tải dữ liệu */
+export async function* exportMemories(db: Db, userId: string): AsyncGenerator<ExportedMemory> {
+    const keys = await db.memory.findMany({
         where: { userId },
         orderBy: [{ memoryDate: "desc" }, { id: "desc" }],
-        omit: { searchText: true },
+        select: { id: true },
     });
-    return rows.map(row => ({
+    for (let start = 0; start < keys.length; start += EXPORT_BATCH) {
+        const ids = keys.slice(start, start + EXPORT_BATCH).map(({ id }) => id);
+        const rows = await db.memory.findMany({ where: { userId, id: { in: ids } }, omit: { searchText: true } });
+        const byId = new Map(rows.map(row => [row.id, row]));
+        for (const id of ids) {
+            const row = byId.get(id); // có thể vừa bị xoá hẳn
+            if (row) yield toExported(row);
+        }
+    }
+}
+
+function toExported(row: Omit<Memory, "searchText">): ExportedMemory {
+    return {
         id: row.id,
         title: row.title,
         category: row.category,
@@ -198,7 +213,7 @@ export async function exportMemories(db: Db, userId: string): Promise<ExportedMe
         createdAt: row.createdAt.toISOString(),
         updatedAt: row.updatedAt.toISOString(),
         deletedAt: row.deletedAt?.toISOString() ?? null,
-    }));
+    };
 }
 
 type SortField = "memoryDate" | "createdAt" | "deletedAt";

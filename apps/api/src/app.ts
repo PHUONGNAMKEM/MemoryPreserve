@@ -126,10 +126,10 @@ export function createApp({
     api.use("/memories", memoryRoutes({ db, storage }));
     api.use("/albums", albumRoutes({ db }));
     api.use("/site", siteRoutes({ db }));
-    api.use("/admin", adminRoutes({ db, storage }));
+    api.use("/admin", adminRoutes({ env, db, storage }));
     app.use("/api", api);
 
-    app.use("/media", loadSession(env, db), mediaFileRoutes({ db, storage }));
+    app.use("/media", loadSession(env, db, { readOnly: true }), mediaFileRoutes({ db, storage }));
 
     app.use(notFound);
     app.use(errorHandler);

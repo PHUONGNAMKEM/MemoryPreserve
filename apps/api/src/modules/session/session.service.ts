@@ -40,8 +40,15 @@ export async function createSession(db: Db, userId: string, userAgent?: string):
     return token;
 }
 
-/** Trả về phiên hợp lệ kèm user, hoặc null. Phiên hết hạn hoặc user bị khoá thì bị xoá luôn. */
-export async function validateSession(db: Db, token: string): Promise<SessionWithUser | null> {
+/**
+ * Trả về phiên hợp lệ kèm user, hoặc null. Phiên hết hạn hoặc user bị khoá thì bị xoá luôn.
+ * `renewed` = vừa đẩy hạn trong DB, nơi gọi phải gửi lại cookie để trình duyệt cũng giữ thêm.
+ */
+export async function validateSession(
+    db: Db,
+    token: string,
+    { renew = true }: { renew?: boolean } = {},
+): Promise<(SessionWithUser & { renewed: boolean }) | null> {
     if (token.length > 128) return null;
     const id = hashToken(token);
     const session = await db.session.findUnique({ where: { id }, include: { user: true } });
@@ -56,13 +63,14 @@ export async function validateSession(db: Db, token: string): Promise<SessionWit
         await db.session.deleteMany({ where: { userId: session.userId } });
         return null;
     }
-    if (now - session.lastSeenAt.getTime() > TOUCH_INTERVAL_MS) {
+    const renewed = renew && now - session.lastSeenAt.getTime() > TOUCH_INTERVAL_MS;
+    if (renewed) {
         await db.session.update({
             where: { id },
             data: { lastSeenAt: new Date(now), expiresAt: new Date(now + SESSION_TTL_MS) },
         });
     }
-    return { sessionId: id, user: session.user };
+    return { sessionId: id, user: session.user, renewed };
 }
 
 export async function deleteSession(db: Db, sessionId: string) {
