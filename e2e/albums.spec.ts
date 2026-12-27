@@ -83,8 +83,8 @@ test("album từ đầu tới cuối", async ({ page }, testInfo) => {
     await page.getByRole("link", { name: "Mở album" }).click();
     const main = page.getByRole("main");
     await expect(main.getByText("3 kỷ niệm")).toBeVisible();
-    const titles = () => main.locator("li h3").allTextContents();
-    const [first = "", second = "", third = ""] = await titles();
+    const cardTitles = main.getByRole("listitem").getByRole("heading");
+    const [first = "", second = "", third = ""] = await cardTitles.allTextContents();
     expect([first, second, third].sort()).toEqual(["Ba", "Hai", "Một"]);
 
     // Kéo ảnh đầu xuống cuối
@@ -113,7 +113,7 @@ test("album từ đầu tới cuối", async ({ page }, testInfo) => {
     await page.getByRole("button", { name: `Đặt ${second} làm ảnh bìa` }).click();
     await expect(page.getByRole("button", { name: `Đặt ${third} làm ảnh bìa` })).toBeVisible();
     await page.reload();
-    await expect(main.locator("li h3")).toHaveText([third, second, first]);
+    await expect(cardTitles).toHaveText([third, second, first]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 
     // Kỷ niệm ở giữa vào thùng rác thì ẩn, hoàn tác thì về đúng chỗ
@@ -126,19 +126,19 @@ test("album từ đầu tới cuối", async ({ page }, testInfo) => {
         return `/albums/${items[0]!.id}`;
     });
     await page.goto(albumUrl);
-    await expect(main.locator("li h3")).toHaveText([third, first]);
+    await expect(cardTitles).toHaveText([third, first]);
     await page.goto("/trash");
     await page.getByRole("button", { name: "Khôi phục" }).click();
     await expect(page.getByText("Thùng rác trống.")).toBeVisible();
     await page.goto(albumUrl);
-    await expect(main.locator("li h3")).toHaveText([third, second, first]);
+    await expect(cardTitles).toHaveText([third, second, first]);
 
     // Xoá album: kỷ niệm còn nguyên trên Tường
     await page.getByRole("button", { name: "Xoá album" }).click();
     await page.getByRole("alertdialog").getByRole("button", { name: "Xoá album" }).click();
     await expect(page.getByRole("heading", { name: "Chưa có album nào" })).toBeVisible();
     await page.goto("/wall");
-    await expect(main.locator("li h3")).toHaveCount(3);
+    await expect(cardTitles).toHaveCount(3);
 
     await deleteAccount(page);
     expect(problems.filter(text => !text.includes("401"))).toEqual([]);
