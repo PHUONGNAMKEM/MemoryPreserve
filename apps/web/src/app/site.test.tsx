@@ -60,7 +60,7 @@ describe("trang Ủng hộ", () => {
 describe("thông báo chung và liên hệ", () => {
     it("đóng rồi thì không hiện lại; nội dung mới thì hiện lại", async () => {
         const user = userEvent.setup();
-        mockApi(site({ announcement: { vi: "Bảo trì lúc 22h", en: "" }, contact: "hello@example.com" }));
+        mockApi(site({ announcement: { vi: "Bảo trì lúc 22h", en: "" }, contact: "mailto:hello@example.com" }));
         renderApp("/");
         const bar = await screen.findByRole("complementary", { name: "Thông báo" });
         expect(bar).toHaveTextContent("Bảo trì lúc 22h");

@@ -33,6 +33,20 @@
     --r: 20px;
 }
 
+/*
+ * Ô chứa khung trong lưới nhiều thẻ. Khung còn xa màn hình thì trình duyệt chưa dàn, chưa vẽ và chưa tải ảnh; không có dòng này thì
+ * card đồ hoạ vẽ cả trang 24 khung rồi mới hiện được những khung đầu. aspect-ratio giữ chỗ để thanh cuộn không nhảy.
+ * content-visibility cắt phần tràn ra ngoài, nên phải nới bằng overflow-clip-margin cho quầng sáng; trình duyệt chưa có thì thôi.
+ */
+@supports (overflow-clip-margin: 1px) {
+    .mf-slot {
+        aspect-ratio: 4 / 5;
+        margin-bottom: calc(var(--frame-w) / -2); /* chỉ ảnh là 4:5, cộng viền thì khung thấp hơn chừng này */
+        content-visibility: auto;
+        overflow-clip-margin: 64px;
+    }
+}
+
 .mf-border,
 .mf-glow {
     position: absolute;

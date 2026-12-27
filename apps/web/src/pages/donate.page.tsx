@@ -8,7 +8,7 @@ import { errorText } from "../lib/error.text";
 
 export function DonatePage() {
     const { t } = useTranslation();
-    useDocumentTitle(t("donate.title"));
+    useDocumentTitle(t("donate.title"), t("donate.lead"));
     const { data, isPending, error, refetch } = useSite();
 
     return (

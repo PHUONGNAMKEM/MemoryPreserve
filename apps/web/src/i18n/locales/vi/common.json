@@ -1,7 +1,8 @@
 {
   "brand": {
     "name": "Memory",
-    "tagline": "Lưu giữ kỷ niệm"
+    "tagline": "Lưu giữ kỷ niệm",
+    "description": "Memory: nơi lưu giữ kỷ niệm (món đồ công nghệ, bài học, chuyến đi) trong những khung ảnh độc đáo. Riêng tư theo mặc định, miễn phí."
   },
   "a11y": {
     "skipToContent": "Bỏ qua, tới nội dung chính"
@@ -15,6 +16,8 @@
     "terms": "Điều khoản",
     "login": "Đăng nhập",
     "settings": "Cài đặt",
+    "openMenu": "Mở menu",
+    "closeMenu": "Đóng menu",
     "logout": "Đăng xuất",
     "accountMenu": "Tài khoản của {{name}}",
     "dataDeletion": "Xoá dữ liệu",
@@ -29,7 +32,7 @@
     "toNight": "Chuyển sang bầu trời đêm"
   },
   "language": {
-    "switch": "Switch to English",
+    "switch": "EN: Switch to English",
     "short": "EN"
   },
   "common": {

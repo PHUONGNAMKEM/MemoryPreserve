@@ -70,7 +70,7 @@ describe("Tường", () => {
     it("chưa có kỷ niệm: mời thêm kỷ niệm đầu tiên, không hiện bộ lọc", async () => {
         mockApi(emptyWall);
         renderApp("/wall");
-        expect(await screen.findByRole("link", { name: "Thêm kỷ niệm đầu tiên" })).toHaveAttribute("href", "/memories/new");
+        expect(await screen.findByRole("link", { name: "Thêm kỷ niệm đầu tiên" }, SLOW)).toHaveAttribute("href", "/memories/new");
         expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
     });
 

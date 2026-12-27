@@ -87,11 +87,12 @@ export function WallPage() {
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <h1 className="text-3xl font-semibold tracking-tight">{t("wall.title")}</h1>
                 <div className="flex flex-wrap gap-2">
-                    {items.length > 0 || picked ? (
+                    {/* Đang tải thì nút ẩn nhưng vẫn giữ chỗ, để có dữ liệu xong trang không bị đẩy xuống */}
+                    {memories.isPending || items.length > 0 || picked ? (
                         <button
                             ref={selectButton}
                             type="button"
-                            className={buttonStyles.secondary}
+                            className={`${buttonStyles.secondary} ${memories.isPending ? "invisible" : ""}`}
                             onClick={() => {
                                 if (picked) return stopPicking(null);
                                 setPicked(new Set());

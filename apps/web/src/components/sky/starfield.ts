@@ -40,6 +40,7 @@ const SPARE_HEIGHT = 120;
 // Giữ nhẹ cho màn 4K dùng card đồ hoạ tích hợp
 const MAX_PIXELS = 2_000_000; // canvas không vẽ quá số điểm ảnh này, rồi phóng lên cho vừa màn hình
 const FRAME_TIME = 1000 / 30; // 30 hình/giây là đủ cho sao trôi chậm
+const START_DELAY = 1500; // ms, trang mới mở thì sao đứng yên để máy lo hiện nội dung trước
 const SCROLL_PAUSE = 160; // ms, đang cuộn thì không vẽ để máy dồn sức cho việc cuộn
 const DUST_SPEED = 0.0025; // px / ms
 const SPRITE_RADIUS = 16;
@@ -89,6 +90,7 @@ export const startStarfield = (canvas: HTMLCanvasElement, options: StarfieldOpti
     let nextShootAt = performance.now() + rand(2500, 6000);
     let raf = 0;
     let last = performance.now();
+    let clock = 0; // ms, chỉ chạy khi sao đang chuyển động nên dừng rồi chạy tiếp không bị giật độ sáng
     let pausedUntil = 0;
 
     const createStars = (): Star[] => {
@@ -203,6 +205,7 @@ export const startStarfield = (canvas: HTMLCanvasElement, options: StarfieldOpti
         // dt: tốc độ trôi như nhau trên mọi màn hình; chặn 50ms để không nhảy khi quay lại tab
         const dt = Math.max(0, Math.min(now - last, 50));
         last = now;
+        clock += dt;
 
         ctx.clearRect(0, 0, w, h);
         dustX = (dustX + DUST_SPEED * speed * dt) % w;
@@ -210,7 +213,7 @@ export const startStarfield = (canvas: HTMLCanvasElement, options: StarfieldOpti
             star.x += star.vx * speed * dt;
             if (star.x > w) star.x -= w;
         }
-        drawStars(now / 1000);
+        drawStars(clock / 1000);
 
         if (shootingStars && now >= nextShootAt) {
             spawnShootingStar();
@@ -237,7 +240,7 @@ export const startStarfield = (canvas: HTMLCanvasElement, options: StarfieldOpti
         // Thanh địa chỉ ẩn/hiện khi cuộn: không rải lại sao, tránh bị giật
         if (window.innerWidth === w && window.innerHeight <= h && window.innerHeight > h - SPARE_HEIGHT * 2) return;
         resize();
-        if (reduceMotion) start();
+        drawStars(clock / 1000); // đổi cỡ thì canvas trống; có thể chưa tới lúc chuyển động hoặc không chuyển động
     };
     const onVisibility = () => {
         if (document.hidden) cancelAnimationFrame(raf);
@@ -245,12 +248,14 @@ export const startStarfield = (canvas: HTMLCanvasElement, options: StarfieldOpti
     };
 
     resize();
-    start();
+    drawStars(0);
+    const startTimer = reduceMotion ? undefined : setTimeout(start, START_DELAY);
     window.addEventListener("resize", onResize);
     window.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
+        clearTimeout(startTimer);
         cancelAnimationFrame(raf);
         window.removeEventListener("resize", onResize);
         window.removeEventListener("scroll", onScroll);

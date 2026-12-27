@@ -46,13 +46,13 @@ describe("khung ứng dụng", () => {
         const user = userEvent.setup();
         renderApp();
 
-        await user.click(screen.getByRole("button", { name: "Switch to English" }));
+        await user.click(screen.getByRole("button", { name: "EN: Switch to English" }));
         expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Keep your memories, frame every moment");
         expect(document.documentElement.lang).toBe("en");
         expect(localStorage.getItem("memory.lang")).toBe("en");
         expect(document.title).toBe("Keep your memories · Memory");
 
-        await user.click(screen.getByRole("button", { name: "Chuyển sang tiếng Việt" }));
+        await user.click(screen.getByRole("button", { name: "VI: Chuyển sang tiếng Việt" }));
         expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Lưu giữ kỷ niệm");
         expect(document.documentElement.lang).toBe("vi");
     });
@@ -79,6 +79,30 @@ describe("khung ứng dụng", () => {
 
         await user.click(screen.getByRole("button", { name: "Chuyển sang giao diện sáng" }));
         expect(document.querySelector("canvas.sky")).not.toBeInTheDocument();
+    });
+
+    it("menu điện thoại: mở, bấm ra ngoài hoặc Esc thì đóng, chọn trang thì đóng (D-034)", async () => {
+        const user = userEvent.setup();
+        renderApp();
+        const openMenu = () => user.click(screen.getByRole("button", { name: "Mở menu" }));
+        const menu = () => screen.queryAllByRole("navigation", { name: "Điều hướng chính" })[1];
+
+        await openMenu();
+        expect(menu()).toBeInTheDocument();
+        await user.click(screen.getByRole("heading", { level: 1 }));
+        expect(menu()).toBeUndefined();
+
+        await openMenu();
+        await user.tab();
+        expect(within(menu()!).getByRole("link", { name: "Trang chủ" })).toHaveFocus();
+        await user.keyboard("{Escape}");
+        expect(menu()).toBeUndefined();
+        expect(screen.getByRole("button", { name: "Mở menu" })).toHaveFocus();
+
+        await openMenu();
+        await user.click(within(menu()!).getByRole("link", { name: "Ủng hộ" }));
+        expect(await screen.findByRole("heading", { level: 1, name: "Ủng hộ Memory" })).toBeInTheDocument();
+        expect(menu()).toBeUndefined();
     });
 
     it("bỏ qua giá trị theme lạ trong localStorage", () => {

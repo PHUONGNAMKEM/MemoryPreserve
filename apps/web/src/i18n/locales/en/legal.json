@@ -71,7 +71,7 @@
           "Cloudinary stores the image files. Its servers may be outside Vietnam. Private photos are stored in a mode that requires a signature, and are only shown through Memory's server after checking that you are signed in.",
           "Google and GitHub confirm who you are when you sign in. They know that you signed in to Memory, but not what you keep here."
         ],
-        "Data received from Google is used only to sign you in and show your profile. It is never sold or used for advertising. The only part that leaves Memory's server is your profile picture, stored at Cloudinary like other images."
+        "Data received from Google is used only to sign you in and show your profile. It is never sold or used for advertising. Memory does not pass it on to anyone else, except your profile picture, which is stored at Cloudinary like other images."
       ]
     },
     {
@@ -86,7 +86,8 @@
         [
           "Memories: until you delete them. Memories in the trash are deleted for good after {{trashDays}} days.",
           "Photos uploaded but not used in any memory: deleted after about {{orphanHours}} hours.",
-          "Database backups, used to recover if the server fails: at most {{backupDays}} days, then deleted automatically."
+          "Database backups, used to recover if the server fails: at most {{backupDays}} days, then deleted automatically. Backups are kept on the server and on the operator's own computer.",
+          "Server logs: at most {{logDays}} days. Activity log: at most {{auditDays}} days."
         ]
       ]
     },
@@ -188,7 +189,7 @@
         [
           "Database backups are deleted automatically after at most {{backupDays}} days.",
           "Server logs are deleted automatically after at most {{logDays}} days.",
-          "The activity log keeps only a random code that once belonged to the account, with no name or email."
+          "The activity log is deleted automatically after at most {{auditDays}} days. Until then it keeps only a random code that once belonged to the account, with no name or email."
         ]
       ]
     },

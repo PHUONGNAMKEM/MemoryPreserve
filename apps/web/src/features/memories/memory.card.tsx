@@ -24,7 +24,7 @@ export function MemoryCard({ memory, eager, album, selection }: MemoryCardProps)
     return (
         <article className="group relative isolate rounded-xl outline-offset-4 sm:outline-offset-8 has-[input:checked]:outline-2 has-[input:checked]:outline-fg">
             {/* Nằm dưới phần chữ, để quầng sáng của khung không ám lên tên */}
-            <div className="relative -z-10">
+            <div className="mf-slot relative -z-10">
                 <MemoryFrame
                     frame={memory.frame}
                     photo={memory.thumbnail}
@@ -37,7 +37,7 @@ export function MemoryCard({ memory, eager, album, selection }: MemoryCardProps)
             </div>
             <div className="mt-3 flex items-start justify-between gap-1">
                 <div className="min-w-0">
-                    <h3 className={`line-clamp-2 text-sm font-semibold ${memory.title ? "" : "text-fg-muted italic"}`}>
+                    <h2 className={`line-clamp-2 text-sm font-semibold ${memory.title ? "" : "text-fg-muted italic"}`}>
                         {/* Lớp phủ after: bấm chỗ nào trên thẻ cũng mở kỷ niệm mà vẫn chỉ có một link */}
                         {selection ? (
                             <label
@@ -62,7 +62,7 @@ export function MemoryCard({ memory, eager, album, selection }: MemoryCardProps)
                                 {title}
                             </Link>
                         )}
-                    </h3>
+                    </h2>
                     <p className="mt-0.5 text-xs text-fg-muted">
                         {t(`categories.${memory.category}`)} · <time dateTime={memory.memoryDate}>{date}</time>
                     </p>

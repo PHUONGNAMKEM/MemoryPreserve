@@ -35,7 +35,7 @@ export function MemoryDetailPage() {
 
     if (isPending || isLoadingError) {
         return (
-            <p className="mx-auto max-w-3xl px-4 py-16 text-fg-muted sm:px-6" role={isLoadingError ? "alert" : "status"}>
+            <p className="mx-auto min-h-dvh max-w-3xl px-4 py-16 text-fg-muted sm:px-6" role={isLoadingError ? "alert" : "status"}>
                 {isLoadingError ? errorText(error, t) : t("common.loading")}
             </p>
         );

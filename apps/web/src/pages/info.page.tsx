@@ -28,7 +28,7 @@ export function InfoPage({ page }: { page: InfoPageKind }) {
     const { t, i18n } = useTranslation();
     const locale = i18n.language === "en" ? "en" : "vi";
     const title = t(`pages.${page}.title`);
-    useDocumentTitle(title);
+    useDocumentTitle(title, t(`pages.${page}.lead`));
 
     return (
         <article className="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-24">

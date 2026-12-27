@@ -71,7 +71,7 @@ describe("danh sách album", () => {
             },
         });
         renderApp("/albums");
-        const card = (await screen.findByRole("link", { name: "Đà Lạt 2024" })).closest("article")!;
+        const card = (await screen.findByRole("link", { name: "Đà Lạt 2024" }, SLOW)).closest("article")!;
         expect(card).toHaveTextContent("2 kỷ niệm");
         expect(within(card).getByRole("link")).toHaveAttribute("href", "/albums/a1");
         expect(screen.getByText("Chưa có kỷ niệm")).toBeInTheDocument();
@@ -136,7 +136,8 @@ describe("trang album", () => {
         await user.click(screen.getByRole("button", { name: "Lưu" }));
         expect(await screen.findByRole("heading", { level: 1, name: "Đà Lạt mưa" })).toBeInTheDocument();
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-        expect(calls.find(call => call.method === "PATCH")?.body).toEqual({ title: "Đà Lạt mưa", description: "" });
+        // Chỉ gửi phần đã sửa: mô tả vừa đổi ở máy khác không bị ghi đè
+        expect(calls.find(call => call.method === "PATCH")?.body).toEqual({ title: "Đà Lạt mưa" });
     });
 
     it("xoá album: hỏi lại và nói rõ kỷ niệm vẫn còn", async () => {

@@ -47,8 +47,9 @@ export function EditAlbumDialog({ album, onClose }: { album: AlbumDetail; onClos
             saved={{ title: album.title, description: album.description ?? "" }}
             busy={update.isPending}
             error={update.error}
-            onSubmit={(fields, done) =>
-                update.mutate(fields, {
+            // Chỉ gửi phần đã sửa, để không ghi đè phần vừa đổi ở máy khác
+            onSubmit={(_fields, done, changes) =>
+                update.mutate(changes, {
                     onSuccess: () => {
                         done();
                         onClose();
@@ -67,8 +68,8 @@ type AlbumFormProps = {
     saved: Fields;
     busy: boolean;
     error: unknown;
-    /** Gọi `done` khi đã lưu xong để bỏ phần đang gõ dở */
-    onSubmit: (fields: Fields, done: () => void) => void;
+    /** Gọi `done` khi đã lưu xong để bỏ phần đang gõ dở. `changes` chỉ có những ô khác với `saved`. */
+    onSubmit: (fields: Fields, done: () => void, changes: Partial<Fields>) => void;
     onClose: () => void;
 };
 
@@ -76,13 +77,16 @@ type AlbumFormProps = {
 function AlbumForm({ heading, submitLabel, draftKey, saved, busy, error, onSubmit, onClose }: AlbumFormProps) {
     const { t } = useTranslation();
     const id = useId();
-    const [fields, setFields] = useState(() => (popupDrafts.get(draftKey) as Fields | undefined) ?? saved);
+    const [changes, setChanges] = useState(() => (popupDrafts.get(draftKey) as Partial<Fields> | undefined) ?? {});
+    const fields = { ...saved, ...changes };
     const forget = () => void popupDrafts.delete(draftKey);
 
     function edit(patch: Partial<Fields>) {
-        const next = { ...fields, ...patch };
-        setFields(next);
-        if (next.title === saved.title && next.description === saved.description) forget();
+        const next = { ...changes, ...patch };
+        if (next.title === saved.title) delete next.title;
+        if (next.description === saved.description) delete next.description;
+        setChanges(next);
+        if (Object.keys(next).length === 0) forget();
         else popupDrafts.set(draftKey, next);
     }
 
@@ -92,7 +96,7 @@ function AlbumForm({ heading, submitLabel, draftKey, saved, busy, error, onSubmi
                 className="p-6"
                 onSubmit={event => {
                     event.preventDefault();
-                    onSubmit(fields, forget);
+                    onSubmit(fields, forget, changes);
                 }}
             >
                 <h2 id={id} className="text-xl font-semibold">

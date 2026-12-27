@@ -185,6 +185,24 @@ describe("buildArchive", () => {
         await expect(run()).rejects.toMatchObject({ code: "NETWORK" });
     });
 
+    it("danh sách dữ liệu bị đứt giữa chừng: báo NETWORK, không đóng gói thiếu", async () => {
+        vi.stubGlobal("fetch", () => Promise.resolve(new Response('{"version":1,"memories":[{"id":"m1"', { status: 200 })));
+        await expect(run()).rejects.toMatchObject({ code: "NETWORK" });
+    });
+
+    it("huỷ khi đang gom dữ liệu: dừng luôn request, không chờ server gửi hết", async () => {
+        const controller = new AbortController();
+        vi.stubGlobal(
+            "fetch",
+            (_url: string, { signal }: RequestInit) =>
+                new Promise((_resolve, reject) => {
+                    signal?.addEventListener("abort", () => reject(signal.reason as Error));
+                    controller.abort();
+                }),
+        );
+        await expect(run(controller.signal)).rejects.toMatchObject({ name: "AbortError" });
+    });
+
     it("huỷ thì không trả file", async () => {
         const controller = new AbortController();
         mockServer({

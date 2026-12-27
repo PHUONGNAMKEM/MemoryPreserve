@@ -1,7 +1,8 @@
 {
   "brand": {
     "name": "Memory",
-    "tagline": "Keep your memories"
+    "tagline": "Keep your memories",
+    "description": "Memory: keep your memories (gadgets, lessons, trips) in one-of-a-kind photo frames. Private by default, free."
   },
   "a11y": {
     "skipToContent": "Skip to main content"
@@ -15,6 +16,8 @@
     "terms": "Terms",
     "login": "Sign in",
     "settings": "Settings",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
     "logout": "Sign out",
     "accountMenu": "{{name}}'s account",
     "dataDeletion": "Data deletion",
@@ -29,7 +32,7 @@
     "toNight": "Switch to night sky"
   },
   "language": {
-    "switch": "Chuyển sang tiếng Việt",
+    "switch": "VI: Chuyển sang tiếng Việt",
     "short": "VI"
   },
   "common": {

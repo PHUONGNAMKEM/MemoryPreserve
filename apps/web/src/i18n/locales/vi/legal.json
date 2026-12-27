@@ -69,7 +69,7 @@
           "Cloudinary lưu các file ảnh. Máy chủ của họ có thể nằm ngoài Việt Nam. Ảnh riêng tư được lưu ở chế độ cần chữ ký và chỉ hiện ra qua máy chủ của Memory sau khi kiểm tra đăng nhập.",
           "Google và GitHub xác nhận bạn là ai lúc đăng nhập. Họ biết bạn đăng nhập vào Memory, nhưng không biết bạn lưu gì ở đây."
         ],
-        "Dữ liệu nhận từ Google chỉ dùng để đăng nhập và hiện hồ sơ của bạn, không bán, không dùng cho quảng cáo. Phần duy nhất rời khỏi máy chủ Memory là ảnh đại diện, được lưu ở Cloudinary như các ảnh khác."
+        "Dữ liệu nhận từ Google chỉ dùng để đăng nhập và hiện hồ sơ của bạn, không bán, không dùng cho quảng cáo. Memory không chuyển dữ liệu này cho bên nào khác, trừ ảnh đại diện được lưu ở Cloudinary như các ảnh khác."
       ]
     },
     {
@@ -84,7 +84,8 @@
         [
           "Kỷ niệm: tới khi bạn xoá. Kỷ niệm trong thùng rác bị xoá hẳn sau {{trashDays}} ngày.",
           "Ảnh tải lên mà không dùng trong kỷ niệm nào: xoá sau khoảng {{orphanHours}} giờ.",
-          "Bản sao lưu cơ sở dữ liệu, để khôi phục khi máy chủ hỏng: tối đa {{backupDays}} ngày, sau đó tự xoá."
+          "Bản sao lưu cơ sở dữ liệu, để khôi phục khi máy chủ hỏng: tối đa {{backupDays}} ngày, sau đó tự xoá. Bản sao lưu nằm trên máy chủ và trên máy riêng của người vận hành.",
+          "Nhật ký máy chủ: tối đa {{logDays}} ngày. Nhật ký thao tác: tối đa {{auditDays}} ngày."
         ]
       ]
     },
@@ -184,7 +185,7 @@
         [
           "Bản sao lưu cơ sở dữ liệu tự xoá sau tối đa {{backupDays}} ngày.",
           "Nhật ký máy chủ tự xoá sau tối đa {{logDays}} ngày.",
-          "Nhật ký thao tác chỉ còn một mã ngẫu nhiên từng thuộc về tài khoản, không có tên hay email."
+          "Nhật ký thao tác tự xoá sau tối đa {{auditDays}} ngày. Trong thời gian đó, nhật ký chỉ còn một mã ngẫu nhiên từng thuộc về tài khoản, không có tên hay email."
         ]
       ]
     },

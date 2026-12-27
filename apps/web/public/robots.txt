@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /api/
+Disallow: /media/
+
+Sitemap: https://memory.ifanit.io.vn/sitemap.xml

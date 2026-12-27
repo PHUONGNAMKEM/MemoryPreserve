@@ -154,7 +154,7 @@ function CropStep({ url, view, onSelect, onConfirm, onCancel }: CropStepProps) {
                         onSelect(pixels, { crop, zoom });
                     }}
                     mediaProps={{ alt: "", onError: () => setBroken(true) }}
-                    cropperProps={{ "aria-label": t("memories.form.cropArea") }}
+                    cropperProps={{ role: "group", "aria-label": t("memories.form.cropArea") }}
                 />
             </div>
             {broken ? (

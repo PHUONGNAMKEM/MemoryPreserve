@@ -188,9 +188,11 @@ export function MemoryFrame({ photo, alt, sizes, eager = false, ...shell }: Memo
                 height={photo.height}
                 alt={alt}
                 loading={eager ? "eager" : "lazy"}
+                fetchPriority={eager ? "high" : "auto"}
                 decoding="async"
                 onLoad={() => setLoaded(true)}
-                className={`transition-opacity duration-300 ${loaded ? "opacity-100" : "opacity-0"}`}
+                // Ảnh đầu trang hiện ngay khi có, đè lên ảnh mờ; ảnh khác thì hiện dần
+                className={eager ? undefined : `transition-opacity duration-300 ${loaded ? "opacity-100" : "opacity-0"}`}
             />
         </FrameShell>
     );

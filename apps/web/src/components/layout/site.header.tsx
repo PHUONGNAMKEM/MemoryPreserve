@@ -5,20 +5,14 @@ import { useMe } from "../../features/auth/auth.api";
 import { usePreferences } from "../../features/auth/usePreferences";
 import { buttonStyles } from "../ui/button.styles";
 import { AccountMenu } from "./account.menu";
-
-const NAV_ITEMS = [
-    { to: "/", label: "nav.home", end: true },
-    { to: "/wall", label: "nav.wall", end: false, private: true },
-    { to: "/albums", label: "nav.albums", end: false, private: true },
-    { to: "/donate", label: "nav.donate", end: false },
-    { to: "/rules", label: "nav.rules", end: false },
-] as const;
+import { MobileNav } from "./mobile.nav";
+import { NAV_ITEMS } from "./nav.items";
 
 export function SiteHeader() {
     const { t } = useTranslation();
     const { theme, locale, setTheme, setLocale } = usePreferences();
     const { data: me } = useMe();
-    const navItems = NAV_ITEMS.filter(item => me || !("private" in item));
+    const navItems = NAV_ITEMS.filter(item => me || !item.private);
     const nextLanguage = locale === "en" ? "vi" : "en";
     const themeLabel = theme === "night" ? t("theme.toLight") : t("theme.toNight");
 
@@ -30,12 +24,12 @@ export function SiteHeader() {
                     {t("brand.name")}
                 </Link>
 
-                <nav aria-label={t("nav.label")} className="hidden items-center gap-1 sm:flex">
+                <nav aria-label={t("nav.label")} className="hidden items-center gap-1 md:flex">
                     {navItems.map(item => (
                         <NavLink
                             key={item.to}
                             to={item.to}
-                            end={item.end}
+                            end={item.to === "/"}
                             className={({ isActive }) =>
                                 `rounded-full px-3 py-1.5 text-sm transition ${isActive ? "bg-surface-strong text-fg" : "text-fg-muted hover:text-fg"}`
                             }
@@ -65,6 +59,7 @@ export function SiteHeader() {
                         {t("language.short")}
                     </button>
                     <AccountMenu />
+                    <MobileNav items={navItems} />
                 </div>
             </div>
         </header>

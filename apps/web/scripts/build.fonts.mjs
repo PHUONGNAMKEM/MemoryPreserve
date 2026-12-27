@@ -1,4 +1,4 @@
-// Sinh src/components/editor/fonts.css từ font.list.json và các gói @fontsource.
+// Sinh từ các gói @fontsource: src/components/editor/fonts.css (phông trong font.list.json) và src/styles/ui.fonts.css (phông giao diện).
 // Chạy lại sau khi thêm phông hoặc nâng cấp gói: npm run fonts -w @memory/web
 //
 // Vì sao không import thẳng "@fontsource/x/400.css": file đó kéo theo cả chữ Nga, Hy Lạp, Ấn Độ...
@@ -10,12 +10,13 @@ import { fileURLToPath } from "node:url";
 
 const require = createRequire(import.meta.url);
 const editorDir = fileURLToPath(new URL("../src/components/editor/", import.meta.url));
+const uiFontsFile = fileURLToPath(new URL("../src/styles/ui.fonts.css", import.meta.url));
 const fonts = JSON.parse(readFileSync(path.join(editorDir, "font.list.json"), "utf8"));
 
 const SUBSETS = ["vietnamese", "latin"];
 const WEIGHTS = [400, 700];
-/** Phông giao diện đã nạp trong main.tsx */
-const ALREADY_LOADED = new Set(["be-vietnam-pro"]);
+/** Phông giao diện, nạp trong main.tsx nên trình soạn thảo không nạp lại */
+const UI_FONT = { name: "Be Vietnam Pro", id: "be-vietnam-pro", weights: [400, 500, 600, 700] };
 /**
  * Poppins không có chữ Việt. Mượn của Be Vietnam Pro (dáng gần nhất); size-adjust cho chiều cao chữ bằng nhau.
  * Nếu không mượn, trình duyệt tự lấy phông hệ thống cho riêng chữ có dấu, nhìn rất lệch.
@@ -33,11 +34,8 @@ function unicodeRange(id, subset, weight) {
     return range.trim();
 }
 
-const rules = [];
-for (const { name, id } of fonts) {
-    if (ALREADY_LOADED.has(id)) continue;
-    // Phông chỉ có một nét (Pacifico, Lobster...) thì trình duyệt tự làm đậm
-    const weights = WEIGHTS.filter(weight => existsSync(path.join(packageDir(id), `${weight}.css`)));
+function fontFaces({ name, id, weights }) {
+    const rules = [];
     for (const weight of weights) {
         for (const subset of SUBSETS) {
             const borrow = subset === "vietnamese" ? BORROW_VIETNAMESE[id] : undefined;
@@ -57,8 +55,22 @@ for (const { name, id } of fonts) {
             );
         }
     }
+    return rules;
 }
 
-const header = "/* File sinh tự động bởi scripts/build.fonts.mjs từ font.list.json. Đừng sửa tay. */\n\n";
-writeFileSync(path.join(editorDir, "fonts.css"), header + rules.join("\n\n") + "\n");
-console.warn(`fonts.css: ${rules.length} @font-face for ${fonts.length} fonts`);
+function write(file, rules) {
+    const header = "/* File sinh tự động bởi scripts/build.fonts.mjs. Đừng sửa tay. */\n\n";
+    writeFileSync(file, header + rules.join("\n\n") + "\n");
+    console.warn(`${path.basename(file)}: ${rules.length} @font-face`);
+}
+
+write(uiFontsFile, fontFaces(UI_FONT));
+write(
+    path.join(editorDir, "fonts.css"),
+    fonts
+        .filter(({ id }) => id !== UI_FONT.id)
+        // Phông chỉ có một nét (Pacifico, Lobster...) thì trình duyệt tự làm đậm
+        .flatMap(font =>
+            fontFaces({ ...font, weights: WEIGHTS.filter(weight => existsSync(path.join(packageDir(font.id), `${weight}.css`))) }),
+        ),
+);

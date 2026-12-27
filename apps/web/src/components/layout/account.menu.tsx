@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 import { useLogout, useMe } from "../../features/auth/auth.api";
+import { useDismiss } from "../../hooks/useDismiss";
 import { buttonStyles } from "../ui/button.styles";
 
 /** Chữ cái đầu của tên (đúng cả chữ có dấu như "Đ", "Ă") */
@@ -28,22 +29,7 @@ export function AccountMenu() {
     const containerRef = useRef<HTMLDivElement>(null);
     const menuId = useId();
 
-    // Đóng khi bấm ra ngoài hoặc nhấn Escape
-    useEffect(() => {
-        if (!open) return;
-        const onPointer = (event: PointerEvent) => {
-            if (!containerRef.current?.contains(event.target as Node)) setOpen(false);
-        };
-        const onKey = (event: KeyboardEvent) => {
-            if (event.key === "Escape") setOpen(false);
-        };
-        document.addEventListener("pointerdown", onPointer);
-        document.addEventListener("keydown", onKey);
-        return () => {
-            document.removeEventListener("pointerdown", onPointer);
-            document.removeEventListener("keydown", onKey);
-        };
-    }, [open]);
+    useDismiss(containerRef, open, () => setOpen(false));
 
     // Đang hỏi API thì chưa vẽ gì, tránh nháy "Đăng nhập" với người đã đăng nhập
     if (isPending) return <span className="w-10" aria-hidden="true" />;

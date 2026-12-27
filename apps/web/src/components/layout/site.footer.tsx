@@ -1,4 +1,3 @@
-import { contactHref } from "@memory/shared";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { useSite } from "../../features/site/site.api";
@@ -14,7 +13,6 @@ const LINKS = [
 export function SiteFooter() {
     const { t } = useTranslation();
     const { data: site } = useSite();
-    const contact = site?.contact && contactHref(site.contact);
     const year = new Date().getFullYear();
 
     return (
@@ -27,8 +25,8 @@ export function SiteFooter() {
                             {t(link.label)}
                         </Link>
                     ))}
-                    {contact ? (
-                        <a href={contact} rel="noreferrer" className="transition hover:text-fg">
+                    {site?.contact ? (
+                        <a href={site.contact} rel="noreferrer" className="transition hover:text-fg">
                             {t("nav.contact")}
                         </a>
                     ) : null}

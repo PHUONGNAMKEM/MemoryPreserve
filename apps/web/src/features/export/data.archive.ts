@@ -51,7 +51,7 @@ type Options = { t: TFunction; locale: Locale; signal: AbortSignal; onProgress: 
 
 /** Đóng gói mọi dữ liệu thành ZIP ngay trên trình duyệt: server ít RAM nên chỉ trả JSON và từng ảnh */
 export async function buildArchive({ t, locale, signal, onProgress }: Options): Promise<Archive> {
-    const data = await apiFetch<DataExport>("/api/me/export");
+    const data = await apiFetch<DataExport>("/api/me/export", { signal });
     signal.throwIfAborted();
     const paths = imagePaths(data);
     const total = data.media.length;
