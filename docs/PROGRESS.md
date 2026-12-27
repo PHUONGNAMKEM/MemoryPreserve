@@ -4,21 +4,33 @@ Cập nhật: 2026-12-27 · Branch: `feat/p4-vault` (chỉ ở máy, CHƯA push)
 
 ## Mục tiêu hiện tại
 
-Phase 4 (hoàn thiện kho cá nhân), spec `docs/specs/vault.md`. Cả 9 bước đã làm xong ở máy, code đã commit. Cổng 4 **chưa đóng**: còn các mục ở "Chờ người dùng".
-Deploy để sau khi xong mọi phase (D-035).
+- **Phase 4** (spec `docs/specs/vault.md`): code xong và đã commit ở máy. Cổng 4: 9 mục đạt, còn 2 mục chờ người dùng (CI cần push, nội dung pháp lý cần đọc).
+- **Phase 5** (cộng đồng): đã chạy thử mô hình lọc ảnh, spec `docs/specs/community.md` **đang chờ duyệt**, chưa viết code. Người dùng muốn xong Phase 5 thì sang Phase 6 luôn.
+- Deploy để sau khi xong mọi phase (D-035).
 
 ## Đã xong trong Phase 4
 
-| Bước                   | Nội dung                                                 |
-| ---------------------- | -------------------------------------------------------- |
-| 1–4                    | Ảnh gốc 38 khung, xuất PNG, API và trang Album           |
-| 5                      | Tải toàn bộ dữ liệu thành ZIP xem được khi không có mạng |
-| 6                      | Trang                                                    | Performance   | Accessibility  | Best Practices | SEO |
-| ---------------------- | -----------                                              | ------------- | -------------- | ----           |
-| `/`                    | 92–93                                                    | 100           | 96             | 100            |
-| `/rules`               | 93                                                       | 100           | 96             | 100            |
-| `/wall` với 50 kỷ niệm | 85–86                                                    | 100           | 100            | 100            |
-| Chỉ tiêu               | ≥ 85                                                     | ≥ 95          | ≥ 95           | ≥ 90           |
+| Bước | Nội dung                                                                                                                               |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| 1–4  | Ảnh gốc 38 khung, xuất PNG, API và trang Album                                                                                         |
+| 5    | Tải toàn bộ dữ liệu thành ZIP xem được khi không có mạng                                                                               |
+| 6    | Trang quản trị, trang Ủng hộ, thông báo chung, hạn mức mặc định                                                                        |
+| 7    | Quy tắc, Quyền riêng tư, Điều khoản, Xoá dữ liệu (`legal.json` vi/en), thử khung ở trang chủ                                           |
+| 8    | Gia cố: menu màn hình nhỏ, manifest, SEO, CSP, axe, E2E trên bản build, sửa các lỗi `reviewer` tìm ra, tối ưu lần mở trang đầu (D-040) |
+| 9    | Cổng 4: báo cáo ở `docs/test-reports/phase-4.md` (chỉ ở máy)                                                                           |
+
+## Kết quả kiểm gần nhất
+
+`npm test` 423/423, E2E trên bản build 31 đạt, 0 lỗi. Lighthouse (bản build, 3 lượt mỗi trang, `--disable-gpu`):
+
+| Trang                  | Performance | Accessibility | Best Practices | SEO  |
+| ---------------------- | ----------- | ------------- | -------------- | ---- |
+| `/`                    | 92–93       | 100           | 96             | 100  |
+| `/rules`               | 93          | 100           | 96             | 100  |
+| `/wall` với 50 kỷ niệm | 85–86       | 100           | 100            | 100  |
+| Chỉ tiêu               | ≥ 85        | ≥ 95          | ≥ 95           | ≥ 90 |
+
+Không tắt GPU thì `/wall` chỉ được 62–73, vì Chrome hồ sơ trắng phải biên dịch shader (D-040).
 
 ## Chờ người dùng
 
@@ -29,8 +41,9 @@ Deploy để sau khi xong mọi phase (D-035).
 
 ## Bước tiếp theo
 
-1. Có trả lời cho mục 1, 2 ở trên: push, mở PR, xem CI, đóng Cổng 4.
-2. Phase 5 (cộng đồng): `/feature`, viết `docs/specs/community.md`, chờ duyệt.
+1. Người dùng cho push: đẩy `feat/p4-vault`, mở PR, xem CI, đóng Cổng 4.
+2. Người dùng duyệt `docs/specs/community.md` (4 quyết định và 3 thư viện ở trong đó): tách nhánh `feat/p5-community`, làm 10 bước, chạy `/gate 5`.
+3. Xong Phase 5 thì sang Phase 6: người dùng tự chạy lệnh trên VPS.
 
 ## Người dùng đã chốt
 
