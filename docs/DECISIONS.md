@@ -8,11 +8,13 @@
 - **Quyết định:**
   - Mã cần ngay nằm trong hai file (`react` ít đổi, và `index`); trang khác tải khi cần qua `lazyPage`, tải song song với việc hỏi phiên. Tường nằm trong gói chính vì là trang đầu tiên của mọi người đã đăng nhập.
   - `packages/shared` tách phần không dùng zod (`frames/options.ts`, `text/input.ts`, hằng số). Web không kiểm lại bằng zod những gì API đã kiểm; chỉ trang Quản trị còn tải zod.
-  - `index.html` có sẵn thanh đầu trang tĩnh, tải trước `/api/me` và 4 file phông chính. Giao diện dùng `ui.fonts.css` (Be Vietnam Pro, 4 nét), tách khỏi `fonts.css` của trình soạn thảo; cả hai do `npm run fonts` sinh ra.
+  - `index.html` có sẵn thanh đầu trang tĩnh, tải trước `/api/me` và 4 file phông chính. Giao diện dùng `ui.fonts.css` (Be Vietnam Pro, chỉ nét 400, 600, 700), tách khỏi `fonts.css` của trình soạn thảo; cả hai do `npm run fonts` sinh ra.
+  - Ảnh trong lưới tải theo thứ tự (`usePhotoOrder`): hai ảnh đầu trước, có một tấm xong thì các ảnh khác mới bắt đầu.
   - Khung ngoài màn hình không vẽ (`content-visibility` ở `.mf-slot`). Trời sao vẽ tĩnh ngay, 1,5 giây sau mới chuyển động.
-- **Lý do:** Lighthouse của Cổng 4 (điện thoại tầm trung, 4G chậm). Điểm Performance trước và sau: `/` 65–71 → 91–92, `/rules` 68–70 → 92, `/wall` với 50 kỷ niệm 41–64 → 79.
-- **Cách đo:** bản build, 3 lượt mỗi trang, `--disable-gpu`. Chrome mở bằng hồ sơ trắng phải biên dịch shader của card đồ hoạ mất 300–500 ms, làm điểm nhảy tới 30 điểm giữa hai lượt; người dùng chỉ gặp một lần.
-- **Chưa đạt:** `/wall` còn thiếu 6 điểm so với chỉ tiêu 85. Đã thử thêm cỡ ảnh 360 px: chỉ lên 82, mà ảnh cũ trên Cloudinary không có cỡ đó, nên giữ hai cỡ 480 và 960 (D-031).
+- **Lý do:** Lighthouse của Cổng 4 (điện thoại tầm trung, 4G chậm). Điểm Performance trước và sau: `/` 65–71 → 92–93, `/rules` 68–70 → 93, `/wall` với 50 kỷ niệm 41–64 → 85–86.
+- **Cách đo:** bản build, 3 lượt mỗi trang, `--disable-gpu`. Chrome mở bằng hồ sơ trắng phải biên dịch shader của card đồ hoạ mất 300–500 ms, làm điểm thấp hơn và nhảy tới 17 điểm giữa hai lượt; người dùng chỉ gặp ở lần mở đầu tiên.
+- **Phương án đã loại:** thêm cỡ ảnh 360 px. Chỉ được thêm 3 điểm, mà ảnh đã có trên Cloudinary không có cỡ đó (strict transformations), nên giữ hai cỡ 480 và 960 (D-031).
+- **Đánh đổi:** `/wall` vừa đủ chỉ tiêu, nên thêm gì vào gói chính hay đầu trang Tường thì phải đo lại.
 - **Trạng thái:** Có hiệu lực
 
 ## D-039 · 2026-12-27 · CSP viết ở `vite.config.ts`, kiểm bằng E2E trên bản build

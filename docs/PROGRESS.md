@@ -9,39 +9,27 @@ Deploy để sau khi xong mọi phase (D-035).
 
 ## Đã xong trong Phase 4
 
-| Bước | Nội dung                                                                                                                               |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| 1–4  | Ảnh gốc 38 khung, xuất PNG, API và trang Album                                                                                         |
-| 5    | Tải toàn bộ dữ liệu thành ZIP xem được khi không có mạng                                                                               |
-| 6    | Trang quản trị, trang Ủng hộ, thông báo chung, hạn mức mặc định                                                                        |
-| 7    | Quy tắc, Quyền riêng tư, Điều khoản, Xoá dữ liệu (`legal.json` vi/en), thử khung ở trang chủ                                           |
-| 8    | Gia cố: menu màn hình nhỏ, manifest, SEO, CSP, axe, E2E trên bản build, sửa các lỗi `reviewer` tìm ra, tối ưu lần mở trang đầu (D-040) |
-| 9    | Cổng 4: báo cáo ở `docs/test-reports/phase-4.md` (chỉ ở máy)                                                                           |
-
-## Kết quả kiểm gần nhất
-
-Số liệu đầy đủ ở `docs/test-reports/phase-4.md`. Lighthouse (bản build, 3 lượt mỗi trang, `--disable-gpu`):
-
-| Trang                  | Performance | Accessibility | Best Practices | SEO  |
-| ---------------------- | ----------- | ------------- | -------------- | ---- |
-| `/`                    | 91–92       | 100           | 96             | 100  |
-| `/rules`               | 92          | 100           | 96             | 100  |
-| `/wall` với 50 kỷ niệm | **79**      | 100           | 100            | 100  |
-| Chỉ tiêu               | ≥ 85        | ≥ 95          | ≥ 95           | ≥ 90 |
-
-`/wall` thiếu 6 điểm. Phần còn lại là dung lượng phải tải trước tấm ảnh đầu tiên trên mạng 4G chậm mô phỏng. Đã thử cỡ ảnh 360 px: lên 82, vẫn thiếu.
+| Bước                   | Nội dung                                                 |
+| ---------------------- | -------------------------------------------------------- |
+| 1–4                    | Ảnh gốc 38 khung, xuất PNG, API và trang Album           |
+| 5                      | Tải toàn bộ dữ liệu thành ZIP xem được khi không có mạng |
+| 6                      | Trang                                                    | Performance   | Accessibility  | Best Practices | SEO |
+| ---------------------- | -----------                                              | ------------- | -------------- | ----           |
+| `/`                    | 92–93                                                    | 100           | 96             | 100            |
+| `/rules`               | 93                                                       | 100           | 96             | 100            |
+| `/wall` với 50 kỷ niệm | 85–86                                                    | 100           | 100            | 100            |
+| Chỉ tiêu               | ≥ 85                                                     | ≥ 95          | ≥ 95           | ≥ 90           |
 
 ## Chờ người dùng
 
-1. **`/wall` 79 điểm:** chấp nhận mức này cho trang sau đăng nhập, hay làm tiếp (thêm cỡ ảnh nhỏ, bỏ nét chữ 500, tách ngôn ngữ; ước chừng chạm 85 chứ không chắc).
-2. **Đọc và duyệt nội dung pháp lý.** Các cam kết: sao lưu xoá sau 14 ngày và có bản trên máy riêng của người vận hành, log máy chủ 30 ngày, nhật ký thao tác 365 ngày (mới thêm, có job tự xoá), báo trước 30 ngày khi đóng trang, từ 16 tuổi, theo luật Việt Nam.
-3. **Cho phép push `feat/p4-vault`** để CI chạy (mục "CI xanh"). CI có thể báo ảnh gốc khung khác vì đã sửa lỗi Safari (L-013).
-4. Xem lại vài trang ở điện thoại thật (G2-13).
-5. Điền kênh liên hệ và thông tin ủng hộ trong trang Quản trị (phải có kênh liên hệ trước khi mở trang).
+1. **Đọc và duyệt nội dung pháp lý.** Các cam kết: sao lưu xoá sau 14 ngày và có bản trên máy riêng của người vận hành, log máy chủ 30 ngày, nhật ký thao tác 365 ngày (mới thêm, có job tự xoá), báo trước 30 ngày khi đóng trang, từ 16 tuổi, theo luật Việt Nam.
+2. **Cho phép push `feat/p4-vault`** để CI chạy (mục "CI xanh"). CI có thể báo ảnh gốc khung khác vì đã sửa lỗi Safari (L-013).
+3. Xem lại vài trang ở điện thoại thật (G2-13).
+4. Điền kênh liên hệ và thông tin ủng hộ trong trang Quản trị (phải có kênh liên hệ trước khi mở trang).
 
 ## Bước tiếp theo
 
-1. Có trả lời cho 1–3 ở trên: push, mở PR, xem CI, đóng Cổng 4.
+1. Có trả lời cho mục 1, 2 ở trên: push, mở PR, xem CI, đóng Cổng 4.
 2. Phase 5 (cộng đồng): `/feature`, viết `docs/specs/community.md`, chờ duyệt.
 
 ## Người dùng đã chốt
