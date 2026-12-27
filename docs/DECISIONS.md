@@ -3,6 +3,39 @@
 > Quyết định mới thêm lên ĐẦU. Không xoá quyết định cũ: đánh dấu "Bị thay thế bởi D-xxx".
 > D-001 đến D-014 chốt qua 3 vòng phỏng vấn ngày 2026-12-25. D-015 trở đi chốt sau khi duyệt kế hoạch.
 
+## D-040 · 2026-12-27 · Lần mở trang đầu tiên: ít file, ít lượt chờ mạng
+
+- **Quyết định:**
+  - Mã cần ngay nằm trong hai file (`react` ít đổi, và `index`); trang khác tải khi cần qua `lazyPage`, tải song song với việc hỏi phiên. Tường nằm trong gói chính vì là trang đầu tiên của mọi người đã đăng nhập.
+  - `packages/shared` tách phần không dùng zod (`frames/options.ts`, `text/input.ts`, hằng số). Web không kiểm lại bằng zod những gì API đã kiểm; chỉ trang Quản trị còn tải zod.
+  - `index.html` có sẵn thanh đầu trang tĩnh, tải trước `/api/me` và 4 file phông chính. Giao diện dùng `ui.fonts.css` (Be Vietnam Pro, 4 nét), tách khỏi `fonts.css` của trình soạn thảo; cả hai do `npm run fonts` sinh ra.
+  - Khung ngoài màn hình không vẽ (`content-visibility` ở `.mf-slot`). Trời sao vẽ tĩnh ngay, 1,5 giây sau mới chuyển động.
+- **Lý do:** Lighthouse của Cổng 4 (điện thoại tầm trung, 4G chậm). Điểm Performance trước và sau: `/` 65–71 → 91–92, `/rules` 68–70 → 92, `/wall` với 50 kỷ niệm 41–64 → 79.
+- **Cách đo:** bản build, 3 lượt mỗi trang, `--disable-gpu`. Chrome mở bằng hồ sơ trắng phải biên dịch shader của card đồ hoạ mất 300–500 ms, làm điểm nhảy tới 30 điểm giữa hai lượt; người dùng chỉ gặp một lần.
+- **Chưa đạt:** `/wall` còn thiếu 6 điểm so với chỉ tiêu 85. Đã thử thêm cỡ ảnh 360 px: chỉ lên 82, mà ảnh cũ trên Cloudinary không có cỡ đó, nên giữ hai cỡ 480 và 960 (D-031).
+- **Trạng thái:** Có hiệu lực
+
+## D-039 · 2026-12-27 · CSP viết ở `vite.config.ts`, kiểm bằng E2E trên bản build
+
+- **Quyết định:** một hằng `CSP` trong `apps/web/vite.config.ts`, `vite preview` gửi kèm. `npm run test:e2e:build` build rồi chạy E2E trên bản đó (web 4173, api 3103). nginx ở Phase 6 chép đúng chuỗi này. API trong lượt chạy này vẫn đặt `NODE_ENV=development` vì production không có dev-login (D-021).
+- **Lý do:** deploy lùi tới Phase 6 (D-035), nên phải biết sớm trang có chạy được dưới CSP thật hay không.
+- **Đánh đổi:** hai nơi phải giống nhau (vite và nginx); Cổng 6 kiểm lại bằng `curl -I`.
+- **Trạng thái:** Có hiệu lực
+
+## D-038 · 2026-12-27 · Trang quản trị tối thiểu
+
+- **Quyết định:** mỗi phần cài đặt là một dòng trong `settings`, kiểm bằng `siteSettingsSchema` ở `packages/shared`; giá trị hỏng hoặc chưa đặt thì dùng mặc định. Mã QR là `Media` kiểu `SYSTEM` (ai cũng xem được), không nằm trong schema chung vì có đường tải lên riêng. Mỗi lần sửa ghi `AuditLog` kèm giá trị cũ và mới.
+  `requireAdmin` xét cả `role` lẫn `ADMIN_EMAILS` ở mỗi request; khách và người thường nhận 404.
+- **Lý do:** đổi số tài khoản hay kênh liên hệ không cần sửa code, và các thông tin đó không vào repo public. `role` chỉ cập nhật lúc đăng nhập, mà phiên được gia hạn mỗi khi dùng nên có thể sống rất lâu.
+- **Trạng thái:** Có hiệu lực
+
+## D-037 · 2026-12-27 · Tải dữ liệu: ZIP đóng gói trên trình duyệt
+
+- **Quyết định:** server chỉ trả JSON (gửi dần, mỗi đợt 50 kỷ niệm) và từng ảnh qua `/media` như bình thường; trình duyệt ghép ZIP bằng `client-zip`, kèm `index.html` mở được khi không có mạng. Một ảnh lỗi thì bỏ qua và ghi tên; mất mạng, hết phiên hoặc JSON bị cắt ngang thì báo lỗi, không đưa ra file thiếu.
+- **Lý do:** VPS ít RAM, và không phải lưu file ZIP chứa dữ liệu riêng tư trên server.
+- **Đánh đổi:** ZIP nằm trong bộ nhớ trình duyệt trước khi tải về; hạn mức mặc định 100 MB giữ cho kích thước này vừa phải, nâng hạn mức lên nhiều thì phải xem lại.
+- **Trạng thái:** Có hiệu lực
+
 ## D-036 · 2026-12-27 · Xuất PNG trên trình duyệt bằng `modern-screenshot`
 
 - **Quyết định:** tờ ảnh 360×450 (`ExportStage`) vẽ bằng chính `<FrameShell>`, `renderPng` chụp ở mức 3 lần thành 1080×1350. Tờ ảnh đặt bằng toạ độ và thẻ `<div>`, bỏ bóng đổ của khung, vì Firefox và Safari vẽ lại flex, `margin` mặc định và `box-shadow` không đúng trong ảnh SVG.

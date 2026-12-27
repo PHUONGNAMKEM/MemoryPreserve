@@ -42,10 +42,10 @@ Trạng thái: ĐÃ DUYỆT 2026-12-27 · viết 2026-12-27 · Nhánh `feat/p4-v
 
 **Gia cố**
 
-- [ ] Menu điều hướng trên điện thoại, đóng khi bấm ra ngoài (D-034).
-- [ ] Gói JS chính dưới 500 kB. Có tiêu đề, mô tả, ảnh xem trước cho trang công khai; `robots.txt`; cài được như app.
+- [x] Menu điều hướng trên điện thoại, đóng khi bấm ra ngoài (D-034).
+- [x] Gói JS chính dưới 500 kB. Có tiêu đề, mô tả, ảnh xem trước cho trang công khai; `robots.txt`; cài được như app.
 - [ ] axe không có lỗi nghiêm trọng; Lighthouse đạt chỉ tiêu của Cổng 4; E2E chạy trên bản build production ở máy.
-- [ ] Xong các mục còn lại của Cổng 2: URL ảnh không ký, màn 375 px, Lighthouse trang Tường.
+- [ ] Xong các mục còn lại của Cổng 2: URL ảnh không ký (đạt), màn 375 px (đạt), Lighthouse trang Tường (Performance 79, chỉ tiêu 85; D-040).
 
 ## Thiết kế kỹ thuật
 

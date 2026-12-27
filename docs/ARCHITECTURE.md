@@ -56,6 +56,17 @@ Express 5 (systemd "memory", Node 22)
 | `apps/web`         | `/wall`, `/memories/new`, `/memories/:id/edit`, `/m/:id`, `/trash`; `components/editor` (Tiptap, 44 phông D-032); trang có trình soạn thảo hoặc phông tải lười (`app/lazy.pages.ts`)   |
 | Test               | Storage giả trong bộ nhớ (`test/media.helpers.ts`); E2E `memories.spec.ts` chạy trọn vòng đời một kỷ niệm trên desktop và mobile                                                       |
 
+## Hiện có (Phase 4)
+
+| Phần               | Nội dung                                                                                                                                                                                                                                                               |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Database           | `albums`, `album_items` (khoá chính đôi, `position`); `MediaKind.SYSTEM` cho mã QR ủng hộ; `settings`, `audit_logs` bắt đầu được dùng                                                                                                                                  |
+| `modules/albums`   | `/api/albums`: tạo, xem, sửa, xoá, thêm/bớt kỷ niệm, `PUT /:id/order`. Kỷ niệm trong thùng rác vẫn giữ chỗ nhưng bị ẩn; ảnh bìa mất thì lấy kỷ niệm đầu tiên                                                                                                           |
+| `modules/settings` | `GET /api/site` (phần ai cũng xem được), `/api/admin/settings` và mã QR (`requireAdmin(env)`, người khác nhận 404). Mỗi lần sửa ghi `AuditLog`. Không route nào đọc kỷ niệm riêng tư (D-014)                                                                           |
+| `modules/users`    | `GET /api/me/export`: JSON gửi dần, mỗi đợt đọc 50 kỷ niệm                                                                                                                                                                                                             |
+| `apps/web`         | `/albums`, `/albums/:id` (dnd-kit), `/admin`, `/donate`; `features/export` (ZIP, D-037), xuất PNG (D-036); chữ pháp lý ở `i18n/locales/*/legal.json`; trang chủ thử khung; menu điện thoại (`mobile.nav.tsx`); manifest, icon, thẻ OG, robots, sitemap trong `public/` |
+| Test               | E2E trên bản build (`npm run test:e2e:build`, web 4173 có CSP, api 3103); `e2e/a11y.spec.ts` (axe, hai giao diện)                                                                                                                                                      |
+
 ## Điểm vào
 
 - `apps/api/src/server.ts`: điểm vào production (esbuild → `dist/server.js`). Nạp `.env` nếu có, kiểm env, mở cổng, tắt êm khi nhận SIGTERM.
@@ -104,8 +115,9 @@ FrameTemplate id, userId, name, config Json
 Heart, Save   userId, memoryId, createdAt (khoá chính đôi)            (Phase 5)
 ModerationLog memoryId, action, reason?, details Json, actorId?, contentVersion   (Phase 5)
 BannedTerm    term, category, severity BLOCK|REVIEW, lang vi|en|any, matchMode ACCENTED|NORMALIZED|REGEX   (Phase 5)
-Setting       key, value Json: communityEnabled, moderationMode, nsfwThresholds, publishDailyLimit, defaultQuotaMB,
-              rulesVersion, requirePhoneVerification, donate {qrMediaId, bank, accountNo, holder, message vi/en}, announcement
+Setting       key, value Json: donate {bank, accountNo, holder, message vi/en}, donateQr (id Media), contact, defaultQuotaMB,
+              announcement {enabled, vi, en}; Phase 5: communityEnabled, moderationMode, nsfwThresholds, publishDailyLimit,
+              rulesVersion, requirePhoneVerification
 AuditLog      actorId, action, targetType, targetId, details Json
 ```
 
@@ -132,7 +144,8 @@ AuditLog      actorId, action, targetType, targetId, details Json
 - Phiên lưu DB, thu hồi ngay. CSRF: `checkOrigin` + SameSite=Lax.
 - Mọi truy vấn lọc theo chủ sở hữu; test IDOR cho memory, media, album, frame-template. Route admin kiểm role ở server.
 - Input qua zod; sanitize-html ở server + DOMPurify ở client.
-- CSP (nginx): `default-src 'self'; script-src 'self'; img-src 'self' data: blob: https://res.cloudinary.com; object-src 'none'; frame-ancestors 'none'`. Cần thêm `style-src 'self' 'unsafe-inline'`: nội dung kỷ niệm có màu, phông, cỡ chữ viết trong thuộc tính `style` (server chỉ cho qua các giá trị đã kiểm). `script-src` không nới.
+- CSP của trang web: hằng `CSP` trong `apps/web/vite.config.ts` là bản gốc; `vite preview` gửi header này nên E2E bản build kiểm được, nginx phải đặt giống hệt (Phase 6, D-039). `style-src` có `'unsafe-inline'` vì nội dung kỷ niệm có màu, phông, cỡ chữ trong thuộc tính `style` (server chỉ cho qua các giá trị đã kiểm). `script-src` không nới.
+- Quyền admin kiểm ở mỗi request bằng cả `role` lẫn `ADMIN_EMAILS`: gỡ email khỏi danh sách rồi khởi động lại API là phiên cũ mất quyền ngay.
 - Upload: magic bytes, sharp mã hoá lại, `limitInputPixels`, tối đa 10 MB, trừ hạn mức, rate limit.
 - nginx: `limit_req` cho auth, upload, đăng bài; lỗi 429 trả JSON; HSTS, nosniff, Referrer-Policy, Permissions-Policy.
 - Quyền riêng tư: xem/sửa hồ sơ, tải dữ liệu (ZIP), xoá tài khoản vĩnh viễn. Không cookie theo dõi.
@@ -141,5 +154,5 @@ AuditLog      actorId, action, targetType, targetId, details Json
 
 - Web gọi API bằng đường dẫn tương đối `/api/...` (cùng origin); cookie phiên tự gửi kèm.
 - Lỗi API: `{ message, code }`; client hiện chữ theo `code` qua i18n.
-- localStorage: `memory.theme`, `memory.lang`; nháp `memory.draft.<userId>.<id kỷ niệm | new>` (xoá khi đăng xuất); `memory.onThisDay.hidden`.
+- localStorage: `memory.theme`, `memory.lang`; nháp `memory.draft.<userId>.<id kỷ niệm | new>` (xoá khi đăng xuất); `memory.onThisDay.hidden`; `memory.announcement` (nội dung thông báo đã đóng).
 - Env API: `NODE_ENV`, `HOST`, `PORT`, `APP_URL`, `LOG_LEVEL`; Phase 1 thêm DB và OAuth; Phase 2 thêm Cloudinary. Mẫu: `apps/api/.env.example`.
