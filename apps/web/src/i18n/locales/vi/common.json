@@ -1,7 +1,8 @@
 {
   "brand": {
     "name": "Memory",
-    "tagline": "Lưu giữ kỷ niệm"
+    "tagline": "Lưu giữ kỷ niệm",
+    "description": "Memory: nơi lưu giữ kỷ niệm (món đồ công nghệ, bài học, chuyến đi) trong những khung ảnh độc đáo. Riêng tư theo mặc định, miễn phí."
   },
   "a11y": {
     "skipToContent": "Bỏ qua, tới nội dung chính"
@@ -15,29 +16,34 @@
     "terms": "Điều khoản",
     "login": "Đăng nhập",
     "settings": "Cài đặt",
+    "openMenu": "Mở menu",
+    "closeMenu": "Đóng menu",
     "logout": "Đăng xuất",
     "accountMenu": "Tài khoản của {{name}}",
     "dataDeletion": "Xoá dữ liệu",
     "wall": "Tường",
-    "trash": "Thùng rác"
+    "trash": "Thùng rác",
+    "albums": "Album",
+    "admin": "Quản trị",
+    "contact": "Liên hệ"
   },
   "theme": {
     "toLight": "Chuyển sang giao diện sáng",
     "toNight": "Chuyển sang bầu trời đêm"
   },
   "language": {
-    "switch": "Switch to English",
+    "switch": "EN: Switch to English",
     "short": "EN"
   },
   "common": {
-    "draftNotice": "Trang này đang được hoàn thiện. Nội dung chính thức sẽ có trước khi Memory ra mắt.",
     "loading": "Đang tải…",
     "save": "Lưu",
     "saved": "Đã lưu",
     "genericError": "Có lỗi xảy ra, bạn thử lại nhé.",
     "retry": "Thử lại",
     "cancel": "Huỷ",
-    "close": "Đóng"
+    "close": "Đóng",
+    "saving": "Đang lưu…"
   },
   "categories": {
     "TECH": "Đồ công nghệ",
@@ -67,29 +73,34 @@
         "body": "Bấm ĐĂNG để chia sẻ. Bài được duyệt trước khi lên cộng đồng; ở đó chỉ có thả tim, lưu và chia sẻ."
       }
     },
-    "ctaWall": "Mở Tường của bạn"
+    "ctaWall": "Mở Tường của bạn",
+    "demo": {
+      "title": "Thử đổi khung",
+      "lead": "Bấm một mẫu để xem ngay. Khi có tài khoản, bạn chọn được nhiều mẫu hơn và tự chỉnh màu, hiệu ứng, sticker.",
+      "photo": "Ảnh mẫu",
+      "frame": "Mẫu khung",
+      "caption": "Đà Lạt, sáng sớm",
+      "alt": "Ảnh mẫu trong khung {{frame}}"
+    }
   },
   "pages": {
-    "donate": {
-      "title": "Ủng hộ Memory",
-      "lead": "Memory miễn phí cho mọi người. Nếu thấy hữu ích, bạn có thể góp chi phí máy chủ qua mã QR ngân hàng."
-    },
     "rules": {
-      "title": "Quy tắc cộng đồng",
-      "lead": "Không đăng nội dung khiêu dâm, chính trị, lừa đảo tài chính, bạo lực, thù ghét, ma tuý, cờ bạc, spam, hay thông tin cá nhân của người khác."
+      "title": "Quy tắc sử dụng",
+      "lead": "Memory là chỗ để giữ những điều đẹp. Vài quy tắc ngắn dưới đây giúp nơi này an toàn cho mọi người."
     },
     "privacy": {
       "title": "Chính sách quyền riêng tư",
-      "lead": "Memory chỉ thu thập những gì cần để bạn đăng nhập và lưu kỷ niệm. Bạn có thể tải dữ liệu về hoặc xoá tài khoản bất cứ lúc nào."
+      "lead": "Memory chỉ giữ những gì cần để bạn đăng nhập và lưu kỷ niệm. Trang này nói rõ giữ gì, để làm gì và bao lâu."
     },
     "terms": {
       "title": "Điều khoản sử dụng",
-      "lead": "Bạn giữ quyền với nội dung của mình. Khi đăng lên cộng đồng, bạn đồng ý tuân theo quy tắc cộng đồng."
+      "lead": "Bản ngắn: kỷ niệm là của bạn, Memory miễn phí, và bạn đừng dùng nó để làm hại người khác."
     },
     "dataDeletion": {
       "title": "Xoá dữ liệu",
-      "lead": "Bạn có thể xoá vĩnh viễn tài khoản và toàn bộ dữ liệu bất cứ lúc nào: đăng nhập, vào Cài đặt, chọn Xoá tài khoản. Kỷ niệm, ảnh và thông tin đăng nhập bị xoá ngay, Memory không giữ bản sao."
-    }
+      "lead": "Bạn có thể xoá vĩnh viễn tài khoản và toàn bộ dữ liệu bất cứ lúc nào, không cần hỏi ai."
+    },
+    "updated": "Cập nhật ngày {{date}}"
   },
   "notFound": {
     "title": "Không tìm thấy trang",
@@ -194,7 +205,10 @@
     "BAD_INPUT": "Có thông tin chưa hợp lệ nên chưa lưu được. Bạn kiểm tra lại các ô vừa nhập nhé.",
     "BAD_TEXTURE": "Hoa văn này không còn nữa. Bạn chọn hoa văn khác hoặc kiểu viền khác nhé.",
     "TEMPLATE_LIMIT": "Bạn đã lưu đủ số mẫu tối đa. Xoá bớt một mẫu để lưu mẫu mới.",
-    "TEXTURE_LIMIT": "Bạn đã có đủ số hoa văn tối đa. Xoá bớt một hoa văn để tải cái mới."
+    "TEXTURE_LIMIT": "Bạn đã có đủ số hoa văn tối đa. Xoá bớt một hoa văn để tải cái mới.",
+    "ALBUM_LIMIT": "Bạn đã có đủ số album tối đa. Xoá bớt một album để tạo album mới.",
+    "ALBUM_FULL": "Album này không đủ chỗ cho những kỷ niệm vừa chọn. Bạn chọn ít hơn hoặc tạo album khác nhé.",
+    "ALBUM_CHANGED": "Album vừa được đổi ở nơi khác nên chưa lưu được thứ tự này. Memory đã tải bản mới nhất, bạn xếp lại nhé."
   },
   "wall": {
     "title": "Tường của bạn",
@@ -224,7 +238,7 @@
     "selectAll": "Chọn hết đang hiện",
     "clearSelection": "Bỏ chọn",
     "selectItem": "Chọn {{title}}",
-    "selectLimit": "Mỗi lần đổi được tối đa {{max}} kỷ niệm.",
+    "selectLimit": "Mỗi lần chọn được tối đa {{max}} kỷ niệm.",
     "frameChanged": "Đã đổi khung cho {{count}} kỷ niệm.",
     "bulkGone": "Có kỷ niệm vừa chọn không còn trên Tường nên chưa đổi khung nào. Memory đã bỏ kỷ niệm đó ra, bạn bấm lại nhé."
   },
@@ -521,5 +535,134 @@
     "backToCurrent": "Về khung đang dùng",
     "deleteTemplate": "Xoá mẫu",
     "confirmDeleteTexture": "Xoá hoa văn"
+  },
+  "albums": {
+    "title": "Album",
+    "create": "Tạo album",
+    "emptyTitle": "Chưa có album nào",
+    "emptyBody": "Gom những kỷ niệm cùng một chuyến đi, một món đồ hay một quãng thời gian vào chung một chỗ.",
+    "count": "{{count}} kỷ niệm",
+    "noItems": "Chưa có kỷ niệm",
+    "noItemsHint": "Album còn trống. Bấm “Thêm từ Tường” để chọn kỷ niệm.",
+    "back": "Về danh sách album",
+    "backTo": "Về album “{{title}}”",
+    "open": "Mở album",
+    "edit": "Sửa album",
+    "editTitle": "Sửa album",
+    "delete": "Xoá album",
+    "deleteConfirm": "Xoá album “{{title}}”? Các kỷ niệm trong đó vẫn còn trên Tường.",
+    "name": "Tên album",
+    "namePlaceholder": "Đà Lạt 2024",
+    "description": "Mô tả (không bắt buộc)",
+    "add": "Thêm vào album",
+    "addTo": "Thêm vào “{{title}}”",
+    "addFromWall": "Thêm từ Tường",
+    "addTitle": "Thêm {{count}} kỷ niệm vào album",
+    "newAlbum": "Album mới",
+    "createAndAdd": "Tạo và thêm",
+    "added": "Đã thêm {{count}} kỷ niệm vào album “{{title}}”.",
+    "alreadyIn": "Album “{{title}}” đã có sẵn kỷ niệm này rồi.",
+    "pickFor": "Chọn những kỷ niệm muốn thêm vào album “{{title}}”.",
+    "setCover": "Đặt làm bìa",
+    "setCoverOf": "Đặt {{title}} làm ảnh bìa",
+    "isCover": "Ảnh bìa",
+    "remove": "Bỏ khỏi album",
+    "removeOf": "Bỏ {{title}} khỏi album",
+    "sort": {
+      "start": "Sắp xếp",
+      "done": "Xong",
+      "role": "ảnh kéo được",
+      "hint": "Kéo ảnh để đổi chỗ; trên điện thoại thì giữ ảnh một chút rồi kéo. Thay đổi được lưu ngay.",
+      "instructions": "Nhấn phím cách để nhấc ảnh, dùng phím mũi tên để di chuyển, nhấn phím cách lần nữa để thả, nhấn Esc để huỷ.",
+      "picked": "Đã nhấc {{title}}, đang ở vị trí {{position}} trên {{total}}.",
+      "moved": "{{title}} đang ở vị trí {{position}} trên {{total}}.",
+      "dropped": "Đã đặt {{title}} ở vị trí {{position}} trên {{total}}.",
+      "cancelled": "Đã huỷ, {{title}} về chỗ cũ."
+    }
+  },
+  "export": {
+    "open": "Tải ảnh",
+    "title": "Tải ảnh có khung",
+    "lead": "Ảnh PNG 1080 × 1350, đúng như bản xem trước. Memory không chèn logo hay tên trang.",
+    "background": "Nền",
+    "backgrounds": {
+      "night": "Trời đêm",
+      "paper": "Giấy",
+      "none": "Trong suốt"
+    },
+    "showTitle": "Ghi tên kỷ niệm bên dưới",
+    "download": "Tải PNG",
+    "working": "Đang vẽ…",
+    "done": "Xong rồi, ảnh nằm trong thư mục tải về.",
+    "failed": "Trình duyệt này chưa vẽ được ảnh nên chưa có gì được tải về. Bạn thử lại, hoặc mở Memory bằng Chrome hay Firefox nhé."
+  },
+  "dataExport": {
+    "title": "Tải dữ liệu của tôi",
+    "lead": "Một file ZIP có mọi kỷ niệm (cả thùng rác), album, mẫu khung và ảnh. Giải nén rồi mở index.html là xem được, không cần mạng.",
+    "start": "Tải về",
+    "preparing": "Đang gom dữ liệu…",
+    "working": "Đang đóng gói dữ liệu",
+    "progress": "Đã tải {{done}} trên {{total}} ảnh. Giữ trang này mở tới khi xong.",
+    "done": "Xong rồi, file ZIP nằm trong thư mục tải về.",
+    "missing": "{{count}} ảnh không tải được nên không có trong file:",
+    "page": {
+      "title": "Kỷ niệm của {{name}}",
+      "exported": "Tải về ngày {{date}} · {{count}} kỷ niệm",
+      "memories": "Toàn bộ kỷ niệm",
+      "noPhoto": "Ảnh không tải được"
+    }
+  },
+  "donate": {
+    "title": "Ủng hộ Memory",
+    "lead": "Memory miễn phí cho mọi người. Nếu thấy hữu ích, bạn có thể góp chi phí máy chủ bằng chuyển khoản ngân hàng.",
+    "empty": "Memory hiện chưa nhận ủng hộ. Bạn cứ dùng thoải mái, giới thiệu cho bạn bè là đã giúp nhiều rồi.",
+    "qrAlt": "Mã QR chuyển khoản",
+    "bank": "Ngân hàng",
+    "accountNo": "Số tài khoản",
+    "holder": "Chủ tài khoản",
+    "copy": "Chép số tài khoản",
+    "copied": "Đã chép số tài khoản.",
+    "copyFailed": "Trình duyệt không cho chép. Bạn nhấn giữ vào số để chép nhé."
+  },
+  "announcement": {
+    "label": "Thông báo",
+    "dismiss": "Đóng thông báo"
+  },
+  "admin": {
+    "title": "Quản trị",
+    "lead": "Những gì sửa ở đây hiện ngay trên trang cho mọi người. Mỗi lần lưu đều được ghi vào nhật ký.",
+    "unchanged": "Chưa có gì thay đổi.",
+    "donate": {
+      "title": "Ủng hộ",
+      "lead": "Hiện ở trang Ủng hộ khi có mã QR hoặc số tài khoản. Ô nào bỏ trống thì không hiện.",
+      "qrFile": "Chọn ảnh mã QR",
+      "qrAdd": "Tải mã QR lên",
+      "qrChange": "Đổi mã QR",
+      "qrRemove": "Gỡ mã QR",
+      "qrRemoveConfirm": "Gỡ mã QR khỏi trang Ủng hộ?",
+      "qrHint": "Đổi hoặc gỡ là có hiệu lực ngay. Nhớ tự quét thử sau khi tải lên.",
+      "badAccount": "Số tài khoản chỉ gồm chữ không dấu, số, dấu cách, dấu chấm và gạch ngang.",
+      "messageVi": "Lời nhắn (tiếng Việt)",
+      "messageEn": "Lời nhắn (tiếng Anh, bỏ trống thì dùng bản tiếng Việt)"
+    },
+    "contact": {
+      "title": "Liên hệ",
+      "label": "Email hoặc link https (Facebook, Zalo…)",
+      "hint": "Hiện công khai ở cuối mọi trang. Bỏ trống thì không hiện.",
+      "invalid": "Cần một địa chỉ email hoặc link bắt đầu bằng https://"
+    },
+    "announcement": {
+      "title": "Thông báo chung",
+      "lead": "Dòng chữ ở đầu mọi trang. Người dùng đóng được; sửa nội dung thì hiện lại cho tất cả.",
+      "enabled": "Đang hiện thông báo",
+      "enHint": "Bỏ trống thì người dùng tiếng Anh thấy bản tiếng Việt.",
+      "needText": "Cần có nội dung tiếng Việt trước khi bật."
+    },
+    "quota": {
+      "title": "Dung lượng",
+      "label": "Dung lượng ảnh của mỗi người (MB)",
+      "hint": "Giảm mức này không xoá ảnh của ai; người đã vượt mức chỉ không tải thêm được.",
+      "invalid": "Nhập số nguyên từ {{min}} tới {{max}}."
+    }
   }
 }

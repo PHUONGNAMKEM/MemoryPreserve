@@ -2,6 +2,7 @@ import {
     toSearchText,
     type BulkFrameInput,
     type CreateMemoryData,
+    type ExportedMemory,
     type ListMemoriesQuery,
     type MemoryCard,
     type MemoryDetail,
@@ -24,10 +25,14 @@ const SERIALIZABLE = { isolationLevel: "Serializable" } as const;
 const withThumbnail = { media: { where: { kind: "THUMBNAIL" } } } as const satisfies Prisma.MemoryInclude;
 type MemoryWithThumbnail = Memory & { media: Media[] };
 
+/** Danh sách không cần nội dung bài: bỏ hai cột nặng nhất */
+const cardColumns = { omit: { contentHtml: true, searchText: true }, include: withThumbnail } as const;
+type CardRow = Omit<MemoryWithThumbnail, "contentHtml" | "searchText">;
+
 const toDateOnly = (value: Date) => value.toISOString().slice(0, 10);
 const fromDateOnly = (value: string) => new Date(`${value}T00:00:00.000Z`);
 
-function toCard(memory: MemoryWithThumbnail): MemoryCard {
+function toCard(memory: CardRow): MemoryCard {
     const thumbnail = memory.media[0];
     if (!thumbnail) throw new Error(`Memory ${memory.id} has no thumbnail`);
     return {
@@ -43,7 +48,7 @@ function toCard(memory: MemoryWithThumbnail): MemoryCard {
     };
 }
 
-const tagsOf = (memory: Memory) => z.array(z.string()).parse(memory.tags);
+const tagsOf = (memory: Pick<Memory, "tags">) => z.array(z.string()).parse(memory.tags);
 
 function toDetail(memory: MemoryWithThumbnail): MemoryDetail {
     return { ...toCard(memory), tags: tagsOf(memory), contentHtml: memory.contentHtml, updatedAt: memory.updatedAt.toISOString() };
@@ -174,6 +179,43 @@ export async function destroyMemory(db: Db, storage: StorageDriver, userId: stri
     if ((await destroyMemories(db, storage, { id, userId, deletedAt: { not: null } })) === 0) throw notFound();
 }
 
+/** Mỗi bài dài tới 200 KB: đọc hết một lượt có thể làm tràn RAM của VPS */
+const EXPORT_BATCH = 50;
+
+/** Mọi kỷ niệm kể cả thùng rác, mới nhất trước, cho phần tải dữ liệu */
+export async function* exportMemories(db: Db, userId: string): AsyncGenerator<ExportedMemory> {
+    const keys = await db.memory.findMany({
+        where: { userId },
+        orderBy: [{ memoryDate: "desc" }, { id: "desc" }],
+        select: { id: true },
+    });
+    for (let start = 0; start < keys.length; start += EXPORT_BATCH) {
+        const ids = keys.slice(start, start + EXPORT_BATCH).map(({ id }) => id);
+        const rows = await db.memory.findMany({ where: { userId, id: { in: ids } }, omit: { searchText: true } });
+        const byId = new Map(rows.map(row => [row.id, row]));
+        for (const id of ids) {
+            const row = byId.get(id); // có thể vừa bị xoá hẳn
+            if (row) yield toExported(row);
+        }
+    }
+}
+
+function toExported(row: Omit<Memory, "searchText">): ExportedMemory {
+    return {
+        id: row.id,
+        title: row.title,
+        category: row.category,
+        memoryDate: toDateOnly(row.memoryDate),
+        tags: tagsOf(row),
+        contentHtml: row.contentHtml,
+        isFavorite: row.isFavorite,
+        frame: readFrame(row.frame),
+        createdAt: row.createdAt.toISOString(),
+        updatedAt: row.updatedAt.toISOString(),
+        deletedAt: row.deletedAt?.toISOString() ?? null,
+    };
+}
+
 type SortField = "memoryDate" | "createdAt" | "deletedAt";
 
 const cursorSchema = z.tuple([z.iso.datetime(), z.string().min(1).max(40)]);
@@ -219,14 +261,12 @@ export async function listMemories(db: Db, userId: string, query: ListMemoriesQu
         },
         orderBy: [{ [field]: direction }, { id: direction }],
         take: query.limit + 1,
-        // Tường không cần nội dung bài: bỏ hai cột nặng nhất
-        omit: { contentHtml: true, searchText: true },
-        include: withThumbnail,
+        ...cardColumns,
     });
     const page = rows.slice(0, query.limit);
     const last = rows.length > query.limit ? page.at(-1) : undefined;
     return {
-        items: page.map(row => toCard({ ...row, contentHtml: "", searchText: "" })),
+        items: page.map(toCard),
         nextCursor: last ? encodeCursor(last[field] ?? last.createdAt, last.id) : null,
     };
 }
@@ -250,7 +290,14 @@ export async function onThisDay(db: Db, userId: string, date: string): Promise<M
     const memories = await db.memory.findMany({
         where: { id: { in: rows.map(({ id }) => id) }, userId },
         orderBy: [{ memoryDate: "desc" }, { id: "desc" }],
-        include: withThumbnail,
+        ...cardColumns,
     });
     return memories.map(toCard);
+}
+
+/** Thẻ của các kỷ niệm theo đúng thứ tự `ids`; bỏ qua id không phải của user hoặc đang ở thùng rác */
+export async function getCards(db: Db, userId: string, ids: string[]): Promise<MemoryCard[]> {
+    const rows = await db.memory.findMany({ where: { id: { in: ids }, userId, deletedAt: null }, ...cardColumns });
+    const cards = new Map(rows.map(row => [row.id, toCard(row)]));
+    return ids.flatMap(id => cards.get(id) ?? []);
 }

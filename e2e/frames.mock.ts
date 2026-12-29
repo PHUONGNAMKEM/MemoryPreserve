@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import type { FrameConfig, Me, MemoryCard } from "@memory/shared";
+import type { FrameConfig, Me, MemoryCard, MemoryDetail } from "@memory/shared";
 import { expect, type Page } from "@playwright/test";
 
 // Tường với API giả: không cần DB hay kho ảnh, và ảnh chụp lần nào cũng như nhau.
@@ -33,6 +33,15 @@ export const card = (index: number, frame: FrameConfig | null, title: string): M
     deletedAt: null,
 });
 
+/** `sized`: SVG có ghi cỡ, cư xử như ảnh chụp thật khi vẽ vào canvas */
+const mockPhotos = (page: Page, sized = false) =>
+    page.route("**/media/**", route => {
+        const index = Number(/photo(\d+)/.exec(route.request().url())?.[1] ?? 0);
+        const scene = SCENES[index % SCENES.length]!;
+        const body = sized ? scene.toString().replace("<svg ", '<svg width="960" height="1200" ') : scene;
+        return route.fulfill({ contentType: "image/svg+xml", body });
+    });
+
 export async function openWall(page: Page, items: MemoryCard[], overrides: Partial<Me> = {}) {
     await page.route("**/api/**", route => {
         const { pathname } = new URL(route.request().url());
@@ -46,10 +55,20 @@ export async function openWall(page: Page, items: MemoryCard[], overrides: Parti
                     : { items: [] };
         return route.fulfill({ json: body });
     });
-    await page.route("**/media/**", route => {
-        const index = Number(/photo(\d+)/.exec(route.request().url())?.[1] ?? 0);
-        return route.fulfill({ contentType: "image/svg+xml", body: SCENES[index % SCENES.length] });
-    });
+    await mockPhotos(page);
     await page.goto("/wall");
     await expect(page.locator(".mf")).toHaveCount(items.length);
+}
+
+/** Trang chi tiết của một kỷ niệm có khung `frame` */
+export async function openMemory(page: Page, frame: FrameConfig, title: string) {
+    const memory: MemoryDetail = { ...card(0, frame, title), tags: [], contentHtml: "", updatedAt: "2026-01-01T00:00:00.000Z" };
+    await page.unrouteAll();
+    await page.route("**/api/**", route => {
+        const { pathname } = new URL(route.request().url());
+        return route.fulfill({ json: pathname === "/api/me" ? me : pathname === `/api/memories/${memory.id}` ? memory : { items: [] } });
+    });
+    await mockPhotos(page, true);
+    await page.goto(`/m/${memory.id}`);
+    await expect(page.locator(".mf-photo img")).toHaveCSS("opacity", "1");
 }

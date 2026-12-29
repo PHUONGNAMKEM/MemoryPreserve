@@ -26,3 +26,6 @@ export function resolveFrame(config: FrameConfig | null | undefined): ResolvedFr
         caption: caption ?? look.caption,
     };
 }
+
+/** Hoa văn mà khung đang dùng, null nếu không dùng */
+export const frameTextureId = (frame: FrameConfig | null | undefined) => (frame?.border?.kind === "texture" ? frame.border.mediaId : null);

@@ -1,4 +1,5 @@
-import type { CaptionFont, CaptionSource, FrameCorner, FrameEffect, FrameGlow, FrameMat, FrameSticker, PhotoFilter } from "./config";
+import type { FrameSticker } from "./config";
+import type { CaptionFont, CaptionSource, FrameCorner, FrameEffect, FrameGlow, FrameMat, PhotoFilter } from "./options";
 
 export const FRAME_GROUPS = ["minimal", "light", "material", "nostalgia", "tech", "season"] as const;
 export type FrameGroup = (typeof FRAME_GROUPS)[number];

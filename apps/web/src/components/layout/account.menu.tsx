@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 import { useLogout, useMe } from "../../features/auth/auth.api";
+import { useDismiss } from "../../hooks/useDismiss";
 import { buttonStyles } from "../ui/button.styles";
 
 /** Chữ cái đầu của tên (đúng cả chữ có dấu như "Đ", "Ă") */
@@ -11,9 +12,12 @@ function initialOf(name: string) {
 
 const MENU_LINKS = [
     { to: "/wall", label: "nav.wall" },
+    { to: "/albums", label: "nav.albums" },
     { to: "/trash", label: "nav.trash" },
     { to: "/settings", label: "nav.settings" },
 ] as const;
+
+const ADMIN_LINK = { to: "/admin", label: "nav.admin" } as const;
 
 /** Góc phải header: "Đăng nhập" khi chưa đăng nhập, ảnh đại diện (hoặc chữ cái đầu) + menu khi đã đăng nhập */
 export function AccountMenu() {
@@ -25,22 +29,7 @@ export function AccountMenu() {
     const containerRef = useRef<HTMLDivElement>(null);
     const menuId = useId();
 
-    // Đóng khi bấm ra ngoài hoặc nhấn Escape
-    useEffect(() => {
-        if (!open) return;
-        const onPointer = (event: PointerEvent) => {
-            if (!containerRef.current?.contains(event.target as Node)) setOpen(false);
-        };
-        const onKey = (event: KeyboardEvent) => {
-            if (event.key === "Escape") setOpen(false);
-        };
-        document.addEventListener("pointerdown", onPointer);
-        document.addEventListener("keydown", onKey);
-        return () => {
-            document.removeEventListener("pointerdown", onPointer);
-            document.removeEventListener("keydown", onKey);
-        };
-    }, [open]);
+    useDismiss(containerRef, open, () => setOpen(false));
 
     // Đang hỏi API thì chưa vẽ gì, tránh nháy "Đăng nhập" với người đã đăng nhập
     if (isPending) return <span className="w-10" aria-hidden="true" />;
@@ -72,7 +61,7 @@ export function AccountMenu() {
                         {me.email ? <p className="truncate text-xs text-fg-muted">{me.email}</p> : null}
                     </div>
                     <div className="my-1 border-t border-line" />
-                    {MENU_LINKS.map(link => (
+                    {[...MENU_LINKS, ...(me.role === "ADMIN" ? [ADMIN_LINK] : [])].map(link => (
                         <Link
                             key={link.to}
                             to={link.to}

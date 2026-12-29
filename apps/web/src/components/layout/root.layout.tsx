@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Outlet, ScrollRestoration } from "react-router";
 import { useMe } from "../../features/auth/auth.api";
 import { useApplyAccountPreferences } from "../../features/auth/usePreferences";
+import { AnnouncementBar } from "../../features/site/announcement.bar";
 import { useTheme } from "../../features/theme/theme.context";
 import { StarfieldBackground } from "../sky/starfield.background";
 import { SiteFooter } from "./site.footer";
@@ -22,6 +23,7 @@ export function RootLayout() {
             >
                 {t("a11y.skipToContent")}
             </a>
+            <AnnouncementBar />
             <SiteHeader />
             <main id="main" className="flex-1">
                 <Outlet />

@@ -1,16 +1,10 @@
 import { z } from "zod";
-import { DEFAULT_CATEGORY, LIMITS, MEMORY_CATEGORIES, type MemoryCategory } from "../constants";
+import { DEFAULT_CATEGORY, LIMITS, MEMORY_CATEGORIES, MEMORY_SORTS, type MemoryCategory } from "../constants";
 import { frameConfigSchema, type FrameConfig } from "../frames/config";
+import { cleanTag, isCalendarDate } from "../text/input";
 import type { MediaInfo } from "./media";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-
-/** Ngày dạng YYYY-MM-DD và có thật trên lịch (2025-02-29 bị từ chối) */
-export function isCalendarDate(value: string): boolean {
-    if (!/^[1-9]\d{3}-\d{2}-\d{2}$/.test(value)) return false;
-    const date = new Date(`${value}T00:00:00.000Z`);
-    return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
-}
 
 const calendarDate = z.string().refine(isCalendarDate, "Invalid date");
 
@@ -27,13 +21,6 @@ const title = z
     .regex(ONE_LINE)
     .transform(value => value || null)
     .nullable();
-
-/** Bỏ dấu # đầu và khoảng trắng thừa */
-export const cleanTag = (value: string) =>
-    value
-        .replace(/^[\s#]+/, "")
-        .replace(/\s+/g, " ")
-        .trim();
 
 /** Tag trùng nhau (không phân biệt hoa/thường) thì giữ một */
 const tags = z
@@ -77,10 +64,6 @@ export const updateMemorySchema = z
     .strict();
 export type UpdateMemoryInput = z.input<typeof updateMemorySchema>;
 export type UpdateMemoryData = z.output<typeof updateMemorySchema>;
-
-/** newest/oldest theo ngày kỷ niệm; created theo lúc lưu vào Memory */
-export const MEMORY_SORTS = ["newest", "oldest", "created"] as const;
-export type MemorySort = (typeof MEMORY_SORTS)[number];
 
 const flag = z
     .enum(["0", "1"])

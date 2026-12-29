@@ -16,6 +16,7 @@ import {
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { formatDate } from "../../lib/date";
+import type { PhotoLoading } from "./usePhotoOrder";
 import { particlesOf } from "./particles";
 import { STICKERS } from "./stickers";
 import { usePausedOffscreen } from "./usePausedOffscreen";
@@ -162,35 +163,41 @@ function Particles({ effect, count }: { effect: FrameEffect; count: number }) {
     );
 }
 
-type MemoryFrameProps = Omit<FrameShellProps, "children" | "placeholder"> & {
-    photo: MediaInfo;
-    alt: string;
-    /** Bề rộng ảnh trên trang, để trình duyệt chọn cỡ thumb, md hay lg */
-    sizes: string;
-    /** Ảnh ở đầu trang thì tải ngay, còn lại chờ cuộn tới */
-    eager?: boolean;
-};
+type MemoryFrameProps = Omit<FrameShellProps, "children" | "placeholder"> &
+    PhotoLoading & {
+        photo: MediaInfo;
+        alt: string;
+        /** Bề rộng ảnh trên trang, để trình duyệt chọn cỡ thumb, md hay lg */
+        sizes: string;
+    };
+
+const srcSetOf = ({ id, width }: MediaInfo) =>
+    [
+        `${mediaUrl(id, "thumb")} ${Math.min(MEDIA_WIDTHS.thumb, width)}w`,
+        `${mediaUrl(id, "md")} ${Math.min(MEDIA_WIDTHS.md, width)}w`,
+        ...(width > MEDIA_WIDTHS.md ? [`${mediaUrl(id, "lg")} ${width}w`] : []),
+    ].join(", ");
 
 /** Ảnh đại diện 4:5 của một kỷ niệm trong khung của nó */
-export function MemoryFrame({ photo, alt, sizes, eager = false, ...shell }: MemoryFrameProps) {
+export function MemoryFrame({ photo, alt, sizes, eager = false, wait = false, onSettled, ...shell }: MemoryFrameProps) {
     const [loaded, setLoaded] = useState(false);
     return (
         <FrameShell {...shell} placeholder={loaded ? undefined : photo.lqip}>
             <img
-                src={mediaUrl(photo.id, "md")}
-                srcSet={[
-                    `${mediaUrl(photo.id, "thumb")} ${Math.min(MEDIA_WIDTHS.thumb, photo.width)}w`,
-                    `${mediaUrl(photo.id, "md")} ${Math.min(MEDIA_WIDTHS.md, photo.width)}w`,
-                    ...(photo.width > MEDIA_WIDTHS.md ? [`${mediaUrl(photo.id, "lg")} ${photo.width}w`] : []),
-                ].join(", ")}
-                sizes={sizes}
+                {...(!wait && { sizes, srcSet: srcSetOf(photo), src: mediaUrl(photo.id, "md") })}
                 width={photo.width}
                 height={photo.height}
                 alt={alt}
                 loading={eager ? "eager" : "lazy"}
+                fetchPriority={eager ? "high" : "auto"}
                 decoding="async"
-                onLoad={() => setLoaded(true)}
-                className={`transition-opacity duration-300 ${loaded ? "opacity-100" : "opacity-0"}`}
+                onLoad={() => {
+                    setLoaded(true);
+                    onSettled?.();
+                }}
+                onError={onSettled}
+                // Ảnh đầu trang hiện ngay khi có, đè lên ảnh mờ; ảnh khác thì hiện dần
+                className={eager ? undefined : `transition-opacity duration-300 ${loaded ? "opacity-100" : "opacity-0"}`}
             />
         </FrameShell>
     );

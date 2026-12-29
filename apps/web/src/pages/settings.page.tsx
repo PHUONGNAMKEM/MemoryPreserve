@@ -13,8 +13,10 @@ import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router";
 import { buttonStyles } from "../components/ui/button.styles";
 import { inputStyles } from "../components/ui/input.styles";
+import { Section } from "../components/ui/section";
 import { oauthStartUrl, useAuthProviders, useDeleteAccount, useMe, useUnlinkAccount, useUpdateMe } from "../features/auth/auth.api";
 import { usePreferences } from "../features/auth/usePreferences";
+import { DataExportPanel } from "../features/export/data.export";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { errorText } from "../lib/error.text";
 
@@ -35,17 +37,12 @@ export function SettingsPage() {
             <AppearanceSection me={me} />
             <AccountsSection me={me} />
             <StorageSection me={me} />
+            <Section title={t("dataExport.title")}>
+                <p className="mt-1 text-sm text-fg-muted">{t("dataExport.lead")}</p>
+                <DataExportPanel />
+            </Section>
             <DangerSection />
         </div>
-    );
-}
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-    return (
-        <section className="mt-10 border-t border-line pt-6">
-            <h2 className="text-lg font-semibold">{title}</h2>
-            {children}
-        </section>
     );
 }
 
@@ -189,7 +186,7 @@ function AccountsSection({ me }: { me: Me }) {
                     return (
                         <li key={provider} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
                             <div className="min-w-0">
-                                <p className="text-sm font-medium">{t(`providers.${provider}`)}</p>
+                                <p className="text-sm font-semibold">{t(`providers.${provider}`)}</p>
                                 <p className="truncate text-sm text-fg-muted">
                                     {account ? (account.email ?? t("settings.accounts.linked")) : t("settings.accounts.notLinked")}
                                 </p>

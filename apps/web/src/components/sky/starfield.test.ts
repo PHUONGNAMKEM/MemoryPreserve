@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { startStarfield } from "./starfield";
 
 /** Context 2D giả: ghi lại tên các lệnh vẽ được gọi */
@@ -28,6 +28,8 @@ function setupFakeCanvas({ reducedMotion }: { reducedMotion: boolean }) {
 }
 
 describe("startStarfield", () => {
+    afterEach(() => vi.useRealTimers());
+
     it("không lỗi khi trình duyệt không hỗ trợ canvas 2D", () => {
         const stop = startStarfield(document.createElement("canvas"));
         expect(() => stop()).not.toThrow();
@@ -44,14 +46,18 @@ describe("startStarfield", () => {
         stop();
     });
 
-    it("chuyển động bình thường: chạy vòng lặp, dừng thì huỷ khung hình và gỡ listener", () => {
-        setupFakeCanvas({ reducedMotion: false });
+    it("chuyển động bình thường: vẽ ngay, lát sau mới chạy vòng lặp, dừng thì huỷ khung hình và gỡ listener", () => {
+        vi.useFakeTimers();
+        const { calls } = setupFakeCanvas({ reducedMotion: false });
         const requestFrame = vi.spyOn(window, "requestAnimationFrame").mockReturnValue(42);
         const cancelFrame = vi.spyOn(window, "cancelAnimationFrame");
         const removeWindowListener = vi.spyOn(window, "removeEventListener");
         const removeDocumentListener = vi.spyOn(document, "removeEventListener");
 
         const stop = startStarfield(document.createElement("canvas"));
+        expect(calls).toContain("drawImage");
+        expect(requestFrame).not.toHaveBeenCalled();
+        vi.advanceTimersByTime(1500);
         expect(requestFrame).toHaveBeenCalledTimes(1);
 
         stop();
@@ -59,5 +65,22 @@ describe("startStarfield", () => {
         const windowEvents = removeWindowListener.mock.calls.map(([type]) => type);
         expect(windowEvents).toEqual(expect.arrayContaining(["resize", "scroll"]));
         expect(removeDocumentListener.mock.calls.map(([type]) => type)).toContain("visibilitychange");
+    });
+
+    it("dừng trước khi kịp chuyển động thì không chạy nữa; đổi cỡ cửa sổ lúc chờ thì vẽ lại", () => {
+        vi.useFakeTimers();
+        const { calls } = setupFakeCanvas({ reducedMotion: false });
+        const requestFrame = vi.spyOn(window, "requestAnimationFrame");
+
+        const stop = startStarfield(document.createElement("canvas"));
+        calls.length = 0;
+        vi.stubGlobal("innerWidth", 500);
+        window.dispatchEvent(new Event("resize"));
+        vi.unstubAllGlobals();
+        expect(calls).toContain("drawImage");
+
+        stop();
+        vi.advanceTimersByTime(5000);
+        expect(requestFrame).not.toHaveBeenCalled();
     });
 });

@@ -142,7 +142,7 @@ function TemplateItem({ template, photo, busy, onPick, onReplace, onDelete }: Te
         <>
             <button type="button" onClick={onPick} className="block w-full rounded-lg text-left">
                 <FrameShell frame={template.config}>{photo}</FrameShell>
-                <span className="mt-2 block truncate text-sm font-medium">{template.name}</span>
+                <span className="mt-2 block truncate text-sm font-semibold">{template.name}</span>
             </button>
             <div className="mt-1 flex flex-wrap gap-x-3 text-fg-muted">
                 <button type="button" disabled={busy} onClick={onReplace} className={linkButton} title={t("frames.replaceHint")}>

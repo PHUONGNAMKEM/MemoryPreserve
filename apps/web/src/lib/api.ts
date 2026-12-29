@@ -21,13 +21,13 @@ export function setUnauthorizedHandler(handler: () => void) {
     };
 }
 
-type ApiOptions = { method?: "GET" | "POST" | "PATCH" | "DELETE"; body?: unknown };
+type ApiOptions = { method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; body?: unknown; signal?: AbortSignal };
 
 /**
  * Gọi API cùng origin (Vite proxy ở dev, nginx ở production). Cookie phiên tự đi kèm;
  * trình duyệt tự gửi header Origin cho request ghi nên qua được checkOrigin.
  */
-export async function apiFetch<T>(path: string, { method = "GET", body }: ApiOptions = {}): Promise<T> {
+export async function apiFetch<T>(path: string, { method = "GET", body, signal }: ApiOptions = {}): Promise<T> {
     // FormData (gửi ảnh): trình duyệt tự đặt content-type kèm boundary
     const isForm = body instanceof FormData;
     const request = fetch(path, {
@@ -38,13 +38,20 @@ export async function apiFetch<T>(path: string, { method = "GET", body }: ApiOpt
                 ? { accept: "application/json" }
                 : { accept: "application/json", "content-type": "application/json" },
         body: body === undefined || isForm ? body : JSON.stringify(body),
+        ...(signal && { signal }),
     });
     const response = await request.catch(() => {
+        signal?.throwIfAborted(); // người dùng tự huỷ, không phải lỗi mạng
         throw new ApiError(0, "NETWORK", "Network request failed");
     });
     if (response.status === 204) return undefined as T;
 
-    const data: unknown = await response.json().catch(() => null);
+    const data: unknown = await response.json().catch(() => {
+        signal?.throwIfAborted();
+        // Báo thành công mà nội dung cụt: kết nối đứt giữa chừng
+        if (response.ok) throw new ApiError(0, "NETWORK", "Response was cut off");
+        return null;
+    });
     if (!response.ok) {
         if (response.status === 401 && path !== "/api/me") onUnauthorized?.();
         const error = (data ?? {}) as { code?: unknown; message?: unknown };

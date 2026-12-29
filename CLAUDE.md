@@ -18,7 +18,8 @@ Production (deploy sau khi xong mọi phase, D-035): https://memory.ifanit.io.vn
 - Dev: `npm run dev` (web http://localhost:5173 + api http://localhost:3003). Chạy trong PowerShell.
 - DB: `npm run db:migrate` (tạo/áp migration ở máy) · `npm run db:deploy` (áp migration có sẵn). Test API cần `TEST_DATABASE_URL` trong `apps/api/.env`.
 - E2E: `npm run test:e2e` (Playwright, dùng lại `npm run dev` đang chạy; đăng nhập bằng dev-login). Server khác: đặt `E2E_BASE_URL`.
-- Phông của trình soạn thảo: sửa `font.list.json` rồi `npm run fonts -w @memory/web` (không sửa tay `fonts.css`).
+  Trên bản build, có CSP như production: `npm run test:e2e:build` (web 4173, api 3103).
+- Phông: sửa `font.list.json` (trình soạn thảo) hoặc `scripts/build.fonts.mjs` (giao diện) rồi `npm run fonts -w @memory/web`; không sửa tay `fonts.css`, `ui.fonts.css`.
 - Test: `npm test` · một project: `npx vitest run --project api` · một file: `npx vitest run apps/web/src/app/app.test.tsx`
 - Typecheck: `npm run typecheck` · Lint: `npm run lint` · Format: `npm run format` (kiểm: `npm run format:check`)
 - Build: `npm run build` (api → `apps/api/dist/server.js`, web → `apps/web/dist/`)
@@ -29,9 +30,9 @@ Production (deploy sau khi xong mọi phase, D-035): https://memory.ifanit.io.vn
   `config/env.ts` (`loadEnv()` kiểm env bằng zod), `middleware/`, `lib/`, `modules/<feature>/` (từ Phase 1).
 - `apps/api/test/`: test tích hợp gọi HTTP thật vào server cổng ngẫu nhiên (`startTestServer()` trong `helpers.ts`).
 - `apps/web/src/`: `app/` (providers, routes), `components/` (layout, sky, ui), `features/<feature>/`, `pages/`, `hooks/`,
-  `i18n/` (locales vi/en), `styles/index.css` (design tokens), `test/setup.ts`.
+  `i18n/` (locales vi/en; chữ các trang pháp lý ở `legal.json`), `styles/index.css` (design tokens), `test/setup.ts`.
 - `apps/web/public/theme-init.js`: script chạy trước khi vẽ trang, áp theme + ngôn ngữ đã lưu.
-- `packages/shared/src/`: `constants.ts`, `text/`; sau này `schemas/`, `frames/`.
+- `packages/shared/src/`: `constants.ts`, `text/`, `frames/`, `schemas/`. Web không gọi schema zod lúc chạy (trừ trang Quản trị): zod nặng và vướng CSP (D-040).
 - Kiến trúc chi tiết: docs/ARCHITECTURE.md. Quyết định và lý do: docs/DECISIONS.md. Hướng dẫn thiết lập: docs/guides/.
 
 ## Quy ước code
@@ -96,6 +97,8 @@ Production (deploy sau khi xong mọi phase, D-035): https://memory.ifanit.io.vn
 - Không ghi thẳng lỗi của dịch vụ ngoài vào log: Cloudinary chép lại API key trong câu lỗi (L-007).
 - Thêm phông chữ: xem bằng mắt "ấ ầ ẩ ẫ Ấ Ỗ" trước, nhiều phông có bộ chữ Việt nhưng dấu lệch (D-032).
 - Effect một dòng `useEffect(() => goiHam())` trả giá trị của hàm cho React: `scrollIntoView` trả Promise ở Chrome mới, làm sập trang. Luôn dùng ngoặc nhọn (L-011).
+- Gửi luồng dữ liệu trong API: dùng `sendStream()`, không gọi `pipeline` thẳng, nếu không lỗi giữa chừng sẽ không có trong log (L-015).
+- Trang tải lười: dùng `lazyPage` (`app/lazy.page.ts`), không dùng thẳng `lazy` của React (chỗ chờ bị giữ ít nhất 300 ms).
 - Route mới đụng dữ liệu người dùng: lấy user từ `currentAuth(req)`, không bao giờ nhận userId từ client.
 
 ## Không bao giờ

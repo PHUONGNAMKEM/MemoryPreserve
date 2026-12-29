@@ -27,6 +27,7 @@ export async function resetDb() {
         testDb.auditLog.deleteMany(),
         testDb.session.deleteMany(),
         testDb.account.deleteMany(),
+        testDb.album.deleteMany(),
         testDb.media.deleteMany(),
         testDb.memory.deleteMany(),
         testDb.frameTemplate.deleteMany(),
@@ -140,7 +141,9 @@ export function setCookieLine(headers: Headers, name: string): string | undefine
 
 let userCounter = 0;
 
-export async function createUser(data: Partial<Pick<User, "displayName" | "email" | "role" | "status">> = {}) {
+export async function createUser(
+    data: Partial<Pick<User, "displayName" | "email" | "role" | "status" | "storageQuotaMB" | "storageUsed">> = {},
+) {
     userCounter += 1;
     return testDb.user.create({ data: { displayName: `User ${userCounter}`, ...data } });
 }

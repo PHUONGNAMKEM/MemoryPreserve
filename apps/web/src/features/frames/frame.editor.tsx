@@ -175,7 +175,7 @@ export function FrameEditor(props: FrameEditorProps) {
                                     aria-controls={`${id}-panel`}
                                     tabIndex={tab === item ? 0 : -1}
                                     onClick={() => setTab(item)}
-                                    className={`shrink-0 border-b-2 px-3 py-3 text-sm font-medium transition focus-visible:-outline-offset-2 ${
+                                    className={`shrink-0 border-b-2 px-3 py-3 text-sm font-semibold transition focus-visible:-outline-offset-2 ${
                                         tab === item ? "border-fg text-fg" : "border-transparent text-fg-muted hover:text-fg"
                                     }`}
                                 >

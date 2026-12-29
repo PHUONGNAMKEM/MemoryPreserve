@@ -1,12 +1,6 @@
 import { z } from "zod";
 import { frameConfigSchema, type FrameConfig } from "../frames/config";
-import { LOCALES, THEMES, type Locale, type Theme } from "../constants";
-
-/** Nhà cung cấp đăng nhập (D-005: chỉ Google và GitHub). Viết thường trong URL: /api/auth/google/start */
-export const OAUTH_PROVIDERS = ["google", "github"] as const;
-export type OAuthProvider = (typeof OAUTH_PROVIDERS)[number];
-
-export const DISPLAY_NAME_MAX = 50;
+import { DISPLAY_NAME_MAX, LOCALES, THEMES, type Locale, type OAuthProvider, type Theme } from "../constants";
 
 const displayName = z
     .string()
@@ -60,11 +54,3 @@ export type AuthProvidersResponse = {
     providers: OAuthProvider[];
     devLogin: boolean;
 };
-
-/** Mã lỗi đăng nhập gắn vào /login?error=... */
-export const LOGIN_ERRORS = ["cancelled", "provider", "banned"] as const;
-export type LoginError = (typeof LOGIN_ERRORS)[number];
-
-/** Mã lỗi liên kết tài khoản gắn vào /settings?error=... */
-export const LINK_ERRORS = ["cancelled", "provider", "account_in_use", "already_linked"] as const;
-export type LinkError = (typeof LINK_ERRORS)[number];

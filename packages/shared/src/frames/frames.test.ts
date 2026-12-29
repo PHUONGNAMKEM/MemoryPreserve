@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { frameConfigSchema, frameTextureId, type FrameConfig } from "./config";
+import { frameConfigSchema, type FrameConfig } from "./config";
 import { FRAME_GROUPS, FRAME_PRESET_IDS, FRAME_PRESETS } from "./presets";
-import { DEFAULT_FRAME, resolveFrame } from "./resolve";
+import { DEFAULT_FRAME, frameTextureId, resolveFrame } from "./resolve";
 
 const base = { v: 1, preset: "walnut" };
 const ok = (part: object) => frameConfigSchema.safeParse({ ...base, ...part }).success;

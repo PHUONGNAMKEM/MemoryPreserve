@@ -1,7 +1,8 @@
 {
   "brand": {
     "name": "Memory",
-    "tagline": "Keep your memories"
+    "tagline": "Keep your memories",
+    "description": "Memory: keep your memories (gadgets, lessons, trips) in one-of-a-kind photo frames. Private by default, free."
   },
   "a11y": {
     "skipToContent": "Skip to main content"
@@ -15,29 +16,34 @@
     "terms": "Terms",
     "login": "Sign in",
     "settings": "Settings",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
     "logout": "Sign out",
     "accountMenu": "{{name}}'s account",
     "dataDeletion": "Data deletion",
     "wall": "Wall",
-    "trash": "Trash"
+    "trash": "Trash",
+    "albums": "Albums",
+    "admin": "Admin",
+    "contact": "Contact"
   },
   "theme": {
     "toLight": "Switch to light theme",
     "toNight": "Switch to night sky"
   },
   "language": {
-    "switch": "Chuyển sang tiếng Việt",
+    "switch": "VI: Chuyển sang tiếng Việt",
     "short": "VI"
   },
   "common": {
-    "draftNotice": "This page is a work in progress. The final version will be ready before Memory launches.",
     "loading": "Loading…",
     "save": "Save",
     "saved": "Saved",
     "genericError": "Something went wrong. Please try again.",
     "retry": "Try again",
     "cancel": "Cancel",
-    "close": "Close"
+    "close": "Close",
+    "saving": "Saving…"
   },
   "categories": {
     "TECH": "Tech gear",
@@ -67,29 +73,34 @@
         "body": "Hit POST to share. Posts are reviewed before they go live; there you can only heart, save and share."
       }
     },
-    "ctaWall": "Open your wall"
+    "ctaWall": "Open your wall",
+    "demo": {
+      "title": "Try a frame",
+      "lead": "Pick one to see it right away. With an account you get many more, plus your own colours, effects and stickers.",
+      "photo": "Sample photo",
+      "frame": "Frame",
+      "caption": "Da Lat, early morning",
+      "alt": "Sample photo in the {{frame}} frame"
+    }
   },
   "pages": {
-    "donate": {
-      "title": "Support Memory",
-      "lead": "Memory is free for everyone. If you find it useful, you can chip in for server costs with a bank QR code."
-    },
     "rules": {
-      "title": "Community rules",
-      "lead": "No sexual content, politics, financial scams, violence, hate, drugs, gambling, spam, or other people's personal information."
+      "title": "Rules",
+      "lead": "Memory is a place for good things worth keeping. These short rules keep it safe for everyone."
     },
     "privacy": {
       "title": "Privacy policy",
-      "lead": "Memory only collects what it needs to sign you in and keep your memories. You can download your data or delete your account at any time."
+      "lead": "Memory only keeps what it needs for you to sign in and store memories. This page explains what is kept, why and for how long."
     },
     "terms": {
       "title": "Terms of use",
-      "lead": "You keep the rights to your content. When you post to the community, you agree to follow the community rules."
+      "lead": "In short: your memories are yours, Memory is free, and please do not use it to harm others."
     },
     "dataDeletion": {
       "title": "Data deletion",
-      "lead": "You can permanently delete your account and all of your data at any time: sign in, open Settings, choose Delete account. Memories, photos and sign-in details are removed right away; Memory keeps no copy."
-    }
+      "lead": "You can permanently delete your account and all your data at any time, without asking anyone."
+    },
+    "updated": "Updated on {{date}}"
   },
   "notFound": {
     "title": "Page not found",
@@ -194,7 +205,10 @@
     "BAD_INPUT": "Something you entered is not valid, so nothing was saved. Please check the fields and try again.",
     "BAD_TEXTURE": "This pattern is no longer available. Please choose another pattern or border.",
     "TEMPLATE_LIMIT": "You have reached the maximum number of saved frames. Delete one to save another.",
-    "TEXTURE_LIMIT": "You have reached the maximum number of patterns. Delete one to upload another."
+    "TEXTURE_LIMIT": "You have reached the maximum number of patterns. Delete one to upload another.",
+    "ALBUM_LIMIT": "You have reached the maximum number of albums. Delete one to create another.",
+    "ALBUM_FULL": "This album does not have room for the memories you picked. Pick fewer or use another album.",
+    "ALBUM_CHANGED": "This album was changed somewhere else, so this order was not saved. The latest version is loaded, please arrange it again."
   },
   "wall": {
     "title": "Your wall",
@@ -224,7 +238,7 @@
     "selectAll": "Select all shown",
     "clearSelection": "Clear selection",
     "selectItem": "Select {{title}}",
-    "selectLimit": "You can change up to {{max}} memories at a time.",
+    "selectLimit": "You can pick up to {{max}} memories at a time.",
     "frameChanged": "Changed the frame of {{count}} memories.",
     "bulkGone": "Some selected memories are no longer on your wall, so nothing was changed. They have been removed from the selection; please try again."
   },
@@ -521,5 +535,139 @@
     "backToCurrent": "Back to current frame",
     "deleteTemplate": "Delete template",
     "confirmDeleteTexture": "Delete pattern"
+  },
+  "albums": {
+    "title": "Albums",
+    "create": "Create album",
+    "emptyTitle": "No albums yet",
+    "emptyBody": "Gather memories from one trip, one gadget or one chapter of your life in a single place.",
+    "count_one": "{{count}} memory",
+    "count_other": "{{count}} memories",
+    "noItems": "No memories yet",
+    "noItemsHint": "This album is empty. Press “Add from Wall” to pick memories.",
+    "back": "Back to albums",
+    "backTo": "Back to “{{title}}”",
+    "open": "Open album",
+    "edit": "Edit album",
+    "editTitle": "Edit album",
+    "delete": "Delete album",
+    "deleteConfirm": "Delete the album “{{title}}”? Its memories stay on your Wall.",
+    "name": "Album name",
+    "namePlaceholder": "Da Lat 2024",
+    "description": "Description (optional)",
+    "add": "Add to album",
+    "addTo": "Add to “{{title}}”",
+    "addFromWall": "Add from Wall",
+    "addTitle_one": "Add {{count}} memory to an album",
+    "addTitle_other": "Add {{count}} memories to an album",
+    "newAlbum": "New album",
+    "createAndAdd": "Create and add",
+    "added_one": "Added {{count}} memory to “{{title}}”.",
+    "added_other": "Added {{count}} memories to “{{title}}”.",
+    "alreadyIn": "“{{title}}” already has this.",
+    "pickFor": "Pick the memories to add to “{{title}}”.",
+    "setCover": "Set as cover",
+    "setCoverOf": "Set {{title}} as the cover",
+    "isCover": "Cover",
+    "remove": "Remove from album",
+    "removeOf": "Remove {{title}} from the album",
+    "sort": {
+      "start": "Arrange",
+      "done": "Done",
+      "role": "draggable photo",
+      "hint": "Drag photos to reorder them; on a phone, hold a photo briefly first. Changes are saved right away.",
+      "instructions": "Press Space to pick up a photo, use the arrow keys to move it, press Space again to drop it, press Escape to cancel.",
+      "picked": "Picked up {{title}} at position {{position}} of {{total}}.",
+      "moved": "{{title}} is now at position {{position}} of {{total}}.",
+      "dropped": "Dropped {{title}} at position {{position}} of {{total}}.",
+      "cancelled": "Cancelled. {{title}} is back where it was."
+    }
+  },
+  "export": {
+    "open": "Download image",
+    "title": "Download with frame",
+    "lead": "A 1080 × 1350 PNG, exactly like the preview. Memory adds no logo or site name.",
+    "background": "Background",
+    "backgrounds": {
+      "night": "Night sky",
+      "paper": "Paper",
+      "none": "Transparent"
+    },
+    "showTitle": "Write the memory name below",
+    "download": "Download PNG",
+    "working": "Drawing…",
+    "done": "Done. The image is in your downloads folder.",
+    "failed": "This browser could not draw the image, so nothing was downloaded. Try again, or open Memory in Chrome or Firefox."
+  },
+  "dataExport": {
+    "title": "Download my data",
+    "lead": "One ZIP file with every memory (including the trash), albums, frame templates and photos. Unzip it and open index.html to browse, no internet needed.",
+    "start": "Download",
+    "preparing": "Gathering your data…",
+    "working": "Packing your data",
+    "progress": "{{done}} of {{total}} photos downloaded. Keep this page open until it finishes.",
+    "done": "Done. The ZIP file is in your downloads folder.",
+    "missing_one": "{{count}} photo could not be downloaded and is not in the file:",
+    "missing_other": "{{count}} photos could not be downloaded and are not in the file:",
+    "page": {
+      "title": "Memories of {{name}}",
+      "exported_one": "Downloaded on {{date}} · {{count}} memory",
+      "exported_other": "Downloaded on {{date}} · {{count}} memories",
+      "memories": "All memories",
+      "noPhoto": "Photo not available"
+    }
+  },
+  "donate": {
+    "title": "Support Memory",
+    "lead": "Memory is free for everyone. If you find it useful, you can help with server costs by bank transfer.",
+    "empty": "Memory is not taking donations right now. Enjoy it freely; telling your friends already helps a lot.",
+    "qrAlt": "Bank transfer QR code",
+    "bank": "Bank",
+    "accountNo": "Account number",
+    "holder": "Account holder",
+    "copy": "Copy account number",
+    "copied": "Account number copied.",
+    "copyFailed": "Your browser blocked copying. Press and hold the number to copy it."
+  },
+  "announcement": {
+    "label": "Announcement",
+    "dismiss": "Dismiss announcement"
+  },
+  "admin": {
+    "title": "Admin",
+    "lead": "Changes here appear on the site for everyone right away. Every save is written to the audit log.",
+    "unchanged": "Nothing to save yet.",
+    "donate": {
+      "title": "Donations",
+      "lead": "Shown on the Support page when there is a QR code or an account number. Empty fields are hidden.",
+      "qrFile": "Choose a QR code image",
+      "qrAdd": "Upload QR code",
+      "qrChange": "Replace QR code",
+      "qrRemove": "Remove QR code",
+      "qrRemoveConfirm": "Remove the QR code from the Support page?",
+      "qrHint": "Replacing or removing takes effect immediately. Scan it yourself after uploading.",
+      "badAccount": "Use only unaccented letters, digits, spaces, dots and hyphens in the account number.",
+      "messageVi": "Message (Vietnamese)",
+      "messageEn": "Message (English; if empty, the Vietnamese one is used)"
+    },
+    "contact": {
+      "title": "Contact",
+      "label": "Email or https link (Facebook, Zalo…)",
+      "hint": "Shown publicly at the bottom of every page. Leave empty to hide it.",
+      "invalid": "Enter an email address or a link starting with https://"
+    },
+    "announcement": {
+      "title": "Announcement",
+      "lead": "A line of text at the top of every page. People can dismiss it; editing the text shows it to everyone again.",
+      "enabled": "Show the announcement",
+      "enHint": "If empty, English readers see the Vietnamese text.",
+      "needText": "Add the Vietnamese text before turning it on."
+    },
+    "quota": {
+      "title": "Storage",
+      "label": "Photo storage per person (MB)",
+      "hint": "Lowering this deletes nothing; people over the limit just cannot upload more.",
+      "invalid": "Enter a whole number from {{min}} to {{max}}."
+    }
   }
 }

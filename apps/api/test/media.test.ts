@@ -1,9 +1,11 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { Readable } from "node:stream";
 import { LIMITS, type Me, type MediaInfo } from "@memory/shared";
 import sharp from "sharp";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { createLogger } from "../src/lib/logger";
 import { createRateLimiter } from "../src/lib/rate.limiter";
 import { downloadAvatar } from "../src/modules/media/avatar";
 import { redactCredentials } from "../src/modules/media/cloudinary.driver";
@@ -276,6 +278,29 @@ describe("GET /media/:id/:variant", () => {
         expect(res.body).toMatchObject({ code: "STORAGE_UNAVAILABLE" });
         expect(res.headers.get("cache-control")).toBe("no-store");
         expect(res.headers.get("etag")).not.toContain(id);
+    });
+
+    it("kho ảnh đứt giữa lúc đang gửi: cắt kết nối và ghi vào log", async () => {
+        const lines: string[] = [];
+        const logger = createLogger("info", { write: line => void lines.push(line) });
+        const broken = {
+            ...storage.driver,
+            open: async () => ({
+                body: Readable.from(
+                    (async function* () {
+                        yield Buffer.alloc(1000);
+                        await new Promise(resolve => setTimeout(resolve, 50));
+                        throw new Error("upstream reset");
+                    })(),
+                ),
+            }),
+        };
+        const logged = await startTestServer({}, {}, { storage: broken, logger });
+        const { cookie } = await signedIn();
+        const { id } = await uploadImage(logged, cookie);
+        await expect(logged.call("GET", `/media/${id}/md`, { cookie })).rejects.toThrow();
+        await vi.waitFor(() => expect(lines.join("")).toContain("Image stream interrupted"));
+        await logged.close();
     });
 });
 

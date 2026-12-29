@@ -41,6 +41,8 @@ enum MediaKind {
   CONTENT
   AVATAR
   FRAME_TEXTURE
+  /// Ảnh của trang (mã QR ủng hộ), ai cũng xem được
+  SYSTEM
 }
 
 enum Category {
@@ -78,6 +80,7 @@ model User {
   media          Media[]
   memories       Memory[]
   frameTemplates FrameTemplate[]
+  albums         Album[]
 
   @@map("users")
 }
@@ -184,13 +187,48 @@ model Memory {
   createdAt   DateTime  @default(now()) @map("created_at")
   updatedAt   DateTime  @updatedAt @map("updated_at")
 
-  user  User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  media Media[]
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  media      Media[]
+  albumItems AlbumItem[]
+  coverOf    Album[]
 
   @@index([userId, deletedAt, memoryDate, id])
   @@index([userId, deletedAt, createdAt, id])
   @@index([deletedAt])
   @@map("memories")
+}
+
+model Album {
+  id            String   @id @default(cuid())
+  userId        String   @map("user_id")
+  title         String   @db.VarChar(80)
+  description   String?  @db.VarChar(500)
+  /// Luôn là kỷ niệm đang nằm trong album; null = lấy kỷ niệm đầu tiên
+  coverMemoryId String?  @map("cover_memory_id")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  user  User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cover Memory?     @relation(fields: [coverMemoryId], references: [id], onDelete: SetNull)
+  items AlbumItem[]
+
+  @@index([userId, updatedAt])
+  @@map("albums")
+}
+
+/// Kỷ niệm vào thùng rác vẫn giữ dòng ở đây (API ẩn đi), nên khôi phục là về đúng chỗ
+model AlbumItem {
+  albumId  String @map("album_id")
+  memoryId String @map("memory_id")
+  position Int
+
+  album  Album  @relation(fields: [albumId], references: [id], onDelete: Cascade)
+  memory Memory @relation(fields: [memoryId], references: [id], onDelete: Cascade)
+
+  @@id([albumId, memoryId])
+  @@index([albumId, position])
+  @@index([memoryId])
+  @@map("album_items")
 }
 
 /// Mẫu khung người dùng tự lưu

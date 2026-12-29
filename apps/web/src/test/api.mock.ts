@@ -8,6 +8,7 @@ export type ApiCall = { method: string; path: string; search: string; body: unkn
 /** Mặc định: chưa đăng nhập, bật Google + GitHub */
 export const DEFAULT_ROUTES: Record<string, Handler> = {
     "GET /api/me": { status: 401, body: { code: "UNAUTHORIZED", message: "Sign in required" } },
+    "GET /api/site": { status: 200, body: { donate: null, contact: null, announcement: null } },
     "GET /api/auth/providers": { status: 200, body: { providers: ["google", "github"], devLogin: false } },
 };
 

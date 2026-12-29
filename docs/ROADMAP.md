@@ -79,10 +79,11 @@ Spec: [specs/frames.md](specs/frames.md). Quyết định: D-033. FrameConfig v1
 
 - Deploy theo skill `vps-deploy`: DNS (docs/guides/dns-cloudflare.md), `first-install.sh`, systemd ở một cổng còn trống (kiểm `ss -tlnp`, không mặc định 3003), nginx, certbot, backup DB, `deploy-vps.yml` + `auto-deploy.sh` có rollback. Publish app Google, xem lại Branding.
 - Pháp lý NĐ 147 (D-025): bạn quyết định thủ tục; nếu cần xác thực số điện thoại thì làm OTP sau công tắc `requirePhoneVerification`.
+- Đúng lời hứa trong trang Quyền riêng tư (`POLICY` ở `packages/shared`): sao lưu DB tự xoá sau 14 ngày (cả bản kéo về máy), log nginx và journald tối đa 30 ngày. `log_format` của nginx chỉ ghi `$uri`, bỏ chuỗi truy vấn và referer, vì trang đó hứa nhật ký không chứa từ khoá tìm kiếm. nginx bật HTTP/2, nén JS/CSS và đặt đúng CSP trong `apps/web/vite.config.ts` (D-039). Phải đặt kênh Liên hệ trong trang Quản trị trước khi mở.
 - Vận hành: UptimeRobot theo dõi `/api/health`, cảnh báo đĩa > 80% qua Gmail SMTP, xoay vòng log, diễn tập khôi phục backup hằng tháng, xuất bản sao Cloudinary định kỳ (tuỳ chọn), load test (autocannon hoặc k6).
 
 **Cổng 6:** [prod] `curl -I` có đủ header bảo mật; `/health` 200; URL ảnh riêng không kèm cookie → 404; đăng nhập Google/GitHub thật; tài khoản thứ hai không thấy kỷ niệm của tài khoản đầu; backup chạy và khôi phục thử thành công; reboot VPS xong service tự chạy lại; Lighthouse đạt chỉ tiêu của Cổng 4; smoke test production; nhận được cảnh báo thử; load test feed đạt p95 < 300 ms ở 50 request/giây.
 
 ## Backlog (chưa cam kết)
 
-Menu điều hướng cho màn hình nhỏ · gửi lại form khi lần lưu trước đã thành công nhưng mất phản hồi thì báo nhầm `BAD_MEDIA` · giảm chunk JS chính (608 kB) · coverage báo cáo bằng `@vitest/coverage-v8` (cần duyệt dependency) · AI hiểu ngữ cảnh làm lớp kiểm duyệt bổ sung · trang hồ sơ công khai của tác giả · PWA đọc offline · thông báo "bài đã được duyệt" · gói khung theo mùa.
+Gửi lại form khi lần lưu trước đã thành công nhưng mất phản hồi thì báo nhầm `BAD_MEDIA` · coverage báo cáo bằng `@vitest/coverage-v8` (cần duyệt dependency) · AI hiểu ngữ cảnh làm lớp kiểm duyệt bổ sung · trang hồ sơ công khai của tác giả · PWA đọc offline · thông báo "bài đã được duyệt" · gói khung theo mùa.

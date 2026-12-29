@@ -6,6 +6,7 @@ import techScene from "../assets/demo/tech.svg";
 import travelScene from "../assets/demo/travel.svg";
 import { buttonStyles } from "../components/ui/button.styles";
 import { useMe } from "../features/auth/auth.api";
+import { FrameDemo } from "../features/frames/frame.demo";
 import { FrameShell } from "../features/frames/memory.frame";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 
@@ -51,6 +52,12 @@ export function HomePage() {
                         </figure>
                     ))}
                 </div>
+            </section>
+
+            <section className="mx-auto max-w-6xl px-4 pt-8 pb-20 sm:px-6">
+                <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("home.demo.title")}</h2>
+                <p className="mt-2 text-fg-muted">{t("home.demo.lead")}</p>
+                <FrameDemo />
             </section>
 
             <section className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">

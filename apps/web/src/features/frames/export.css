@@ -1,0 +1,82 @@
+/*
+ * Tờ ảnh tải về. Cỡ cố định: renderPng nhân 3 thành 1080 x 1350. Màu không theo theme của trang.
+ * Đặt bằng toạ độ, không dùng flex: Firefox canh giữa lệch đi khi vẽ lại trong ảnh SVG.
+ */
+.export-stage {
+    position: relative;
+    flex-shrink: 0;
+    width: 360px;
+    height: 450px;
+    overflow: hidden;
+    color: #e8ecff;
+
+    --frame-w: 6px;
+}
+
+.export-stage[data-background="night"] {
+    background: linear-gradient(#000b18, #00132e 55%, #0b1c44);
+}
+
+.export-stage[data-background="paper"] {
+    background: #f4efe4;
+    color: #2b2620;
+}
+
+/* Khung rộng 304 thì cao 377 */
+.export-frame {
+    position: absolute;
+    top: 36px;
+    left: 28px;
+    width: 304px;
+}
+
+/* Khung rộng 278 thì cao 344,5; chừa chỗ cho tên */
+.export-frame[data-captioned] {
+    top: 32px;
+    left: 41px;
+    width: 278px;
+}
+
+.export-title {
+    position: absolute;
+    top: 394px;
+    left: 24px;
+    width: 312px;
+    overflow: hidden;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 26px;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Ảnh tĩnh: hạt nằm ở chỗ đã xếp sẵn, như khi giảm chuyển động */
+.export-stage .mf-border::before,
+.export-stage .mf-border::after,
+.export-stage .mf-p,
+.export-stage .mf-cursor {
+    animation: none !important;
+}
+
+/* Safari vẽ bóng đổ lệch hẳn sang bên khi phóng ảnh SVG. Tờ ảnh không cần bóng của khung. */
+.export-stage .mf-border,
+.export-stage .mf-mat,
+.export-stage .mf-photo,
+.export-stage .mf[data-border]::before {
+    box-shadow: none !important;
+}
+
+/* Quầng sáng đom đóm vẽ bằng nền thay cho bóng, cùng lý do trên */
+.export-stage .mf-p[data-kind="fireflies"] > i {
+    position: relative;
+    box-shadow: none;
+}
+
+.export-stage .mf-p[data-kind="fireflies"] > i::before {
+    position: absolute;
+    inset: -9px;
+    content: "";
+    background: radial-gradient(closest-side, rgb(255 214 102 / 0.7) 25%, rgb(255 214 102 / 0.25) 60%, transparent);
+    border-radius: 50%;
+}

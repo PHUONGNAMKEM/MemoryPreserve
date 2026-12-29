@@ -7,5 +7,5 @@ export const buttonStyles = {
     primary: `${base} bg-fg px-5 py-2.5 text-canvas hover:opacity-90`,
     secondary: `${base} border border-line bg-surface px-5 py-2.5 text-fg hover:bg-surface-strong`,
     icon: "inline-flex size-10 items-center justify-center rounded-full text-fg-muted transition hover:bg-surface-strong hover:text-fg",
-    pill: "inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-fg-muted transition hover:bg-surface-strong hover:text-fg",
+    pill: "inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-fg-muted transition hover:bg-surface-strong hover:text-fg",
 } as const;
